@@ -5,15 +5,16 @@ import type { User, Session } from '@supabase/supabase-js';
 /**
  * Hasil operasi auth yang bisa ditindaklanjuti UI.
  *
- * `code: 'verify_email'` dipakai saat pendaftaran berhasil tetapi Supabase masih
- * menuntut konfirmasi email — pengguna BELUM punya sesi pada titik itu, jadi UI
- * harus menampilkan layar "cek kotak masuk", bukan langsung menganggapnya masuk.
+ * `code: 'signed_up'` dipakai saat pendaftaran berhasil: akun langsung tersimpan
+ * di database (project ini memakai `mailer_autoconfirm = true`, jadi tidak ada
+ * langkah konfirmasi email), lalu UI mengarahkan pengguna ke form MASUK dengan
+ * email yang sudah terisi — bukan langsung menganggapnya masuk.
  */
 export interface AuthActionResult {
   ok: boolean;
   /** Pesan siap tampil (sudah Bahasa Indonesia). */
   message: string;
-  code?: 'verify_email' | 'signed_in';
+  code?: 'signed_up' | 'signed_in';
 }
 
 interface AuthContextValue {
@@ -185,14 +186,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           message: 'Email ini sudah terdaftar. Silakan masuk, atau gunakan "Lupa kata sandi?".',
         };
       }
-      if (!data?.session) {
-        return {
-          ok: true,
-          code: 'verify_email',
-          message: 'Akun dibuat. Kami mengirim tautan verifikasi ke email Anda — buka tautan itu sebelum masuk.',
-        };
+      // Akun SUDAH tersimpan di database pada titik ini. Kalau konfirmasi email
+      // dimatikan di project Supabase (`mailer_autoconfirm = true`), Supabase
+      // langsung memberi sesi — tetapi alur produk di sini adalah: daftar dulu,
+      // lalu MASUK. Jadi sesi otomatis itu kita lepas kembali, dan pengguna
+      // diarahkan ke form masuk dengan emailnya sudah terisi.
+      if (data?.session) {
+        await supabase.auth.signOut();
       }
-      return { ok: true, code: 'signed_in', message: 'Akun berhasil dibuat dan Anda sudah masuk.' };
+      return {
+        ok: true,
+        code: 'signed_up',
+        message: 'Akun berhasil dibuat. Silakan masuk dengan email dan kata sandi Anda.',
+      };
     },
     [],
   );

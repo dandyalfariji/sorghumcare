@@ -16,9 +16,9 @@ import { MIN_PASSWORD_LENGTH, isValidEmail, isValidPassword, translateAuthError 
  * ALUR YANG DIDUKUNG
  * ------------------
  *  signin    : email + kata sandi -> masuk
- *  signup    : nama + email + kata sandi -> kirim email verifikasi
+ *  signup    : nama + email + kata sandi -> akun langsung disimpan ke database,
+ *              lalu pengguna diarahkan ke form MASUK dengan email sudah terisi
  *  forgot    : email -> kirim tautan reset kata sandi
- *  verify    : setelah daftar, tawarkan "kirim ulang email" atau langsung masuk
  *
  * PENTING
  * -------
@@ -32,42 +32,56 @@ interface EmailAuthModalProps {
   open: boolean;
   /** Mode awal saat modal dibuka. */
   initialMode?: AuthModalMode;
+  /** Email yang sudah terisi otomatis (dipakai setelah pendaftaran berhasil). */
+  prefillEmail?: string | null;
   onClose: () => void;
   /** Dipanggil setelah pengguna benar-benar masuk (sesi aktif). */
   onSuccess?: () => void;
+  /** Dipanggil setelah akun berhasil dibuat (sebelum diarahkan ke form masuk). */
+  onRegistered?: (email: string) => void;
 }
 
 export const EmailAuthModal: React.FC<EmailAuthModalProps> = ({
   open,
   initialMode = 'signin',
+  prefillEmail = null,
   onClose,
   onSuccess,
+  onRegistered,
 }) => {
   const {
     signInWithEmail,
     signUpWithEmail,
     sendPasswordReset,
-    resendVerificationEmail,
     hasAccount,
   } = useAuth();
 
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(prefillEmail ?? '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  // Setelah pendaftaran yang butuh konfirmasi email kita tampilkan panel
-  // "cek kotak masuk" alih-alih menutup modal — pengguna belum punya sesi.
-  const [awaitingVerifyFor, setAwaitingVerifyFor] = useState<string | null>(null);
 
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
+  const passwordRef = useRef<HTMLInputElement | null>(null);
+  // Supabase memberi sesi sementara tepat setelah akun dibuat, sehingga
+  // `hasAccount` sempat bernilai true dan efek "tutup modal begitu masuk" akan
+  // menutup form sebelum pengguna diarahkan ke form masuk. Ref ini meredamnya.
+  const justRegisteredRef = useRef(false);
 
   // Setel ulang seluruh form setiap kali modal dibuka, supaya sisa isian
   // percobaan sebelumnya (termasuk pesan error) tidak ikut terbawa.
+  // CATATAN: `prefillEmail` TIDAK boleh ada di daftar dependensi. Setelah
+  // pendaftaran, App mengirim email hasil daftar lewat prop itu; kalau efek ini
+  // ikut berjalan, pesan "Akun berhasil dibuat" langsung terhapus dan pengguna
+  // tidak tahu apa yang terjadi. Nilainya dibaca lewat ref agar selalu segar.
+  const prefillRef = useRef(prefillEmail);
+  prefillRef.current = prefillEmail;
+
   useEffect(() => {
     if (!open) return;
     setMode(initialMode);
@@ -76,15 +90,20 @@ export const EmailAuthModal: React.FC<EmailAuthModalProps> = ({
     setPassword('');
     setConfirm('');
     setShowPassword(false);
-    setAwaitingVerifyFor(null);
-    const t = setTimeout(() => firstFieldRef.current?.focus(), 80);
+    justRegisteredRef.current = false;
+    if (prefillRef.current) setEmail(prefillRef.current);
+    const t = setTimeout(() => {
+      // Kalau email sudah terisi (baru daftar), langsung fokus ke kata sandi.
+      if (prefillRef.current && initialMode === 'signin') passwordRef.current?.focus();
+      else firstFieldRef.current?.focus();
+    }, 80);
     return () => clearTimeout(t);
   }, [open, initialMode]);
 
   // Tutup modal begitu sesi akun asli aktif (mis. pengguna menyelesaikan login
   // lewat tab lain, atau klik tautan verifikasi di tab yang sama).
   useEffect(() => {
-    if (open && hasAccount) {
+    if (open && hasAccount && !justRegisteredRef.current) {
       onSuccess?.();
       onClose();
     }
@@ -149,20 +168,34 @@ export const EmailAuthModal: React.FC<EmailAuthModalProps> = ({
     }
     setBusy(true);
     setError(null);
+    // Ditandai SEBELUM memanggil server: Supabase bisa memberi sesi sementara
+    // lebih dulu, dan efek "tutup modal saat sesi aktif" akan balapan dengan
+    // baris-baris di bawah ini kalau penandanya baru diset setelah await.
+    justRegisteredRef.current = true;
     const res = await signUpWithEmail(email, password, fullName);
     setBusy(false);
     if (!res.ok) {
+      justRegisteredRef.current = false;
       setError(translateAuthError(res.message));
       return;
     }
-    if (res.code === 'verify_email') {
-      // Belum ada sesi: tampilkan instruksi, jangan tutup modal.
-      setAwaitingVerifyFor(email.trim());
-      setInfo(res.message);
-      return;
-    }
-    onSuccess?.();
-    onClose();
+    // Akun sudah tersimpan. Sesuai alur produk, kita TIDAK menganggap pengguna
+    // sudah masuk: pindah ke form masuk dengan email sudah terisi, sandi
+    // dikosongkan, dan sisa isian pendaftaran dibersihkan.
+    const registered = email.trim();
+    setInfo(res.message);
+    setMode('signin');
+    setEmail(registered);
+    setPassword('');
+    setConfirm('');
+    setFullName('');
+    onRegistered?.(registered);
+    setTimeout(() => passwordRef.current?.focus(), 60);
+    // Setelah transisi selesai, izinkan lagi penutupan otomatis saat pengguna
+    // benar-benar masuk lewat form masuk.
+    setTimeout(() => {
+      justRegisteredRef.current = false;
+    }, 1500);
   };
 
   const handleForgot = async () => {
@@ -173,19 +206,6 @@ export const EmailAuthModal: React.FC<EmailAuthModalProps> = ({
     setBusy(true);
     setError(null);
     const res = await sendPasswordReset(email);
-    setBusy(false);
-    if (!res.ok) {
-      setError(translateAuthError(res.message));
-      return;
-    }
-    setInfo(res.message);
-  };
-
-  const handleResend = async () => {
-    if (!awaitingVerifyFor) return;
-    setBusy(true);
-    setError(null);
-    const res = await resendVerificationEmail(awaitingVerifyFor);
     setBusy(false);
     if (!res.ok) {
       setError(translateAuthError(res.message));
@@ -207,9 +227,8 @@ export const EmailAuthModal: React.FC<EmailAuthModalProps> = ({
   const heading =
     mode === 'signup' ? 'Daftar Akun Baru' : mode === 'forgot' ? 'Lupa Kata Sandi' : 'Masuk ke Akun';
 
-  const subheading = awaitingVerifyFor
-    ? 'Satu langkah lagi sebelum akun Anda aktif.'
-    : mode === 'signup'
+  const subheading =
+    mode === 'signup'
       ? 'Cukup email dan kata sandi — tanpa perlu akun Google.'
       : mode === 'forgot'
         ? 'Kami akan mengirim tautan untuk membuat kata sandi baru.'
@@ -258,35 +277,7 @@ export const EmailAuthModal: React.FC<EmailAuthModalProps> = ({
         {errorBox}
         {infoBox}
 
-        {/* ---------- Panel "cek email" setelah daftar ---------- */}
-        {awaitingVerifyFor ? (
-          <div className="space-y-3">
-            <div className="p-3 rounded-xl bg-[#f4f4f2] text-xs text-[#424843] leading-relaxed">
-              Tautan verifikasi dikirim ke <span className="font-bold">{awaitingVerifyFor}</span>.
-              Buka tautan tersebut, lalu kembali ke sini dan masuk.
-            </div>
-            <p className="text-[11px] text-[#727972] leading-relaxed">
-              Tidak menemukan emailnya? Periksa folder <span className="font-semibold">Spam</span> atau
-              <span className="font-semibold"> Promosi</span>, lalu kirim ulang.
-            </p>
-            <button type="button" onClick={handleResend} disabled={busy} className={primaryBtn}>
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
-              <span>Kirim ulang email verifikasi</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAwaitingVerifyFor(null);
-                setInfo(null);
-                switchMode('signin');
-              }}
-              disabled={busy}
-              className="w-full py-2.5 rounded-xl border border-[#c2c8c0] text-xs font-bold text-[#163422] hover:bg-[#f4f4f2] disabled:opacity-60 cursor-pointer"
-            >
-              Sudah verifikasi — Masuk
-            </button>
-          </div>
-        ) : mode === 'forgot' ? (
+        {mode === 'forgot' ? (
           /* ---------- Form lupa kata sandi ---------- */
           <div className="space-y-3">
             <div>
@@ -385,6 +376,7 @@ export const EmailAuthModal: React.FC<EmailAuthModalProps> = ({
                 <Lock className="w-4 h-4 text-[#727972] absolute left-3.5 pointer-events-none" />
                 <input
                   id="auth-password"
+                  ref={passwordRef}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   value={password}

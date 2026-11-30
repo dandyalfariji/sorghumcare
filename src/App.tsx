@@ -67,7 +67,7 @@ import { VideoTutorialModal } from './components/Modals/VideoTutorialModal';
 import { SearchModal } from './components/Modals/SearchModal';
 import { useData } from './lib/dataContext';
 import { useAuth } from './lib/AuthProvider';
-import { upsertRecipe, fetchRecipeBySlug, fetchSavedRecipeIds, createChatSession, saveChatMessages, fetchChatSessions, fetchChatSessionMessages, renameChatSession, touchChatSession, mapRecipe, deleteChatSession, fetchSessionRecipeIds, deleteOwnedRecipe, getAdminConfigValue } from './lib/supabase';
+import { upsertRecipe, fetchRecipeBySlug, fetchSavedRecipeIds, createChatSession, saveChatMessages, fetchChatSessions, fetchChatSessionMessages, renameChatSession, touchChatSession, mapRecipe, deleteChatSession, fetchSessionRecipeIds, deleteOwnedRecipe, getAdminConfigValue, initialAuthError } from './lib/supabase';
 import type { DbChatMessageRow } from './lib/supabase';
 import { bimaChat, isAiUnavailableError, configureAiRuntime, type BimaChatMessage } from './services/bimaClient';
 import { preflightPrompt, type PreflightResult } from './services/preflight';
@@ -114,6 +114,9 @@ export default function App() {
 
   // Modal masuk/daftar dengan email + kata sandi.
   const [emailAuthMode, setEmailAuthMode] = useState<'signin' | 'signup' | null>(null);
+  // Email yang sudah terisi otomatis di form masuk — diisi setelah pengguna
+  // berhasil mendaftar, supaya tidak perlu mengetik ulang alamat emailnya.
+  const [emailAuthPrefill, setEmailAuthPrefill] = useState<string | null>(null);
   // Nama tampilan yang dipakai seluruh halaman (Home, Profile, Sidebar, Detail
   // Resep). Berasal dari profiles.full_name (hasil "Edit Profil"), fallback ke
   // nama Google, lalu 'Guest' — bukan lagi selalu 'Guest'.
@@ -180,6 +183,18 @@ export default function App() {
     };
     loadAdminConfig();
   }, [ready, getAdminConfigValue]);
+
+  // ---- Error OAuth di URL -----------------------------------------------
+  // Supabase mengembalikan kegagalan login (mis. state kedaluwarsa, email sudah
+  // dipakai provider lain) sebagai query/hash di alamat aplikasi:
+  //   https://situs/#error=access_denied&error_code=otp_expired&error_description=...
+  // Pesannya dibaca di src/lib/supabase.ts SEBELUM createClient() jalan, karena
+  // library itu menghapus parameter tersebut saat modul dimuat. Di sini kita
+  // hanya menampilkannya, supaya kegagalan login tidak terlihat seperti halaman
+  // kosong tanpa penjelasan.
+  const [authCallbackError, setAuthCallbackError] = useState<string | null>(
+    initialAuthError,
+  );
 
   // Navigation: 'home' is the primary home page requested by user
   const [currentTab, setCurrentTab] = useState<AppTab>('home');
@@ -1839,13 +1854,62 @@ export default function App() {
         <EmailAuthModal
           open={emailAuthMode !== null}
           initialMode={emailAuthMode ?? 'signin'}
-          onClose={() => setEmailAuthMode(null)}
+          onClose={() => {
+            setEmailAuthMode(null);
+            setEmailAuthPrefill(null);
+          }}
           onSuccess={() => setEmailAuthMode(null)}
+          prefillEmail={emailAuthPrefill}
+          onRegistered={(em) => setEmailAuthPrefill(em)}
         />
 
         {/* Muncul sendiri saat Supabase mengirim event PASSWORD_RECOVERY,
             yaitu ketika pengguna membuka tautan reset dari email. */}
         <PasswordRecoveryModal />
+
+        {/* Notifikasi kegagalan login dari Supabase (dibawa di URL).
+            Tanpa ini pengguna hanya melihat halaman kosong setelah Google
+            menolak/membatalkan login, tanpa tahu apa yang harus dilakukan. */}
+        {authCallbackError && (
+          <div className="fixed inset-0 z-[70] bg-[#1a1c1b]/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-label="Login gagal"
+              className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-full bg-[#ffdad6] flex items-center justify-center flex-shrink-0">
+                  <span className="text-[#8c1d18] font-bold text-lg">!</span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg text-[#163422] leading-tight">Login gagal</h3>
+                  <p className="text-xs text-[#727972] mt-0.5">Proses masuk belum selesai.</p>
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#ffdad6]/60 text-[#8c1d18] text-xs leading-relaxed">
+                {authCallbackError}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthCallbackError(null);
+                  setEmailAuthMode('signin');
+                }}
+                className="w-full py-3 rounded-xl bg-[#163422] text-white text-sm font-bold hover:bg-[#2d4b37] transition-colors cursor-pointer"
+              >
+                Masuk dengan email
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthCallbackError(null)}
+                className="w-full py-2.5 rounded-xl border border-[#c2c8c0] text-xs font-bold text-[#163422] hover:bg-[#f4f4f2] cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        )}
       </>
     </div>
   );

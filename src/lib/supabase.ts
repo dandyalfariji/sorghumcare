@@ -30,6 +30,50 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY env var.');
 }
 
+/**
+ * Kegagalan login yang dibawa di URL, dibaca SEBELUM createClient() dipanggil.
+ *
+ * PENTING — kenapa di sini dan bukan di komponen:
+ * `createClient` memasang `detectSessionInUrl` (default aktif) dan langsung
+ * membersihkan parameter autentikasi dari alamat halaman saat modul ini dimuat.
+ * Kalau pembacaan dilakukan di dalam `useEffect` React, hash-nya sudah hilang
+ * dan pesan seperti `otp_expired` / `bad_oauth_state` tidak pernah sampai ke
+ * pengguna — gejalanya: halaman tampak normal seolah login tidak pernah gagal.
+ *
+ * Dipakai App.tsx untuk menampilkan pesan yang bisa dibaca.
+ */
+export const initialAuthError: string | null = (() => {
+  try {
+    const rawHash = window.location.hash.replace(/^#\/?/, '');
+    const fromHash = new URLSearchParams(rawHash);
+    const fromQuery = new URLSearchParams(window.location.search);
+    const get = (k: string) => fromHash.get(k) || fromQuery.get(k);
+    const code = get('error_code') || get('error');
+    if (!code) return null;
+    const messages: Record<string, string> = {
+      otp_expired: 'Tautan sudah kedaluwarsa atau pernah dipakai. Silakan masuk lagi.',
+      bad_oauth_state: 'Sesi login Google kedaluwarsa. Silakan coba masuk lagi.',
+      access_denied: 'Login dibatalkan atau ditolak oleh penyedia.',
+      server_error: 'Server autentikasi gagal memproses login. Coba beberapa saat lagi.',
+      invalid_request: 'Permintaan login tidak valid. Coba masuk lagi.',
+    };
+    const desc = get('error_description');
+    return messages[code] || (desc ? decodeURIComponent(desc.replace(/\+/g, ' ')) : code);
+  } catch {
+    return null;
+  }
+})();
+
+// Bersihkan parameter autentikasi dari alamat supaya pesan tidak muncul lagi
+// saat halaman dimuat ulang dan router tidak salah membaca hash sebagai rute.
+if (initialAuthError) {
+  try {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } catch {
+    /* abaikan */
+  }
+}
+
 export const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
   auth: { persistSession: true, autoRefreshToken: true },
 });
