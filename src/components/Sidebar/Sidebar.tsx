@@ -18,6 +18,8 @@ interface SidebarProps {
   onStartWizard: () => void;
   onNavigateTab?: (tab: 'home' | 'explore' | 'generate' | 'profile') => void;
   isGoogleUser?: boolean;
+  /** Punya akun asli (Google atau email+password), bukan sesi tamu. */
+  hasAccount?: boolean;
   googleDisplayName?: string;
   googleAvatarUrl?: string | null;
 }
@@ -37,6 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onStartWizard,
   onNavigateTab,
   isGoogleUser = false,
+  hasAccount = false,
   googleDisplayName,
   googleAvatarUrl,
 }) => {
@@ -231,7 +234,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[#e2e3e1]/60 transition-colors text-left text-sm text-[#1A1C1B]"
           >
             <div className="w-9 h-9 rounded-full bg-[#e2e3e1] overflow-hidden flex-shrink-0 border border-[#c2c8c0] flex items-center justify-center">
-              {isGoogleUser && googleAvatarUrl ? (
+              {hasAccount && googleAvatarUrl ? (
                 <img
                   alt={googleDisplayName || 'User'}
                   src={googleAvatarUrl}
@@ -248,7 +251,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {googleDisplayName || 'Guest'}
               </span>
               <span className="text-[10px] text-[#727972] block truncate">
-                {isGoogleUser ? 'Google Account' : 'Guest Mode'}
+                {isGoogleUser ? 'Google Account' : hasAccount ? 'Akun Terhubung' : 'Guest Mode'}
               </span>
             </div>
             <Settings className="w-4 h-4 text-[#727972] flex-shrink-0" />

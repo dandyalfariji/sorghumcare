@@ -814,19 +814,31 @@ export async function deleteOwnedRecipe(recipeId: string): Promise<boolean> {
   return true;
 }
 
-/** Count recipes created by current user (for profile badge). */
+/**
+ * Count recipes created by current user that the user actually POSTED
+ * (is_published = true) — for the profile "Resep Diposting" badge.
+ *
+ * Sebelumnya menghitung SEMUA resep milik user, termasuk resep privat hasil
+ * generate yang belum pernah ditekan tombol unggah. Akibatnya badge dan daftar
+ * "Resep yang Diposting" menampilkan resep yang tidak pernah diposting.
+ */
 export async function fetchUserRecipeCount(): Promise<number> {
   const userId = await getUserIdAsync();
   if (!userId) return 0;
   const { count, error } = await supabase
     .from('recipes')
     .select('id', { count: 'exact', head: true })
-    .eq('created_by', userId);
+    .eq('created_by', userId)
+    .eq('is_published', true);
   if (error) return 0;
   return count || 0;
 }
 
-/** Fetch full recipes created by current user (for profile "posted" list). */
+/**
+ * Fetch full recipes created by current user that are actually POSTED
+ * (is_published = true) — for the profile "Resep yang Diposting" list.
+ * Resep privat hasil generate sengaja tidak ikut; lihat fetchUserRecipeCount.
+ */
 export async function fetchUserRecipes(): Promise<Recipe[]> {
   const userId = await getUserIdAsync();
   if (!userId) return [];
@@ -834,6 +846,7 @@ export async function fetchUserRecipes(): Promise<Recipe[]> {
     .from('recipes')
     .select('*')
     .eq('created_by', userId)
+    .eq('is_published', true)
     .order('created_at', { ascending: false });
   if (error || !rows) return [];
   const recipes = rows as DbRecipeRow[];

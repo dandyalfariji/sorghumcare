@@ -5,6 +5,7 @@ import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
 import { getIngredientThumbnail, getRecipeImage, GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
 import { getRecipeSlug } from '../../utils/slugify';
 import { getShareableUrl, RouteSlugs } from '../../utils/slugRouter';
+import { scaleAmountText } from '../../utils/amount';
 import {
   ArrowLeft,
   Clock,
@@ -123,18 +124,7 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
     return () => { cancelled = true; };
   }, [recipe.title, recipe.category, recipe.ingredients]);
 
-  const scaleAmount = (amount: string, multiplier: number) => {
-    return amount.replace(/(\d+)\/(\d+)|\b(\d+(?:[.,]\d+)?)\b/g, (match, fracNum, fracDen, standalone) => {
-      if (fracNum !== undefined) {
-        // Pecahan seperti 1/2 → hitung desimal, diskalakan, tulis ulang
-        const val = (parseInt(fracNum) / parseInt(fracDen)) * multiplier;
-        return Number.isInteger(val) ? String(val) : val.toFixed(1);
-      }
-      // Angka tunggal (termasuk yang dalam kurung, mis. 150 di (150g))
-      const val = parseFloat(standalone!.replace(',', '.')) * multiplier;
-      return Number.isInteger(val) ? String(val) : val.toFixed(1);
-    });
-  };
+  const scaleAmount = (amount: string, multiplier: number) => scaleAmountText(amount, multiplier);
 
   const recipeSlug = getRecipeSlug(recipe);
   const fullSlugPath = RouteSlugs.recipeSlug(recipeSlug);

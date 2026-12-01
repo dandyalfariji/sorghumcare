@@ -188,7 +188,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     const title = isSaved ? 'Resep Tersimpan' : 'Resep yang Diposting';
     const emptyText = isSaved
       ? 'Belum ada resep tersimpan. Ketuk "Simpan Resep" pada kartu resep untuk menyimpan favorit Anda.'
-      : 'Belum ada resep yang diposting. Buat resep lewat generator AI untuk mulai berbagi.';
+      : 'Belum ada resep yang diposting. Buat resep lewat generator AI, lalu tekan tombol Unggah pada kartu resep untuk membagikannya.';
     const q = listSearch.trim().toLowerCase();
     const matchQ = (t: string, tags: string[] = []) =>
       !q || t.toLowerCase().includes(q) || tags.some((tg) => tg.toLowerCase().includes(q));

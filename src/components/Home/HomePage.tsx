@@ -38,6 +38,8 @@ interface HomePageProps {
   onOpenLearn?: () => void;
   // Google Auth
   isGoogleUser?: boolean;
+  /** Punya akun asli (Google atau email+password), bukan sesi tamu. */
+  hasAccount?: boolean;
   googleDisplayName?: string;
   googleAvatarUrl?: string | null;
 }
@@ -82,6 +84,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onStartGenerator,
   onOpenLearn,
   isGoogleUser = false,
+  hasAccount = false,
   googleDisplayName,
   googleAvatarUrl,
 }) => {
@@ -288,8 +291,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-[#163422]/20 shadow-xs bg-[#e2e3e1]">
             <img
               className="w-full h-full object-cover"
-              alt={isGoogleUser ? (googleDisplayName || 'User') : 'SorghumCare'}
-              src={isGoogleUser && googleAvatarUrl ? googleAvatarUrl : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+              alt={hasAccount ? (googleDisplayName || 'User') : 'SorghumCare'}
+              src={hasAccount && googleAvatarUrl ? googleAvatarUrl : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
               referrerPolicy="no-referrer"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
@@ -302,7 +305,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {googleDisplayName || 'Guest'}
             </span>
             <span className="text-[10px] text-[#727972]">
-              {isGoogleUser ? 'Health Explorer' : 'Guest Mode'}
+              {isGoogleUser ? 'Health Explorer' : hasAccount ? 'Akun Terhubung' : 'Guest Mode'}
             </span>
           </div>
         </div>

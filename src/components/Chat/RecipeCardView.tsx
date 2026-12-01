@@ -20,6 +20,7 @@ import {
 import confetti from 'canvas-confetti';
 import { CardImageWithSkeleton } from '../Common/CardSkeleton';
 import { useData } from '../../lib/dataContext';
+import { scaleAmountText } from '../../utils/amount';
 
 interface RecipeCardViewProps {
   recipe: Recipe;
@@ -80,16 +81,7 @@ export const RecipeCardView: React.FC<RecipeCardViewProps> = ({
     });
   }).map(id => getIngredientDisplayName(id));
 
-  const scaleAmount = (amount: string, multiplier: number) => {
-    return amount.replace(/(\d+)\/(\d+)|(\b\d+(?:[.,]\d+)?\b)/g, (match, fracNum, fracDen, standalone) => {
-      if (fracNum !== undefined) {
-        const val = (parseInt(fracNum) / parseInt(fracDen)) * multiplier;
-        return Number.isInteger(val) ? String(val) : val.toFixed(1);
-      }
-      const val = parseFloat(standalone!.replace(',', '.')) * multiplier;
-      return Number.isInteger(val) ? String(val) : val.toFixed(1);
-    });
-  };
+  const scaleAmount = (amount: string, multiplier: number) => scaleAmountText(amount, multiplier);
 
   const handleSaveClick = () => {
     // Guest tidak boleh menyimpan. Sebelumnya tombol ini langsung menulis ke

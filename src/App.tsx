@@ -1332,6 +1332,7 @@ export default function App() {
               }}
               onOpenLearn={() => handleSelectTab('belajar')}
               isGoogleUser={isGoogleUser}
+              hasAccount={hasAccount}
               googleDisplayName={googleDisplayName}
               googleAvatarUrl={googleAvatarUrl}
             />
@@ -1462,6 +1463,7 @@ export default function App() {
                   }}
                   onNavigateTab={handleSelectTab}
                   isGoogleUser={isGoogleUser}
+                  hasAccount={hasAccount}
                   googleDisplayName={googleDisplayName}
                   googleAvatarUrl={googleAvatarUrl}
                 />
