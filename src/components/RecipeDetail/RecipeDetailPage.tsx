@@ -277,17 +277,23 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
 
       {/* Main Content Area */}
       <main className="pt-[72px] pb-[40px] md:pt-[88px] px-4 md:px-8 max-w-5xl mx-auto space-y-6">
-        {/* Back Navigation (Contextual) */}
-        <div
+        {/* Back Navigation (Contextual)
+            Dulu berupa <div onClick>: tidak bisa difokus dengan Tab dan tidak
+            dikenali pembaca layar sebagai tombol, sehingga di ponsel sulit
+            ditemukan dan tidak bisa diakses lewat keyboard. Sekarang <button>
+            dengan tinggi 44px (standar area sentuh) dan label Bahasa Indonesia. */}
+        <button
           id="btn-back-to-recipes"
+          type="button"
           onClick={onBack}
-          className="flex items-center space-x-2 pt-3 text-[#424843] hover:text-[#163422] transition-colors cursor-pointer w-fit group"
+          aria-label="Kembali ke daftar resep"
+          className="flex items-center gap-2 min-h-[44px] pt-3 pr-2 text-[#424843] hover:text-[#163422] transition-colors cursor-pointer w-fit group"
         >
           <span className="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">
             arrow_back
           </span>
-          <span className="text-sm font-semibold">Back to Recipes</span>
-        </div>
+          <span className="text-sm font-semibold">Kembali ke Resep</span>
+        </button>
 
         {/* Recipe Hero Section */}
         <section className="space-y-4">
@@ -423,7 +429,12 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
                       title={`Beri ${s} bintang`}
                       aria-label={`Beri ${s} bintang`}
                       aria-pressed={myRating === s}
-                      className="cursor-pointer active:scale-90 transition-transform"
+                      /* Padding -m membuat area sentuh 44x44 (standar aksesibilitas
+                         sentuh) tanpa mengubah tampilan visual atau tata letak:
+                         margin negatif membatalkan ruang tambahan yang dipakai
+                         padding, jadi jarak antar bintang tetap sama.
+                         Ikon 14px + padding 15px x2 = 44px. */
+                      className="cursor-pointer active:scale-90 transition-transform p-[15px] -m-[15px] box-content"
                     >
                       <Star
                         className={`w-3.5 h-3.5 ${
