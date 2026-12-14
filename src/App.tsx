@@ -667,13 +667,6 @@ export default function App() {
       // Normal recipe flow
       const newRecipe = result as Recipe;
       setDynamicRecipes((prev) => [newRecipe, ...prev]);
-      generateAndSave(newRecipe).then((stored) => {
-        if (stored && stored.slug) {
-          setDynamicRecipes((prev) =>
-            prev.map((r) => (r.id === newRecipe.id ? { ...r, id: stored.id, slug: stored.slug } : r))
-          );
-        }
-      });
 
       const userMsg: ChatMessage = {
         id: `msg-user-${Date.now()}`,
@@ -767,13 +760,6 @@ export default function App() {
     };
 
     setDynamicRecipes((prev) => [newRecipe, ...prev]);
-    generateAndSave(newRecipe).then((stored) => {
-      if (stored && stored.slug) {
-        setDynamicRecipes((prev) =>
-          prev.map((r) => (r.id === newRecipe.id ? { ...r, id: stored.id, slug: stored.slug } : r))
-        );
-      }
-    });
 
     setChatMessages((prev) => [...prev, userMsg, aiMsg]);
     persistChatExchange(`Pilih: ${suggestion.title}`, newRecipe.title, newRecipe);
@@ -1094,7 +1080,6 @@ export default function App() {
         );
         // Refresh catalog so the recipe appears in Explore immediately.
         refetchSaved();
-        generateAndSave({ ...stored, isPublished: true }, { publish: true });
       }
     } finally {
       setPublishingIds((prev) => {

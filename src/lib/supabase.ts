@@ -393,7 +393,7 @@ export async function fetchRecipes(opts: CatalogQuery = {}): Promise<Recipe[]> {
     // attach targets as synthetic tags (optional; not part of Recipe type)
     (recipe as any)._targets = (tgBy.get(r.id) || []).map((t) => t.target);
     return recipe;
-  });
+  }).filter((recipe) => recipe.ingredients.length > 0 && recipe.steps.length > 0);
 }
 
 /** Fetch a single recipe by its SLUG (used by /recipe/:slug). */
@@ -411,11 +411,12 @@ export async function fetchRecipeBySlug(slug: string): Promise<Recipe | null> {
     supabase.from('recipe_ingredients').select('*').eq('recipe_id', r.id).order('sort_order'),
     supabase.from('recipe_steps').select('*').eq('recipe_id', r.id).order('step_number'),
   ]);
-  return mapRecipe(
+  const recipe = mapRecipe(
     r,
     (ing.data as DbIngredientRow[]) || [],
     (st.data as DbStepRow[]) || []
   );
+  return recipe.ingredients.length > 0 && recipe.steps.length > 0 ? recipe : null;
 }
 
 function groupBy<T>(arr: T[], key: keyof T): Map<string, T[]> {
@@ -438,6 +439,13 @@ export async function upsertRecipe(
   recipe: Recipe,
   opts: { publish?: boolean } = {}
 ): Promise<Recipe | null> {
+  const ingredients = (recipe.ingredients || []).filter((ing) => ing.name?.trim());
+  const steps = (recipe.steps || []).filter((step) => step.title?.trim() && step.instruction?.trim());
+  if (ingredients.length === 0 || steps.length === 0) {
+    console.error('upsertRecipe: resep tidak lengkap; bahan dan langkah wajib tersedia.');
+    return null;
+  }
+
   const publish = !!opts.publish || !!recipe.isPublished;
   let slug = recipe.slug || slugifyTitle(recipe.title);
   const userId = await getUserIdAsync();
@@ -510,33 +518,68 @@ export async function upsertRecipe(
   }
   const saved = data as DbRecipeRow;
 
-  // Replace children (delete + insert) to keep in sync.
-  await supabase.from('recipe_ingredients').delete().eq('recipe_id', saved.id);
-  if (recipe.ingredients?.length) {
-    const ingRows = recipe.ingredients.map((ing, idx) => ({
+  // Replace children, but keep a snapshot so a failed insert can be restored.
+  // The child-table RLS intentionally grants owner INSERT/DELETE (not UPDATE),
+  // therefore PostgREST upsert-on-conflict is not usable here.
+  const [previousIngredients, previousSteps] = await Promise.all([
+    supabase.from('recipe_ingredients').select('*').eq('recipe_id', saved.id).order('sort_order'),
+    supabase.from('recipe_steps').select('*').eq('recipe_id', saved.id).order('step_number'),
+  ]);
+  const ingRows = ingredients.map((ing, idx) => ({
       recipe_id: saved.id,
-      name: ing.name,
-      amount: ing.amount,
+      name: ing.name.trim(),
+      amount: ing.amount || '',
       notes: ing.notes || null,
       sort_order: idx,
-    }));
-    await supabase.from('recipe_ingredients').insert(ingRows);
+  }));
+  const { error: deleteIngredientsError } = await supabase
+    .from('recipe_ingredients').delete().eq('recipe_id', saved.id);
+  if (deleteIngredientsError) {
+    console.error('upsertRecipe ingredients delete error:', deleteIngredientsError.message);
+    return null;
+  }
+  const { error: ingError } = await supabase.from('recipe_ingredients').insert(ingRows);
+  if (ingError) {
+    console.error('upsertRecipe ingredients error:', ingError.message);
+    const oldRows = ((previousIngredients.data as DbIngredientRow[]) || []).map(({ id: _id, ...row }) => row);
+    if (oldRows.length) await supabase.from('recipe_ingredients').insert(oldRows);
+    return null;
   }
 
-  await supabase.from('recipe_steps').delete().eq('recipe_id', saved.id);
-  if (recipe.steps?.length) {
-    const stepRows = recipe.steps.map((s) => ({
+  const stepRows = steps.map((s, idx) => ({
       recipe_id: saved.id,
-      step_number: s.stepNumber,
-      title: s.title,
-      instruction: s.instruction,
+      step_number: idx + 1,
+      title: s.title.trim(),
+      instruction: s.instruction.trim(),
       timer_minutes: s.timerMinutes ?? null,
       tip: s.tip || null,
-    }));
-    await supabase.from('recipe_steps').insert(stepRows);
+  }));
+  const { error: deleteStepsError } = await supabase
+    .from('recipe_steps').delete().eq('recipe_id', saved.id);
+  if (deleteStepsError) {
+    console.error('upsertRecipe steps delete error:', deleteStepsError.message);
+    return null;
+  }
+  const { error: stepError } = await supabase.from('recipe_steps').insert(stepRows);
+  if (stepError) {
+    console.error('upsertRecipe steps error:', stepError.message);
+    const oldRows = ((previousSteps.data as DbStepRow[]) || []).map(({ id: _id, ...row }) => row);
+    if (oldRows.length) await supabase.from('recipe_steps').insert(oldRows);
+    return null;
   }
 
-  return mapRecipe(saved);
+  // Preserve children in the returned object. Returning mapRecipe(saved)
+  // without child rows used to produce ingredients:[] / steps:[]; publishing
+  // that object a second time then deleted the real children from the database.
+  return {
+    ...recipe,
+    id: saved.id,
+    slug: saved.slug,
+    ingredients,
+    steps: steps.map((step, idx) => ({ ...step, stepNumber: idx + 1 })),
+    isPublished: saved.is_published,
+    canPublish: !!saved.created_by && !saved.is_system,
+  };
 }
 
 export function slugifyTitle(title: string): string {
@@ -561,6 +604,14 @@ export function categoryToKey(label: string): DbRecipeRow['dish_category'] {
 export async function publishRecipe(recipeId: string): Promise<boolean> {
   const userId = await getUserIdAsync();
   if (!userId) return false;
+  const [ingredients, steps] = await Promise.all([
+    supabase.from('recipe_ingredients').select('id', { count: 'exact', head: true }).eq('recipe_id', recipeId),
+    supabase.from('recipe_steps').select('id', { count: 'exact', head: true }).eq('recipe_id', recipeId),
+  ]);
+  if ((ingredients.count || 0) === 0 || (steps.count || 0) === 0) {
+    console.error('publishRecipe: resep tidak lengkap dan tidak dapat dipublikasikan.');
+    return false;
+  }
   const { error } = await supabase
     .from('recipes')
     .update({ is_published: true })
@@ -858,7 +909,9 @@ export async function fetchUserRecipes(): Promise<Recipe[]> {
   ]);
   const ingBy = groupBy((ing.data as DbIngredientRow[]) || [], 'recipe_id');
   const stBy = groupBy((st.data as DbStepRow[]) || [], 'recipe_id');
-  return recipes.map((r) => mapRecipe(r, ingBy.get(r.id) || [], stBy.get(r.id) || []));
+  return recipes
+    .map((r) => mapRecipe(r, ingBy.get(r.id) || [], stBy.get(r.id) || []))
+    .filter((recipe) => recipe.ingredients.length > 0 && recipe.steps.length > 0);
 }
 
 /* ================================================================== *
