@@ -124,6 +124,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               Recent
             </h3>
             <ul className="space-y-1">
+              {recentChats.length === 0 && (
+                <li className="px-3 py-2 text-xs text-[#727972]">
+                  Belum ada riwayat chat.
+                </li>
+              )}
               {recentChats.map((chat) => {
                 const isActive = activeChatId === chat.id;
                 const isLegacy = chat.id.startsWith('chat-');

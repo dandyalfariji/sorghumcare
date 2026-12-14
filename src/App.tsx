@@ -11,8 +11,7 @@ import {
 } from './types';
 import { 
   INITIAL_FEATURED_RECIPE, 
-  INITIAL_SAVED_RECIPES, 
-  RECENT_CHAT_TOPICS 
+  INITIAL_SAVED_RECIPES
 } from './data/mockData';
 import { VideoTutorialItem } from './data/homeData';
 import { generateRecipeFromWizard, generateRecipeFromWizardAsync, generateCustomRecipeQueryAsync, buildRecipeFromSuggestion, buildLocalSuggestions, inferDishCategoryFromText } from './services/recipeGenerator';
@@ -274,19 +273,24 @@ export default function App() {
         return { id: `msg-${row.id}`, sender: 'ai', text: row.content || '', timestamp };
       });
 
-  // Load chat sessions from DB once user is ready
+  // Muat ulang riwayat setiap IDENTITAS berubah (tamu -> akun, akun A -> akun B).
+  // Sebelumnya efek hanya bergantung pada `ready`, sehingga hasil sesi anonim
+  // tetap berada di state setelah login dan terlihat sebagai riwayat akun baru.
   useEffect(() => {
     if (!ready) return;
     let alive = true;
+    setChatSessions([]);
+    setChatMessages([]);
+    setSessionIdBoth(null);
+    setActiveChatId(`chat-${Date.now()}`);
     fetchChatSessions().then(async (sessions) => {
       if (!alive) return;
-      if (!sessions.length) return;
       const mapped = sessions.map((s) => ({ id: s.id, title: s.title, created_at: s.created_at }));
       setChatSessions(mapped);
       // 🔧 Jangan auto-open session lama — start fresh on every refresh
     });
     return () => { alive = false; };
-  }, [ready]);
+  }, [ready, user?.id]);
 
   // Wizard Form State
   const [wizardData, setWizardData] = useState<WizardFormData>({
@@ -1434,15 +1438,11 @@ export default function App() {
                                       setIsSidebarOpen(false);
                                       navigateToSlug(RouteSlugs.generate());
                                     }}
-                  recentChats={
-                    chatSessions.length
-                      ? chatSessions.map((s) => ({
-                          id: s.id,
-                          title: s.title,
-                          time: s.created_at ? new Date(s.created_at).toLocaleDateString('id-ID') : undefined,
-                        }))
-                      : RECENT_CHAT_TOPICS
-                  }
+                  recentChats={chatSessions.map((s) => ({
+                    id: s.id,
+                    title: s.title,
+                    time: s.created_at ? new Date(s.created_at).toLocaleDateString('id-ID') : undefined,
+                  }))}
                   activeChatId={activeChatId}
                   onSelectChat={handleSelectRecentChat}
                   onDeleteChat={handleDeleteRecentSession}

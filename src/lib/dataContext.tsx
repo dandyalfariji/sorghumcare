@@ -19,6 +19,7 @@ import {
   publishRecipe as publishRecipeDb,
   deleteOwnedRecipe,
 } from './supabase';
+import { useAuth } from './AuthProvider';
 
 interface DataContextValue {
   ready: boolean;
@@ -46,6 +47,7 @@ interface DataContextValue {
 const DataContext = createContext<DataContextValue | null>(null);
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [ready, setReady] = useState(false);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
@@ -87,6 +89,25 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Data privat harus mengikuti pemilik sesi aktif. Tanpa dependensi user id,
+  // koleksi sesi tamu/akun sebelumnya dapat tertinggal setelah login/logout.
+  useEffect(() => {
+    if (!ready) return;
+    // Bersihkan lebih dulu, termasuk ketika logout menghasilkan user=null.
+    setSavedRecipes([]);
+    setSavedIds(new Set());
+    if (!user?.id) return;
+    let alive = true;
+    Promise.all([fetchSavedRecipes(), fetchSavedRecipeIds()]).then(([saved, ids]) => {
+      if (!alive) return;
+      setSavedRecipes(saved);
+      setSavedIds(ids);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ready, user?.id]);
 
   const recipesByCategory = useCallback(
     (key: string) => {
