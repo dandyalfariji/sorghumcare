@@ -18,15 +18,24 @@ const DEFAULT_SYSTEM = [
   'Jawab dalam Bahasa Indonesia. Jangan mengarang sumber, harga, atau angka gizi.',
 ].join(' ');
 
-/** true bila mode OpenAI-compatible diaktifkan lewat env. */
+/** Mode OpenAI-compatible aktif bila diminta eksplisit, atau terdeteksi dari
+ *  kunci Command Code (`user_...`) / base URL yang diisi. Panel hosting hanya
+ *  menyimpan variabel yang sudah ada, jadi deteksi otomatis menghindari
+ *  ketergantungan pada field env baru. */
 export function isOpenAiCompatibleMode(env = process.env) {
-  return String(env.BIMA_PROVIDER || '').trim().toLowerCase() === 'openai';
+  const provider = String(env.BIMA_PROVIDER || '').trim().toLowerCase();
+  if (provider === 'openai') return true;
+  if (provider && provider !== 'openai') return false;
+  if (String(env.BIMA_OPENAI_BASE || '').trim()) return true;
+  return /^user_/.test(String(env.BIMA_API_KEY || '').trim());
 }
 
 export function readOpenAiConfig(env = process.env) {
-  const base = String(env.BIMA_OPENAI_BASE || '').trim().replace(/\/+$/, '');
+  const base = String(
+    env.BIMA_OPENAI_BASE || 'https://api.commandcode.ai/provider/v1',
+  ).trim().replace(/\/+$/, '');
   const key = String(env.BIMA_OPENAI_KEY || env.BIMA_API_KEY || '').trim();
-  const model = String(env.BIMA_MODEL || '').trim();
+  const model = String(env.BIMA_MODEL || 'deepseek/deepseek-v4.1-flash').trim();
   const systemPrompt = String(env.BIMA_SYSTEM_PROMPT || '').trim() || DEFAULT_SYSTEM;
   const timeoutMs = Number(env.BIMA_OPENAI_TIMEOUT_MS || 240_000);
   return { base, key, model, systemPrompt, timeoutMs, ready: Boolean(base && key && model) };
