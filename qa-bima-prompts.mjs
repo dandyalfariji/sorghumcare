@@ -1,0 +1,48 @@
+// Offline fixtures only: no live inference, credentials, or endpoint replacement.
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const temp = await mkdtemp(path.join(os.tmpdir(), 'bima-prompts-'));
+let checks = 0;
+const check = (label, fn) => { fn(); checks++; console.log(`PASS ${label}`); };
+try {
+  const entries = ['bimaPrompts', 'recipeGuard', 'bimaClient', 'recipeGenerator'];
+  for (const entry of entries) await build({ entryPoints: [`src/services/${entry}.ts`], bundle: true, platform: 'node', format: 'esm', outfile: path.join(temp, `${entry}.mjs`), define: { 'import.meta.env': '{}' }, logLevel: 'silent' });
+  const load = name => import(pathToFileURL(path.join(temp, `${name}.mjs`)));
+  const prompts = await load('bimaPrompts');
+  const guard = await load('recipeGuard');
+  const client = await load('bimaClient');
+  const generator = await load('recipeGenerator');
+  const fixture = { title: 'Bubur sorgum (fixture uji)', ingredients: [{ name: 'Biji sorgum', amount: '100 gram' }], steps: [{ stepNumber: 1, title: 'Masak', instruction: 'Instruksi fixture pengujian.' }], nutritionHighlight: { title: 'Klaim fixture', caloriesEstimate: 999 } };
+  check('kontrak resep lengkap diterima', () => assert.equal(guard.recipeContractIssues(fixture).length, 0));
+  for (const bad of ['', 'secukupnya', '0 gram', '-2 gram', '100', '1/0 sdt']) check(`takaran invalid ${JSON.stringify(bad)} ditolak`, () => assert.ok(guard.recipeContractIssues({ ...fixture, ingredients: [{ name: 'Sorgum', amount: bad }] }).length));
+  for (const amount of ['0,5 gram', '1/2 sdt', '100ml']) check(`takaran ${amount} diterima`, () => assert.equal(guard.recipeContractIssues({ ...fixture, ingredients: [{ name: 'Sorgum', amount }] }).length, 0));
+  for (const override of [{ ingredients: [] }, { ingredients: [null] }, { steps: [] }, { steps: [null] }, { ingredients: [{ name: 'Terigu', amount: '100 gram' }] }]) check('bahan/langkah/sorgum wajib', () => assert.ok(guard.recipeContractIssues({ ...fixture, ...override }).length));
+  check('nutrisi tanpa referensi tidak diteruskan, input tidak dimutasi', () => { const { repaired } = guard.validateRecipe(fixture); assert.equal(repaired.nutritionHighlight.caloriesEstimate, undefined); assert.equal(fixture.nutritionHighlight.caloriesEstimate, 999); });
+  check('prompt keselamatan, referensi kosong, review dan JSON terpusat', () => { const p = prompts.recipePromptRules(); for (const fragment of ['KEAMANAN', 'RAG nonaktif', 'PEMERIKSAAN SEBELUM OUTPUT', 'ingredients', 'steps', 'unpayload']) assert.ok(p.includes(fragment)); assert.ok(!prompts.proseConversionBlock('draft').includes('SUDAH benar')); });
+  let calls = [];
+  globalThis.fetch = async (url, options) => { calls.push({ url, ...options, payload: JSON.parse(options.body) }); return new Response(JSON.stringify({ response: 'Jawaban fixture' }), { headers: { 'Content-Type': 'application/json' } }); };
+  await client.bimaChat('Apa itu sorgum?', [{ role: 'user', content: 'Riwayat' }], { useRag: false, stream: false });
+  check('transport message/history dan headers tetap, general prompt terkirim', () => { assert.equal(calls[0].url, '/bima-api/chat'); assert.equal(calls[0].headers['X-Use-RAG'], 'false'); assert.deepEqual(Object.keys(calls[0].payload).sort(), ['history', 'message']); assert.ok(calls[0].payload.message.includes(prompts.NO_REFERENCE_CONTEXT)); assert.equal(calls[0].headers['X-Api-Key'], undefined); });
+  const sse = obj => new Response(`data: ${JSON.stringify({ delta: JSON.stringify(obj) })}\n\ndata: [DONE]\n\n`, { headers: { 'Content-Type': 'text/event-stream' } });
+  calls = [];
+  globalThis.fetch = async (url, options) => { calls.push(JSON.parse(options.body)); return sse(calls.length === 1 ? { ...fixture, steps: [] } : fixture); };
+  const result = await generator.generateCustomRecipeQueryAsync('Buat bubur sorgum');
+  check('alur nyata retry langkah kosong lalu hasil lengkap tanpa angka gizi palsu', () => { assert.equal(calls.length, 2); assert.equal(result.steps.length, 1); assert.equal(result.nutritionHighlight.caloriesEstimate, undefined); assert.ok(calls[0].message.includes(prompts.REVIEWER_SYSTEM_PROMPT)); });
+  calls = [];
+  globalThis.fetch = async (url, options) => { calls.push(JSON.parse(options.body)); return sse({ status: 'unpayload', message: 'Bahan berbahaya ditolak.', suggestions: [] }); };
+  await assert.rejects(generator.generateCustomRecipeQueryAsync('fixture berbahaya'), /Bahan berbahaya/);
+  check('penolakan aman tidak dipaksa retry menjadi resep', () => assert.equal(calls.length, 1));
+  calls = [];
+  globalThis.fetch = async () => { calls.push(1); return sse({ ...fixture, ingredients: [{ name: 'Sorgum', amount: '' }] }); };
+  await assert.rejects(generator.generateCustomRecipeQueryAsync('fixture tidak lengkap'), /tidak lengkap/);
+  check('retry terbatas, resep tanpa takaran tidak lolos', () => assert.equal(calls.length, 4));
+  calls = [];
+  globalThis.fetch = async () => { calls.push(1); return new Response(`data: ${JSON.stringify({ delta: JSON.stringify(fixture) })}\n\ndata: ${JSON.stringify({ validation: { verdict: 'tidak_valid', score: 0, issues: [{ aspect: 'Keamanan', problem: 'Fixture berbahaya' }] } })}\n\ndata: [DONE]\n\n`); };
+  await assert.rejects(generator.generateCustomRecipeQueryAsync('fixture reviewer'), /Resep Ditolak/);
+  check('penolakan reviewer SSE dipertahankan tanpa panggilan tambahan', () => assert.equal(calls.length, 1));
+  console.log(`${checks} checks passed (offline fixtures; bukan hasil generasi AI nyata).`);
+} finally { await rm(temp, { recursive: true, force: true }); }

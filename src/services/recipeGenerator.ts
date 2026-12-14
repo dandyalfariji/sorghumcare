@@ -3,7 +3,8 @@ import { INITIAL_FEATURED_RECIPE, TARGET_CONSUMERS, DEFAULT_INGREDIENTS } from '
 import { FOOD_IMAGES, getRecipeImageSync } from '../data/imageAssets';
 import { slugify } from '../utils/slugify';
 import { bimaChat, extractJsonFromLlm } from './bimaClient';
-import { validateRecipe } from './recipeGuard';
+import { validateRecipe, recipeContractIssues } from './recipeGuard';
+import { recipePromptRules as promptRules, JSON_ONLY_REMINDER, JSON_PREFILL, proseConversionBlock } from './bimaPrompts';
 
 /** Parse gramasi from ingredient name string.
  *  "Tepung Sorgum (150g)" → { cleanName: "Tepung Sorgum", amount: "150g" }
@@ -153,94 +154,20 @@ function recipeFromLlmJson(parsed: Record<string, any>, fallbackCategory: string
     servings: estimateServings(parsed.servings, parsed.dishCategory || fallbackCategory, cleanedIngredients),
     ingredients: cleanedIngredients,
     nutritionHighlight: parsed.nutritionHighlight || {
-      title: 'Nutrisi Unggulan',
-      description: 'Tinggi serat dan gizi, bebas gluten.',
+      title: 'Nilai gizi belum diverifikasi',
+      description: 'Tidak ada data komposisi terverifikasi untuk menghitung nilai gizi resep ini.',
     },
     steps: Array.isArray(parsed.steps) ? parsed.steps : [],
     imageUrl: getRecipeImageSync(title, parsed.dishCategory || fallbackCategory),
-    tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : ['Bebas Gluten', 'Sorgum Sehat'],
+    tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : ['Sorgum'],
     createdAt: new Date().toISOString(),
   };
 }
 
-const RECIPE_JSON_SCHEMA = `{
-  "title": "string",
-  "subtitle": "string",
-  "targetAge": "string",
-  "dishCategory": "string",
-  "prepTimeMinutes": number,
-  "cookTimeMinutes": number,
-  "servings": number,
-  "ingredients": [{"name": "string (Tulis spesifik dengan gramasinya, misal: 'Bawang Merah (80 gram)')", "amount": "string (misal: '80 gram')"}],
-  "nutritionHighlight": {"title": "string", "description": "string", "fiberGrams": number, "proteinGrams": number, "glycemicIndex": "string", "caloriesEstimate": number},
-  "steps": [{"stepNumber": number, "title": "string", "instruction": "string", "timerMinutes": number}],
-  "tags": ["string"]
-}`;
+// Prompt dan kontrak terpusat di bimaPrompts.ts.
 
-const UNPAYLOAD_JSON_SCHEMA = `{
-  "status": "unpayload",
-  "message": "Penjelasan DETAIL (Gunakan Markdown: list alasan) mengapa resep ditolak (kombinasi aneh).",
-  "flaggedIngredients": ["bahan bermasalah"],
-  "suggestions": [
-    {
-      "title": "Judul Resep Alternatif",
-      "ingredients": ["bahan A (gram)", "bahan B (gram)"],
-      "description": "Deskripsi singkat alasan ini lebih baik",
-      "estimatedTimeMinutes": 25,
-      "removedIngredients": ["bahan aneh dari input"]
-    }
-  ]
-}`;
 
-const BASE_RULES = `### ATURAN VALIDASI (WAJIB DIIKUTI)
-1. DATA WAJIB DARI REFERENSI: Anda WAJIB membaca [DOKUMEN REFERENSI]. Patuhi secara mutlak data kombinasi beracun, konversi satuan, dan perhitungan gram dari dokumen tersebut.
-2. KELAYAKAN RESEP: Jika kombinasi bahan dilarang di dokumen (karena toxic) atau tidak lazim / tidak enak (mis. durian dicampur petis), JANGAN paksa membuat resep. TOLAK permintaan dengan format UNPAYLOAD.
-3. JUMLAH PORSI: Tentukan servings secara realistis berdasarkan total bahan. Jika total adonan/minuman jelas untuk lebih dari 1 porsi, JANGAN set servings=1. Contoh: adonan 1kg camilan → servings 10-15, minuman 1 liter → servings 4, bubur 500ml → servings 2. servings=1 HANYA untuk resep yang benar-benar1 porsi individu (mis.1 mangkuk nasi).
-`;
-
-const FORMAT_RULES = `### FORMAT OUTPUT
-Anda WAJIB memberikan satu buah JSON murni (tanpa markdown code block).
-Pilih SALAH SATU struktur JSON berikut:
-
-JIKA RESEP DITERIMA (Valid):
-${RECIPE_JSON_SCHEMA}
-
-JIKA RESEP DITOLAK (melanggar aturan di atas):
-${UNPAYLOAD_JSON_SCHEMA}`;
-
-function promptRules(): string {
-  return `${BASE_RULES}
-${FORMAT_RULES}`;
-}
-
-/** Appended on the retry that follows a non-JSON answer — the schema is often
- *  ignored when the model decides to answer with prose/analysis instead. */
-const JSON_ONLY_REMINDER = `
-
-### KOREKSI FORMAT (WAJIB)
-Jawaban sebelumnya TIDAK valid karena bukan JSON. Balas ULANG hanya dengan SATU objek JSON sesuai skema di atas — tanpa kalimat pembuka, tanpa penjelasan, tanpa markdown code block, tanpa teks apa pun sebelum '{' atau setelah '}'.`;
-
-/** Final-attempt trick: leave the prompt open inside the JSON object so the model
- *  must continue in JSON instead of writing a prose analysis ("## Konsep Produk"). */
-const JSON_PREFILL = `
-
-### MULAI JSON SEKARANG
-Tulis LANJUTAN objek JSON di bawah ini saja — tanpa penjelasan, tanpa markdown code block:
-{"title": "`;
-
-/** Retry that reuses the answer we already have: the model often replies with a
- *  complete recipe written as prose/markdown ("## Konsep Produk" + tabel bahan +
- *  langkah). Re-generating from scratch repeats the same mistake, so hand the text
- *  back and ask for the SAME content as JSON — no new analysis, no changed numbers. */
-const proseConversionBlock = (prose: string) => `
-
-### KONVERSI WAJIB (JANGAN MENULIS ULANG DARI NOL)
-Jawaban sebelumnya isinya SUDAH benar tetapi ditulis sebagai prosa/markdown, sehingga DITOLAK oleh sistem yang hanya menerima JSON. Ambil isi jawaban itu APA ADANYA dan ubah menjadi SATU objek JSON sesuai skema di atas: judul, seluruh bahan beserta takaran, field servings, serta seluruh langkah bernomor. JANGAN menambah analisis/section baru, JANGAN mengubah angka, JANGAN mengulang teks prosa.
-
-"""${prose.slice(0, 1500)}"""`;
-
-/** Max format attempts (answers that actually came back). The 4th attempt exists
- *  because a prose-only streak is the one failure mode the earlier retries can miss;
+/** Bounded format retries; incomplete recipes never become successful output.
  *  it only runs on a path that would otherwise surface as a hard error. */
 const MAX_FORMAT_ATTEMPTS = 4;
 
@@ -264,10 +191,15 @@ async function generateWithRetry(prompt: string): Promise<Record<string, any> | 
     const attemptPrompt = formatAttempts === 0 ? prompt
       : prompt + JSON_ONLY_REMINDER + conversion + (prefilled ? JSON_PREFILL : '');
     try {
-      const result = await bimaChat(attemptPrompt, [], { useRag: false, stream: true });
+      const result = await bimaChat(attemptPrompt, [], { useRag: false, stream: true, promptKind: 'recipe' });
       if (!result || !result.response) { formatAttempts++; continue; }
 
       const responseText = result.response;
+      // Existing SSE reviewer blocks unsafe drafts using this explicit marker.
+      // Preserve its refusal; never feed it back as a recipe-conversion request.
+      if (/^\s*\*\*Resep Ditolak\b/i.test(responseText)) {
+        return { __refusal: true, message: responseText };
+      }
       // With the prefill the completion starts INSIDE the object, so re-attach '{'.
       const parsed = extractJsonFromLlm(responseText)
         || (prefilled ? extractJsonFromLlm('{' + responseText.trim()) : null);
@@ -291,7 +223,7 @@ async function generateWithRetry(prompt: string): Promise<Record<string, any> | 
           if (refMsg) return { __refusal: true, message: refMsg, suggestions, flaggedIngredients };
         }
         const ingredientList = Array.isArray((parsed as any).ingredients) ? (parsed as any).ingredients : [];
-        if (ingredientList.length === 0) {
+        if (recipeContractIssues(parsed).length > 0) {
           // A JSON object with no usable ingredient list is a MALFORMED answer, not a
           // recipe: the model either got truncated mid-array or "declined" with an empty
           // one (observed at TTFT 167s, backend loaded). Treat it like a non-JSON answer
@@ -353,7 +285,7 @@ async function generateWithRetry(prompt: string): Promise<Record<string, any> | 
       : lastProseResponse;
     return { __refusal: true, message: truncated };
   }
-  if (lastEmptyIngredients) return lastEmptyIngredients;
+  if (lastEmptyIngredients) throw new Error('AI menghasilkan resep tidak lengkap: bahan, takaran, atau langkah tidak valid.');
   return null;
 }
 

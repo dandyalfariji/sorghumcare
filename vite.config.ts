@@ -2,6 +2,42 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
+import {
+  isOpenAiCompatibleMode,
+  readOpenAiConfig,
+  handleBimaChat,
+  readJsonBody,
+} from './server/bimaAdapter.mjs';
+
+/**
+ * Dev-mode AI: ketika backend BIMA lama mati, `/bima-api/chat` ditangani
+ * langsung oleh adapter OpenAI-compatible (bukan di-proxy ke origin mati).
+ * Produksi memakai jalur yang sama lewat `server.mjs`.
+ */
+function bimaAdapterPlugin(runtimeEnv: Record<string, string> = {}) {
+  const merged = () => ({ ...process.env, ...runtimeEnv });
+  return {
+    name: 'bima-openai-adapter',
+    configureServer(server: any) {
+      if (!isOpenAiCompatibleMode(merged())) return;
+      server.middlewares.use('/bima-api/chat', (req: any, res: any) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end('Method not allowed');
+          return;
+        }
+        readJsonBody(req)
+          .then((body: unknown) => handleBimaChat({ body, config: readOpenAiConfig(merged()), res }))
+          .catch((err: unknown) => {
+            if (res.writableEnded) return;
+            res.statusCode = 400;
+            res.setHeader('content-type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: 'Body tidak valid', detail: String((err as Error)?.message || err) }));
+          });
+      });
+    },
+  };
+}
 
 export default defineConfig(({mode}) => {
   // Server-side only (no VITE_ prefix, so never bundled into the browser JS):
@@ -10,7 +46,7 @@ export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '');
   const bimaApiKey = env.BIMA_API_KEY || '';
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), bimaAdapterPlugin(env as Record<string, string>)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

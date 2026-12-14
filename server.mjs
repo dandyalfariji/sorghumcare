@@ -35,6 +35,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Readable } from 'node:stream'
+import {
+  isOpenAiCompatibleMode,
+  readOpenAiConfig,
+  handleBimaChat,
+  readJsonBody,
+} from './server/bimaAdapter.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(__dirname, 'dist')
@@ -199,6 +205,18 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
 
   if (url.pathname === '/bima-api' || url.pathname.startsWith('/bima-api/')) {
+    // Mode OpenAI-compatible: backend BIMA lama sudah mati, jadi kontrak BIMA
+    // diterjemahkan ke /chat/completions milik penyedia baru.
+    if (isOpenAiCompatibleMode() && /\/bima-api\/chat\/?$/.test(url.pathname)) {
+      readJsonBody(req)
+        .then((body) => handleBimaChat({ body, config: readOpenAiConfig(), res }))
+        .catch((err) => {
+          if (res.writableEnded) return
+          res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' })
+          res.end(JSON.stringify({ error: 'Body permintaan tidak valid.', detail: String(err?.message || err) }))
+        })
+      return
+    }
     proxy(req, res, url)
     return
   }
@@ -217,6 +235,13 @@ server.headersTimeout = 0
 server.listen(PORT, HOST, () => {
   console.log(`[server] SorghumCare siap di http://${HOST}:${PORT}`)
   console.log(`[server] dist      : ${DIST}`)
-  console.log(`[server] proxy     : /bima-api/* -> ${BACKEND}/api/*`)
-  console.log(`[server] X-Api-Key : ${API_KEY ? 'TERPASANG' : 'BELUM DIISI'}`)
+  if (isOpenAiCompatibleMode()) {
+    const cfg = readOpenAiConfig()
+    console.log(`[server] AI mode   : openai-compatible -> ${cfg.base || '(BIMA_OPENAI_BASE kosong)'}`)
+    console.log(`[server] AI model  : ${cfg.model || '(BIMA_MODEL kosong)'}`)
+    console.log(`[server] AI key    : ${cfg.key ? 'TERPASANG' : 'BELUM DIISI'}`)
+  } else {
+    console.log(`[server] proxy     : /bima-api/* -> ${BACKEND}/api/*`)
+    console.log(`[server] X-Api-Key : ${API_KEY ? 'TERPASANG' : 'BELUM DIISI'}`)
+  }
 })

@@ -28,6 +28,8 @@
  * Sekarang admin bisa mengisi `ai_endpoint_override` di halaman Pengaturan dan
  * perubahan langsung dipakai tanpa build.
  */
+import { generalChatPrompt } from './bimaPrompts';
+
 const BUILD_CHAT_PATH = '/bima-api/chat';
 
 /**
@@ -215,7 +217,7 @@ ${warnings}`;
 export async function bimaChat(
   message: string,
   history: BimaChatMessage[] = [],
-  opts: { model?: string; useRag?: boolean; stream?: boolean } = {}
+  opts: { model?: string; useRag?: boolean; stream?: boolean; promptKind?: 'recipe' | 'general' } = {}
 ): Promise<BimaChatResult> {
   const stream = opts.stream !== false; // default true
       const headers: Record<string, string> = {
@@ -238,7 +240,9 @@ export async function bimaChat(
     // We intentionally do NOT send X-Server-Url, X-LLM-API-Key, or X-Api-Key from
     // the frontend. The consumer key (bima_...) is injected server-side by the proxy
     // (vite.config.ts in dev, server.mjs in production) — see the comment above RUNTIME.
-      const payload: Record<string, unknown> = { message };
+      const payload: Record<string, unknown> = {
+        message: opts.promptKind === 'recipe' ? message : generalChatPrompt(message, opts.useRag ?? true),
+      };
   if (history && history.length) payload.history = history;
 
   // 🔧 Client-side timeout: 260s — must exceed the no-content guard in parseSSE (250s)

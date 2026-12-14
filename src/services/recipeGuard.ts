@@ -75,12 +75,43 @@ const CATEGORY_MISMATCH: Record<string, { re: RegExp; label: string; hint: strin
   },
 };
 
+const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+
+/** Deterministic contract checks, not a food-safety certification or LLM review. */
+export function recipeContractIssues(parsed: Record<string, any>): RecipeIssue[] {
+  const issues: RecipeIssue[] = [];
+  const fail = (message: string) => issues.push({ level: 'error', message });
+  if (!nonempty(parsed.title)) fail('Judul resep wajib diisi.');
+  const ingredients = Array.isArray(parsed.ingredients) ? parsed.ingredients : [];
+  if (!ingredients.length) fail('Bahan resep tidak boleh kosong.');
+  for (const ing of ingredients) {
+    // Require a positive quantity and a known unit, not "secukupnya" or a bare number.
+    const amount = typeof ing?.amount === 'string' ? ing.amount.trim() : '';
+    const match = amount.match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+(?:[.,]\d+)?))?\s*(?:g|gr|gram|kg|ml|l|liter|sdm|sdt|butir|buah|lembar|siung|potong|batang|sachet|genggam)\b/i);
+    if (!nonempty(ing?.name) || !match || Number(match[1].replace(',', '.')) <= 0 || (match[2] !== undefined && Number(match[2].replace(',', '.')) <= 0)) {
+      fail('Setiap bahan wajib memiliki nama dan takaran positif bersatuan.');
+    }
+  }
+  if (!ingredients.some((ing: any) => /\b(sorgum|sorghum)\b/i.test(String(ing?.name ?? '')))) fail('Resep wajib menggunakan bahan sorgum.');
+  const steps = Array.isArray(parsed.steps) ? parsed.steps : [];
+  if (!steps.length) fail('Langkah resep tidak boleh kosong.');
+  for (const step of steps) {
+    if (!nonempty(step?.title) || !nonempty(step?.instruction) || !Number.isInteger(step?.stepNumber) || step.stepNumber < 1) fail('Setiap langkah wajib memiliki nomor, judul, dan instruksi lengkap.');
+  }
+  return issues;
+}
+
 export function validateRecipe(
   parsed: Record<string, any>,
   dishCategory?: string
 ): { issues: RecipeIssue[]; repaired: Record<string, any> } {
   const issues: RecipeIssue[] = [];
-  const repaired: Record<string, any> = { ...parsed };
+  issues.push(...recipeContractIssues(parsed));
+  // Current generation transport has RAG disabled. Never render invented nutrition.
+  const repaired: Record<string, any> = { ...parsed, nutritionHighlight: {
+    title: 'Nilai gizi belum diverifikasi',
+    description: 'Tidak ada data komposisi terverifikasi untuk menghitung nilai gizi resep ini.',
+  } };
 
   const ingredients: Array<{ name?: string }> = Array.isArray(parsed.ingredients)
     ? parsed.ingredients
