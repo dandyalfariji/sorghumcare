@@ -27,6 +27,7 @@ export function isOpenAiCompatibleMode(env = process.env) {
   if (provider === 'openai') return true;
   if (provider && provider !== 'openai') return false;
   if (String(env.BIMA_OPENAI_BASE || '').trim()) return true;
+  if (String(env.BIMA_OPENAI_KEY || '').trim()) return true;
   return /^user_/.test(String(env.BIMA_API_KEY || '').trim());
 }
 
