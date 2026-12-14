@@ -45,6 +45,38 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(__dirname, 'dist')
 
+/**
+ * Muat `.env` di samping server ini.
+ *
+ * Editor Env di panel hosting menyamarkan nilai dan tidak bisa diandalkan untuk
+ * menulis kunci panjang, jadi `.env` di disk adalah sumber kebenaran. Variabel
+ * yang sudah ada di process.env (dari panel) tetap MENANG, karena panel adalah
+ * jalur resmi untuk rotasi kunci.
+ */
+function loadDotEnv() {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, '.env'), 'utf8')
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim()
+      if (!trimmed || trimmed.startsWith('#')) continue
+      const eq = trimmed.indexOf('=')
+      if (eq < 1) continue
+      const key = trimmed.slice(0, eq).trim()
+      let value = trimmed.slice(eq + 1).trim()
+      if (
+        (value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'"))
+      ) {
+        value = value.slice(1, -1)
+      }
+      if (key && process.env[key] === undefined) process.env[key] = value
+    }
+  } catch {
+    // Tanpa .env: pakai env panel saja.
+  }
+}
+loadDotEnv()
+
 const PORT = Number(process.env.PORT || 4173)
 const HOST = process.env.HOST || '0.0.0.0'
 const BACKEND = (process.env.BIMA_BACKEND_ORIGIN || 'https://api.llmsorgum.online')
