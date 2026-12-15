@@ -5,7 +5,6 @@ import {
   DAILY_TIPS, 
   FALLBACK_FOOD_IMAGE,
   CategoryItem,
-  VideoTutorialItem,
 } from '../../data/homeData';
 import { Recipe } from '../../types';
 import { useData, categoryLabelToKey } from '../../lib/dataContext';
@@ -33,7 +32,6 @@ interface HomePageProps {
   onOpenSearch: () => void;
   onSelectCategory: (categoryKey: string) => void;
   onViewRecipe: (recipe: Recipe) => void;
-  onOpenVideoTutorial: (tutorial: VideoTutorialItem) => void;
   onStartGenerator: () => void;
   onOpenLearn?: () => void;
   // Google Auth
@@ -80,7 +78,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenSearch,
   onSelectCategory,
   onViewRecipe,
-  onOpenVideoTutorial,
+
   onStartGenerator,
   onOpenLearn,
   isGoogleUser = false,
@@ -91,7 +89,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const { recipes, ready, imagesEnabled } = useData();
   const [tipIndex, setTipIndex] = useState(0);
   const [hasLoadedMore, setHasLoadedMore] = useState(false);
-  const videoCarouselRef = useRef<HTMLDivElement>(null);
+  const productCarouselRef = useRef<HTMLDivElement>(null);
   const favoriteCarouselRef = useRef<HTMLDivElement>(null);
   const communityCarouselRef = useRef<HTMLDivElement>(null);
   const hotCarouselRef = useRef<HTMLDivElement>(null);
@@ -461,15 +459,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* 5. Cooking Basics with Sorghum (Video Tutorials Carousel) — stays static */}
+        {/* 5. Product image gallery — images only, no video content */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-[#163422] tracking-tight">
-                Cooking Basics with Sorghum
+                Produk Olahan Sorgum
               </h3>
               <p className="text-xs text-[#727972] font-semibold mt-0.5">
-                8 Panduan Video Tutorial Interaktif
+                Inspirasi produk dan hidangan berbahan sorgum
               </p>
             </div>
             
@@ -480,7 +478,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 whileTap={{ scale: 0.8 }}
                 whileHover={{ scale: 1.12 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                onClick={() => scrollCarousel(videoCarouselRef, 'left')}
+                onClick={() => scrollCarousel(productCarouselRef, 'left')}
                 className="w-8 h-8 rounded-full border border-[#c2c8c0]/70 bg-white hover:bg-[#163422] text-[#163422] hover:text-white flex items-center justify-center transition-colors shadow-xs cursor-pointer"
                 aria-label="Geser ke Kiri"
                 title="Sebelumnya"
@@ -492,7 +490,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 whileTap={{ scale: 0.8 }}
                 whileHover={{ scale: 1.12 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                onClick={() => scrollCarousel(videoCarouselRef, 'right')}
+                onClick={() => scrollCarousel(productCarouselRef, 'right')}
                 className="w-8 h-8 rounded-full border border-[#c2c8c0]/70 bg-white hover:bg-[#163422] text-[#163422] hover:text-white flex items-center justify-center transition-colors shadow-xs cursor-pointer"
                 aria-label="Geser ke Kanan"
                 title="Berikutnya"
@@ -503,63 +501,24 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <div 
-            ref={videoCarouselRef}
+            ref={productCarouselRef}
             className="flex overflow-x-auto gap-3 pb-2 hide-scrollbar -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth snap-x snap-mandatory"
           >
-            {HOME_VIDEO_TUTORIALS.map((tut) => (
-              <motion.div
-                key={tut.id}
-                whileTap={{ scale: 0.93, filter: 'brightness(0.96)' }}
-                whileHover={{ y: -3 }}
-                transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                onClick={() => onOpenVideoTutorial(tut)}
-                className="w-[185px] sm:w-[200px] bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden cursor-pointer group shadow-xs hover:shadow-md transition-all shrink-0 snap-start flex flex-col justify-between select-none"
+            {HOME_VIDEO_TUTORIALS.map((product) => (
+              <div
+                key={product.id}
+                className="w-[185px] sm:w-[200px] h-32 bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden shadow-xs shrink-0 snap-start"
               >
                 {imagesEnabled && (
-                <div className="relative h-28 bg-[#e8eae6] overflow-hidden">
                   <CardImageWithSkeleton
-                    src={tut.imageUrl}
-                    alt={tut.title}
+                    src={product.imageUrl}
+                    alt={product.title}
                     fallbackSrc={FALLBACK_FOOD_IMAGE}
                     containerClassName="w-full h-full relative"
-                    imageClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none"
+                    imageClassName="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors pointer-events-none" />
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-9 h-9 rounded-full bg-white/90 text-[#163422] flex items-center justify-center shadow-lg group-hover:scale-110 group-active:scale-90 transition-transform">
-                      <Play className="w-4 h-4 fill-current text-[#163422] ml-0.5" />
-                    </div>
-                  </div>
-                  <div className="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[10px] px-1.5 py-0.5 rounded font-mono font-bold pointer-events-none">
-                    {tut.duration}
-                  </div>
-                </div>
                 )}
-
-                <div className="p-2.5 flex-grow flex flex-col justify-between">
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-[#1A1C1B] group-hover:text-[#163422] transition-colors line-clamp-1">
-                      {tut.title}
-                    </h4>
-                    <p className="text-[11px] text-[#424843] mt-0.5 line-clamp-1">
-                      {tut.subtitle}
-                    </p>
-                    {!imagesEnabled && (
-                      <span className="inline-flex items-center gap-1 mt-1.5 bg-[#f4f4f2] text-[#424843] text-[10px] font-bold px-2 py-0.5 rounded-lg font-mono">
-                        {tut.duration}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-2 pt-1.5 border-t border-[#f4f4f2] flex items-center justify-between text-[10px] text-[#163422] font-semibold">
-                    <span className="flex items-center gap-0.5 group-hover:translate-x-0.5 group-active:scale-90 group-active:text-[#7c5800] transition-all">
-                      <Play className="w-2.5 h-2.5 text-[#163422] fill-current" /> Tonton Panduan
-                    </span>
-                    <span className="text-[#7c5800] bg-[#fdc65c]/25 px-1.5 py-0.5 rounded text-[9px] font-bold group-active:scale-95 transition-transform">
-                      Tips Olah
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </section>
