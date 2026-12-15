@@ -107,7 +107,11 @@ export function getRecipeImageSync(title: string, _category?: string): string {
   if (/\b(milkshake|smoothie)\b/.test(t)) return FOOD_IMAGES.milkshake;
   if (/\b(puding|pudding)\b/.test(t)) return FOOD_IMAGES.pudding;
 
-  return ingredientPlaceholder(title || 'Resep');
+  // Unknown generated dish: show a food-cover image by category rather than a text card.
+  if (_category === 'minuman_nutrisi') return FOOD_IMAGES.milkshake;
+  if (_category === 'dessert_rendah_gi') return FOOD_IMAGES.pudding;
+  if (_category === 'camilan_sehat') return FOOD_IMAGES.cookies;
+  return FOOD_IMAGES.nasiGoreng;
 }
 
 export async function getRecipeImage(title: string, category?: string): Promise<string> {
