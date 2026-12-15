@@ -331,7 +331,7 @@ export async function bimaChat(
   }
   // The backend can also relay the UPSTREAM provider's quota/rate-limit payload as the
   // answer body: an HTTP 200 whose content is
-  // {"error": {"message": "[commandcode/Qwen/...] [429]: You've reached your weekly usage
+  // Upstream rate-limit errors are normalized below so users receive a clear message.
   // limit ... resets at 2026-10-04T06:08:58.221Z"}} (observed 2026-09-29). Treated as prose
   // it was retried four times and then rendered raw in the chat bubble. Retrying cannot
   // create quota, so fail fast with a 429-shaped error — generateWithRetry treats 429 as
