@@ -35,7 +35,14 @@ export function readOpenAiConfig(env = process.env) {
   const base = String(
     env.BIMA_OPENAI_BASE || 'https://api.commandcode.ai/provider/v1',
   ).trim().replace(/\/+$/, '');
-  const key = String(env.BIMA_OPENAI_KEY || env.BIMA_API_KEY || '').trim();
+  // Untuk gateway lokal Hermes/9router, gunakan key gateway yang sudah tersedia
+  // di environment proses bila key provider Command Code tidak punya akses API.
+  const isLocalGateway = /(?:127\.0\.0\.1|localhost):20128\b/.test(base);
+  const key = String(
+    isLocalGateway
+      ? (env.HERMES_CUSTOM_LOCALHOST_20128_API_KEY || env.BIMA_OPENAI_KEY || env.BIMA_API_KEY)
+      : (env.BIMA_OPENAI_KEY || env.BIMA_API_KEY),
+  ).trim();
   const model = String(env.BIMA_MODEL || 'deepseek/deepseek-v4.1-flash').trim();
   const systemPrompt = String(env.BIMA_SYSTEM_PROMPT || '').trim() || DEFAULT_SYSTEM;
   const timeoutMs = Number(env.BIMA_OPENAI_TIMEOUT_MS || 240_000);
@@ -100,6 +107,9 @@ export async function handleBimaChat({ body, config, res, fetchImpl = fetch }) {
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${config.key}`,
+        ...(config.base.includes('127.0.0.1:20128') || config.base.includes('localhost:20128')
+          ? { 'x-opencode-session': 'bimasorgum-local' }
+          : {}),
       },
       body: JSON.stringify(payload),
       signal: ctl.signal,

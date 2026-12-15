@@ -22,8 +22,8 @@ COPY . .
 # Build the Vite application
 RUN npm run build
 
-# Expose port 4173 (Vite preview default)
+# Expose the Node server port used by Kroombox.
 EXPOSE 4173
 
-# Run vite preview
-CMD ["npm", "run", "preview"]
+# server.mjs serves dist/ and keeps the AI proxy/key server-side.
+CMD ["npm", "start"]
