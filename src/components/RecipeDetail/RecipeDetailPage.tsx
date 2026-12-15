@@ -703,24 +703,14 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
                         isChecked ? 'opacity-40 line-through' : ''
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        {imagesEnabled && (
-                        <div className="w-11 h-11 bg-[#e8e8e6] rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0 border border-[#e2e3e1]">
-                          <img
-                            data-food
-                            alt={ing.name}
-                            className="w-full h-full object-cover"
-                            src={ingredientImages[idx] || ingredientPlaceholder(ing.name)}
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = ingredientPlaceholder(ing.name);
-                            }}
-                          loading="lazy"
-                          />
-                        </div>
-                        )}
-
-                        <div>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          aria-label={`Bahan ke-${idx + 1}`}
+                          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#2d4b37] text-sm font-bold text-white"
+                        >
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#1a1c1b]">{ing.name}</p>
                         </div>
                       </div>
