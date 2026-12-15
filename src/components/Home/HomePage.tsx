@@ -507,7 +507,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {HOME_VIDEO_TUTORIALS.map((product) => (
               <div
                 key={product.id}
-                className="w-[185px] sm:w-[200px] h-32 bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden shadow-xs shrink-0 snap-start"
+                className="w-[185px] sm:w-[200px] bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden shadow-xs shrink-0 snap-start"
               >
                 {imagesEnabled && (
                   <CardImageWithSkeleton
@@ -518,6 +518,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                     imageClassName="w-full h-full object-cover"
                   />
                 )}
+                <div className="p-3">
+                  <h4 className="text-sm font-bold text-[#163422] leading-snug">{product.title}</h4>
+                  <p className="mt-1 text-xs text-[#5f675f] leading-relaxed">{product.description}</p>
+                </div>
               </div>
             ))}
           </div>
