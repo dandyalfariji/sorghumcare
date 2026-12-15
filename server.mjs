@@ -15,8 +15,8 @@
  *
  * Jadi: satu proses Node kecil yang
  *   1) menyajikan `dist/` (hasil `npm run build`), dan
- *   2) meneruskan `/bima-api/*` ke backend AI sambil MENYUNTIK `X-Api-Key`
- *      dari environment server.
+ *   2) menyediakan `/bima-api/chat` dengan adapter provider AI yang
+ *      dikonfigurasi eksplisit di environment server.
  *
  * Konsekuensi keamanan: kunci API tetap di server. Ia tidak pernah ikut
  * ter-bundle ke JavaScript browser, jadi tidak bisa dibaca lewat DevTools -
@@ -25,16 +25,15 @@
  * Tanpa dependensi baru (hanya modul bawaan Node) supaya `npm ci` di server
  * dan package-lock.json tidak perlu berubah. Butuh Node 18+ (memakai fetch).
  *
- * Env yang dibaca (diisi di panel: Settings -> Env):
- *   BIMA_API_KEY         (wajib)  kunci backend, mis. bima_live_...
- *   BIMA_BACKEND_ORIGIN  (opsional) default https://api.llmsorgum.online
+ * Env AI yang dibaca (diisi di panel: Settings -> Env):
+ *   BIMA_PROVIDER, BIMA_OPENAI_BASE, BIMA_OPENAI_KEY, BIMA_MODEL
  *   PORT                 (otomatis dari panel)
  */
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Readable } from 'node:stream'
+
 import {
   isOpenAiCompatibleMode,
   readOpenAiConfig,
@@ -79,18 +78,6 @@ loadDotEnv()
 
 const PORT = Number(process.env.PORT || 4173)
 const HOST = process.env.HOST || '0.0.0.0'
-const BACKEND = (process.env.BIMA_BACKEND_ORIGIN || 'https://api.llmsorgum.online')
-  .replace(/\/+$/, '')
-const API_KEY = (process.env.BIMA_API_KEY || '').trim()
-
-if (!API_KEY) {
-  console.warn(
-    '[server] PERINGATAN: BIMA_API_KEY belum diisi. ' +
-    '/bima-api/* akan diteruskan tanpa kunci dan backend akan menjawab 401. ' +
-    'Isi lewat Settings -> Env di panel, lalu deploy ulang.'
-  )
-}
-
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -114,17 +101,6 @@ const MIME = {
   '.map': 'application/json; charset=utf-8',
 }
 
-/** Header yang diteruskan dari klien ke backend. */
-const FORWARD_REQ = new Set([
-  'content-type', 'accept', 'x-use-rag', 'x-stream', 'x-max-tokens',
-  'x-model', 'x-target-doc', 'x-llm-api-key', 'x-server-url',
-])
-/** Header respons yang tidak boleh diteruskan balik (hop-by-hop). */
-const STRIP_RES = new Set([
-  'connection', 'keep-alive', 'transfer-encoding', 'upgrade',
-  'proxy-authenticate', 'proxy-authorization', 'te', 'trailer',
-  'content-encoding', 'content-length',
-])
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -135,54 +111,6 @@ function readBody(req) {
   })
 }
 
-/** Teruskan /bima-api/<sisa> -> <BACKEND>/api/<sisa>, menyuntik X-Api-Key. */
-async function proxy(req, res, url) {
-  // rewrite: /bima-api -> /api  (sama seperti vite.config.ts)
-  const rest = url.pathname.replace(/^\/bima-api/, '')
-  const target = `${BACKEND}/api${rest}${url.search}`
-
-  const headers = {}
-  for (const [k, v] of Object.entries(req.headers)) {
-    if (FORWARD_REQ.has(k.toLowerCase())) headers[k] = v
-  }
-  if (API_KEY) headers['X-Api-Key'] = API_KEY
-
-  let body
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    body = await readBody(req)
-  }
-
-  try {
-    const up = await fetch(target, {
-      method: req.method,
-      headers,
-      body: body && body.length ? body : undefined,
-      redirect: 'manual',
-    })
-
-    const out = {}
-    up.headers.forEach((v, k) => {
-      if (!STRIP_RES.has(k.toLowerCase())) out[k] = v
-    })
-    res.writeHead(up.status, out)
-
-    if (!up.body) {
-      res.end()
-      return
-    }
-    // Streaming (SSE) - penting agar balasan AI muncul bertahap, bukan sekaligus.
-    Readable.fromWeb(up.body).pipe(res)
-  } catch (err) {
-    const msg = String((err && err.message) || err)
-    console.error('[server] proxy gagal:', target, msg)
-    res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({
-      error: 'Tidak bisa menghubungi backend AI.',
-      target,
-      detail: msg,
-    }))
-  }
-}
 
 /** Sajikan berkas dari dist/ dengan fallback SPA ke index.html. */
 function serveStatic(req, res, url) {
@@ -239,7 +167,12 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/bima-api' || url.pathname.startsWith('/bima-api/')) {
     // Mode OpenAI-compatible: backend BIMA lama sudah mati, jadi kontrak BIMA
     // diterjemahkan ke /chat/completions milik penyedia baru.
-    if (isOpenAiCompatibleMode() && /\/bima-api\/chat\/?$/.test(url.pathname)) {
+    if (/\/bima-api\/chat\/?$/.test(url.pathname)) {
+      if (!isOpenAiCompatibleMode()) {
+        res.writeHead(503, { 'content-type': 'application/json; charset=utf-8' })
+        res.end(JSON.stringify({ error: 'AI belum dikonfigurasi pada server.' }))
+        return
+      }
       readJsonBody(req)
         .then((body) => handleBimaChat({ body, config: readOpenAiConfig(), res }))
         .catch((err) => {
@@ -249,7 +182,8 @@ const server = http.createServer((req, res) => {
         })
       return
     }
-    proxy(req, res, url)
+    res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' })
+    res.end(JSON.stringify({ error: 'Endpoint AI tidak tersedia.' }))
     return
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -272,8 +206,5 @@ server.listen(PORT, HOST, () => {
     console.log(`[server] AI mode   : openai-compatible -> ${cfg.base || '(BIMA_OPENAI_BASE kosong)'}`)
     console.log(`[server] AI model  : ${cfg.model || '(BIMA_MODEL kosong)'}`)
     console.log(`[server] AI key    : ${cfg.key ? 'TERPASANG' : 'BELUM DIISI'}`)
-  } else {
-    console.log(`[server] proxy     : /bima-api/* -> ${BACKEND}/api/*`)
-    console.log(`[server] X-Api-Key : ${API_KEY ? 'TERPASANG' : 'BELUM DIISI'}`)
-  }
+  } else console.log('[server] AI belum dikonfigurasi; provider lama dinonaktifkan')
 })
