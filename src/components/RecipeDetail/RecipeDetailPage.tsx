@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Recipe } from '../../types';
 import { useData } from '../../lib/dataContext';
 import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
-import { getIngredientThumbnail, getRecipeImage, GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
+import { getIngredientThumbnail, getRecipeImage, GLOBAL_FALLBACK_FOOD_IMAGE, ingredientPlaceholder } from '../../data/imageAssets';
 import { getRecipeSlug } from '../../utils/slugify';
 import { getShareableUrl, RouteSlugs } from '../../utils/slugRouter';
 import { scaleAmountText } from '../../utils/amount';
@@ -112,8 +112,13 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const img = await getRecipeImage(recipe.title, recipe.category);
-      if (!cancelled) setRecipeImageUrl(img);
+      // Jangan timpa foto resep yang sudah tersimpan dengan hasil pencarian baru.
+      if (!recipe.imageUrl) {
+        const img = await getRecipeImage(recipe.title, recipe.category);
+        if (!cancelled) setRecipeImageUrl(img);
+      } else if (!cancelled) {
+        setRecipeImageUrl(recipe.imageUrl);
+      }
 
       const next: Record<number, string> = {};
       await Promise.all(recipe.ingredients.map(async (ing, idx) => {
@@ -308,7 +313,7 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
               loading="eager"
               fetchPriority="high"
               onError={(e) => {
-                (e.target as HTMLImageElement).src = GLOBAL_FALLBACK_FOOD_IMAGE;
+                (e.target as HTMLImageElement).src = ingredientPlaceholder(recipe.title);
               }}
             />
 
@@ -705,10 +710,10 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
                             data-food
                             alt={ing.name}
                             className="w-full h-full object-cover"
-                            src={ingredientImages[idx] || GLOBAL_FALLBACK_FOOD_IMAGE}
+                            src={ingredientImages[idx] || ingredientPlaceholder(ing.name)}
                             referrerPolicy="no-referrer"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = GLOBAL_FALLBACK_FOOD_IMAGE;
+                              (e.target as HTMLImageElement).src = ingredientPlaceholder(ing.name);
                             }}
                           loading="lazy"
                           />
