@@ -95,8 +95,9 @@ export function recipeContractIssues(parsed: Record<string, any>): RecipeIssue[]
   if (!ingredients.some((ing: any) => /\b(sorgum|sorghum)\b/i.test(String(ing?.name ?? '')))) fail('Resep wajib menggunakan bahan sorgum.');
   const steps = Array.isArray(parsed.steps) ? parsed.steps : [];
   if (!steps.length) fail('Langkah resep tidak boleh kosong.');
-  for (const step of steps) {
-    if (!nonempty(step?.title) || !nonempty(step?.instruction) || !Number.isInteger(step?.stepNumber) || step.stepNumber < 1) fail('Setiap langkah wajib memiliki nomor, judul, dan instruksi lengkap.');
+  if (steps.length < 6 || steps.length > 7) fail('Resep wajib memiliki 6–7 langkah memasak yang jelas dan berurutan.');
+  for (const [index, step] of steps.entries()) {
+    if (!nonempty(step?.title) || !nonempty(step?.instruction) || !Number.isInteger(step?.stepNumber) || step.stepNumber !== index + 1) fail('Setiap langkah wajib memiliki nomor berurutan mulai dari 1, judul, dan instruksi lengkap.');
   }
   return issues;
 }
