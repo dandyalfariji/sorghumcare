@@ -1,12 +1,14 @@
 import React, { useState, useRef, useMemo } from 'react';
-import { 
+import {
   HOME_CATEGORIES,
   HOME_VIDEO_TUTORIALS,
-  DAILY_TIPS, 
+  DAILY_TIPS,
   FALLBACK_FOOD_IMAGE,
   CategoryItem,
+  VideoTutorialItem,
 } from '../../data/homeData';
 import { Recipe } from '../../types';
+import { X, CheckCircle2, BookOpen } from 'lucide-react';
 import { useData, categoryLabelToKey } from '../../lib/dataContext';
 import {
   Sparkles,
@@ -89,6 +91,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const { recipes, ready, imagesEnabled } = useData();
   const [tipIndex, setTipIndex] = useState(0);
   const [hasLoadedMore, setHasLoadedMore] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<VideoTutorialItem | null>(null);
   const productCarouselRef = useRef<HTMLDivElement>(null);
   const favoriteCarouselRef = useRef<HTMLDivElement>(null);
   const communityCarouselRef = useRef<HTMLDivElement>(null);
@@ -387,7 +390,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* 2. New Creations (newest from DB) */}
         <CarouselSection
-          title="New Creations & Fresh Arrivals"
+          title="Kreasi Terbaru"
           subtitle={`${Math.min(newRecipes.length, 8)} Resep Terbaru dari Database`}
           carouselRef={newCarouselRef}
           recipes={newRecipes}
@@ -395,7 +398,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* 3. Student Favorites (next batch from DB) */}
         <CarouselSection
-          title="Student Favorites"
+          title="Favorit Mahasiswa"
           subtitle={`${Math.min(studentFavorites.length, 8)} Pilihan Favorit Mahasiswa & Pelajar`}
           carouselRef={favoriteCarouselRef}
           recipes={studentFavorites}
@@ -404,7 +407,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* 4. Browse by Category matching HTML */}
         <section className="space-y-3">
           <h3 className="text-lg sm:text-xl font-bold text-[#163422] tracking-tight">
-            Browse by Category
+            Pilih Berdasarkan Kategori
           </h3>
           <div className={`grid gap-2 ${imagesEnabled ? 'grid-cols-2 sm:grid-cols-4 gap-3' : 'grid-cols-4'}`}>
             {HOME_CATEGORIES.map((cat) => {
@@ -507,29 +510,61 @@ export const HomePage: React.FC<HomePageProps> = ({
             {HOME_VIDEO_TUTORIALS.map((product) => (
               <div
                 key={product.id}
-                className="w-[185px] sm:w-[200px] bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden shadow-xs shrink-0 snap-start"
+                onClick={() => setSelectedProduct(product)}
+                className="w-[185px] sm:w-[200px] bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden cursor-pointer group shadow-xs hover:shadow-md transition-all shrink-0 snap-start flex flex-col justify-between select-none"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedProduct(product); }}
               >
                 {imagesEnabled && (
+                  <div className="relative h-28 bg-[#e8eae6] overflow-hidden">
                   <CardImageWithSkeleton
                     src={product.imageUrl}
                     alt={product.title}
                     fallbackSrc={FALLBACK_FOOD_IMAGE}
                     containerClassName="w-full h-full relative"
-                    imageClassName="w-full h-full object-cover"
+                    imageClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  </div>
                 )}
-                <div className="p-3">
-                  <h4 className="text-sm font-bold text-[#163422] leading-snug">{product.title}</h4>
-                  <p className="mt-1 text-xs text-[#5f675f] leading-relaxed">{product.description}</p>
+                <div className="p-2.5 flex-grow flex flex-col justify-between">
+                  <div>
+                    <h4 className="font-bold text-xs sm:text-sm text-[#1A1C1B] group-hover:text-[#163422] transition-colors line-clamp-1">{product.title}</h4>
+                    <p className="text-[11px] text-[#424843] mt-0.5 line-clamp-2">{product.subtitle}</p>
+                  </div>
+                  <div className="mt-2 pt-1.5 border-t border-[#f4f4f2] text-[10px] text-[#163422] font-semibold">Baca cara membuat</div>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
+        {selectedProduct && (
+          <div className="fixed inset-0 z-[70] bg-[#1A1C1B]/75 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedProduct(null)}>
+            <div role="dialog" aria-modal="true" aria-labelledby="product-detail-title" className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]" onClick={(event) => event.stopPropagation()}>
+              <div className="relative h-48 bg-[#e8eae6] shrink-0">
+                <img src={selectedProduct.imageUrl} alt={selectedProduct.title} className="w-full h-full object-cover" />
+                <button type="button" onClick={() => setSelectedProduct(null)} aria-label="Tutup detail produk" className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center"><X className="w-5 h-5" /></button>
+              </div>
+              <div className="p-5 overflow-y-auto space-y-4">
+                <div>
+                  <h2 id="product-detail-title" className="text-xl font-bold text-[#163422]">{selectedProduct.title}</h2>
+                  <p className="text-sm text-[#424843] mt-2 leading-relaxed">{selectedProduct.description}</p>
+                </div>
+                <div className="p-4 bg-[#f9f9f7] rounded-2xl border border-[#e2e3e1] space-y-3">
+                  <h3 className="text-sm font-bold text-[#163422] flex items-center gap-2"><BookOpen className="w-4 h-4 text-[#7c5800]" />Langkah pengolahan</h3>
+                  <ol className="list-decimal pl-5 space-y-2 text-sm text-[#1A1C1B]">
+                    {selectedProduct.keySteps.map((step, index) => <li key={index} className="pl-1 leading-relaxed">{step}</li>)}
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* 6. Featured Community Recipes */}
         <CarouselSection
-          title="Featured Community Recipes"
+          title="Resep Pilihan Komunitas"
           subtitle={`${Math.min(communityRecipes.length, 8)} Resep Kreasi Komunitas & Chef Lokal`}
           carouselRef={communityCarouselRef}
           recipes={communityRecipes}
@@ -537,7 +572,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* 7. Trending & Hot Recipes */}
         <CarouselSection
-          title="Trending & Hot Recipes"
+          title="Resep Populer"
           subtitle={`${Math.min(hotRecipes.length, 8)} Resep Paling Populer Minggu Ini`}
           carouselRef={hotCarouselRef}
           recipes={hotRecipes}
@@ -551,7 +586,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 Fakta Gizi Superfood
               </span>
               <h3 className="text-xl sm:text-2xl font-extrabold text-[#163422]">
-                Sorghum Impact
+                Manfaat Sorgum
               </h3>
               <p className="text-xs sm:text-sm text-[#5e4200] leading-relaxed">
                 Dibandingkan 100g nasi putih matang, Biji Sorgum memberikan keunggulan nutrisi luar biasa:
