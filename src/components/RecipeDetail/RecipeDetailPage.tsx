@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Recipe } from '../../types';
 import { useData } from '../../lib/dataContext';
 import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
-import { getIngredientThumbnail, getRecipeImage, GLOBAL_FALLBACK_FOOD_IMAGE, ingredientPlaceholder } from '../../data/imageAssets';
+import { getRecipeImage, GLOBAL_FALLBACK_FOOD_IMAGE, ingredientPlaceholder } from '../../data/imageAssets';
 import { getRecipeSlug } from '../../utils/slugify';
 import { getShareableUrl, RouteSlugs } from '../../utils/slugRouter';
 import { scaleAmountText } from '../../utils/amount';
@@ -111,23 +111,18 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    const updateRecipeImage = async () => {
       // Jangan timpa foto resep yang sudah tersimpan dengan hasil pencarian baru.
-      if (!recipe.imageUrl) {
-        const img = await getRecipeImage(recipe.title, recipe.category);
-        if (!cancelled) setRecipeImageUrl(img);
-      } else if (!cancelled) {
+      if (recipe.imageUrl) {
         setRecipeImageUrl(recipe.imageUrl);
+        return;
       }
-
-      const next: Record<number, string> = {};
-      await Promise.all(recipe.ingredients.map(async (ing, idx) => {
-        next[idx] = await getIngredientThumbnail(ing.name, idx);
-      }));
-      if (!cancelled) setIngredientImages(next);
-    })();
+      const img = await getRecipeImage(recipe.title, recipe.category);
+      if (!cancelled) setRecipeImageUrl(img);
+    };
+    void updateRecipeImage();
     return () => { cancelled = true; };
-  }, [recipe.title, recipe.category, recipe.ingredients]);
+  }, [recipe.imageUrl, recipe.title, recipe.category]);
 
   const scaleAmount = (amount: string, multiplier: number) => scaleAmountText(amount, multiplier);
 
@@ -671,23 +666,41 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
                   </div>
                 </div>
                 
-                {/* Servings Multiplier Switcher */}
-                <div className="flex items-center gap-1 bg-[#f4f4f2] p-1 rounded-xl border border-[#e2e3e1]">
-                  <span className="text-[11px] text-[#727972] font-semibold pl-1.5 pr-0.5">Porsi:</span>
-                  {[1, 2, 3, 4].map((mult) => (
-                    <button
-                      key={mult}
-                      onClick={() => setServingsMultiplier(mult)}
-                      className={`w-7 h-6 sm:w-8 sm:h-7 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                        servingsMultiplier === mult
-                          ? 'bg-[#163422] text-white shadow-xs'
-                          : 'text-[#424843] hover:bg-[#e2e3e1]'
-                      }`}
-                      title={`${mult}x Porsi`}
-                    >
-                      {mult}
-                    </button>
-                  ))}
+                {/* Free servings calculator; recipe amounts default to one serving. */}
+                <div className="flex items-center gap-2 rounded-xl border border-[#e2e3e1] bg-[#f4f4f2] p-1.5">
+                  <label htmlFor="recipe-servings" className="text-xs font-semibold text-[#424843] pl-1">
+                    Porsi:
+                  </label>
+                  <button
+                    type="button"
+                    aria-label="Kurangi porsi"
+                    onClick={() => setServingsMultiplier((current) => Math.max(1, current - 1))}
+                    className="h-8 w-8 rounded-lg bg-white text-lg font-bold text-[#163422] hover:bg-[#e2e3e1]"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="recipe-servings"
+                    aria-label="Jumlah porsi"
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputMode="numeric"
+                    value={servingsMultiplier}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (Number.isSafeInteger(value) && value >= 1) setServingsMultiplier(value);
+                    }}
+                    className="h-8 w-14 rounded-lg border border-[#e2e3e1] bg-white text-center text-sm font-bold text-[#163422] outline-none focus:ring-2 focus:ring-[#99baa1]"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Tambah porsi"
+                    onClick={() => setServingsMultiplier((current) => Math.min(Number.MAX_SAFE_INTEGER, current + 1))}
+                    className="h-8 w-8 rounded-lg bg-white text-lg font-bold text-[#163422] hover:bg-[#e2e3e1]"
+                  >
+                    +
+                  </button>
                 </div>
               </div>
 
