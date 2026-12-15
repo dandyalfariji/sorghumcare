@@ -135,12 +135,11 @@ export default function App() {
   useEffect(() => {
     if (!ready) return;
     const loadAdminConfig = async () => {
-      const [mainFeature, images, aiModel, endpointOverride] = await Promise.all([
+      const [mainFeature, images, endpointOverride] = await Promise.all([
         getAdminConfigValue('main_feature_enabled'),
         getAdminConfigValue('images_enabled'),
-        getAdminConfigValue('ai_model'),
         getAdminConfigValue('ai_endpoint_override'),
-      ]);
+      ])
       // toBool inline: treat truthy-ish as enabled
       const toBool = (v: unknown, fallback: boolean) => {
         if (v === null || v === undefined) return fallback;
@@ -165,10 +164,7 @@ export default function App() {
 
       // Terapkan setelan AI ke klien. Endpoint override di sini yang membuat
       // admin bisa memperbaiki proxy /bima-api yang mati TANPA build ulang.
-      configureAiRuntime({
-        endpointOverride: toStr(endpointOverride),
-        model: toStr(aiModel),
-      });
+      configureAiRuntime({ endpointOverride: toStr(endpointOverride) });
 
       // Simpan untuk hard refresh berikutnya + sinkron atribut di <html>
       // (dipasang inline di index.html sebelum bundle dimuat).

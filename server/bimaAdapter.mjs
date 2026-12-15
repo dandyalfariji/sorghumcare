@@ -1,15 +1,6 @@
 /**
- * Adapter BIMA -> OpenAI-compatible.
- *
- * Aplikasi memanggil `/bima-api/chat` dengan kontrak BIMA lama:
- *   { message: string, history?: [{role, content}] }
- * dan mengharapkan SSE berisi `data: {"delta": "..."}` lalu `data: [DONE]`.
- *
- * Backend RAG lama (`api.llmsorgum.online`) sudah mati (Cloudflare Tunnel 1033),
- * jadi adapter ini menerjemahkan kontrak tadi ke endpoint OpenAI-compatible:
- *   - any OpenAI-compatible provider configured server-side
- *
- * Kunci API HANYA hidup di sisi server. Tidak pernah dikirim ke browser.
+ * Adapter untuk mempertahankan kontrak chat UI SorghumCare melalui provider
+ * OpenAI-compatible yang dikonfigurasi server-side. Key tidak pernah ke browser.
  */
 
 const DEFAULT_SYSTEM = [
@@ -30,7 +21,7 @@ export function isOpenAiCompatibleMode(env = process.env) {
 export function readOpenAiConfig(env = process.env) {
   const base = String(env.BIMA_OPENAI_BASE || '').trim().replace(/\/+$/, '');
   const key = String(env.BIMA_OPENAI_KEY || '').trim();
-  const model = String(env.BIMA_MODEL || '').trim();
+  const model = String(env.BIMA_MODEL || '').trim() || 'deepseek-v4.1-flash:netra';
   const systemPrompt = String(env.BIMA_SYSTEM_PROMPT || '').trim() || DEFAULT_SYSTEM;
   const timeoutMs = Number(env.BIMA_OPENAI_TIMEOUT_MS || 240_000);
   return { base, key, model, systemPrompt, timeoutMs, ready: Boolean(base && key && model) };

@@ -1,32 +1,13 @@
 /**
- * BIMA AI client — talks to the SorghumCare LLM backend.
+ * BIMA AI client — talks directly to the BIMA RAG API through a same-origin proxy.
  *
  * Routes: browser → `/bima-api/chat` (same-origin proxy) → backend.
- * Streaming: enabled by default; the proxy (vite.config.ts) relays SSE chunks
- * as they arrive.
+ * Streaming: enabled by default; the local/prod proxy relays SSE chunks.
  *
- * PENTING soal host deploy (lihat README bagian "Backend AI"):
- * `/bima-api/*` BUKAN route yang dilayani aplikasi ini — ia hanya ada selama
- * proses Vite yang punya `server.proxy` di vite.config.ts berjalan:
- *   - `npm run dev`   → proxy hidup.
- *   - `npm run preview` (Dockerfile/Dokploy) → Vite memakai ulang
- *     `server.proxy` sebagai `preview.proxy`, jadi proxy hidup.
- * Sebaliknya, di hosting yang menyajikan `dist/` sebagai berkas statis
- * (nginx/panel hosting tanpa proses Node), path itu tidak punya tujuan:
- * nginx menjawab `405 Not Allowed` (text/html) dan fitur AI mati walaupun
- * katalog, Supabase, dan halaman lain tampak normal.
- *
- * Karena itu endpoint bisa dialihkan tanpa mengubah kode, lewat env build
- * `VITE_BIMA_API_URL` (mis. `https://api.llmsorgum.online/api/chat`).
+ * Consumer credential remains server-side; never add credentials to VITE_*.
  */
 /**
- * Nilai yang bisa diubah admin dari panel TANPA build ulang.
- *
- * Sebelumnya endpoint chat dipatok saat build lewat `VITE_BIMA_API_URL`.
- * Akibatnya, kalau proxy `/bima-api` mati di produksi (persis kasus 405 di
- * sorghumcare.kolab.top), satu-satunya jalan adalah build + deploy ulang.
- * Sekarang admin bisa mengisi `ai_endpoint_override` di halaman Pengaturan dan
- * perubahan langsung dipakai tanpa build.
+ * Endpoint override tetap tersedia untuk deployment yang memerlukan path khusus.
  */
 import { generalChatPrompt } from './bimaPrompts';
 
@@ -42,16 +23,14 @@ const BUILD_CHAT_PATH = '/bima-api/chat';
  * saat build, sehingga siapa pun bisa membuka DevTools dan mengambil kuncinya.
  * Kunci hanya boleh hidup di environment server.
  */
-const RUNTIME: { endpointOverride?: string; model?: string } = {};
+const RUNTIME: { endpointOverride?: string } = {};
 
 /**
- * Setel ulang endpoint/model AI dari `admin_configs` (dipanggil App saat
- * konfigurasi admin selesai dimuat). Nilai kosong atau tidak valid diabaikan,
- * jadi konfigurasi yang salah tidak bisa mematikan fitur AI.
+ * Set endpoint override dari admin_configs. Tanpa override, request selalu
+ * melewati proxy server-side RAG BIMA.
  */
 export function configureAiRuntime(opts: {
   endpointOverride?: string | null;
-  model?: string | null;
 }): void {
   const endpoint = (opts.endpointOverride ?? '').trim();
   if (endpoint === '') {
@@ -63,16 +42,12 @@ export function configureAiRuntime(opts: {
     console.warn('ai_endpoint_override diabaikan (wajib /path atau http(s)://):', endpoint);
     RUNTIME.endpointOverride = undefined;
   }
-
-  const model = (opts.model ?? '').trim();
-  RUNTIME.model = model === '' ? undefined : model;
 }
 
 /** Endpoint chat yang sedang aktif — dipakai juga untuk diagnostik panel. */
 export function getActiveChatPath(): string {
   return (
     RUNTIME.endpointOverride ||
-    (import.meta.env.VITE_BIMA_API_URL as string | undefined)?.trim() ||
     BUILD_CHAT_PATH
   );
 }
@@ -217,7 +192,7 @@ ${warnings}`;
 export async function bimaChat(
   message: string,
   history: BimaChatMessage[] = [],
-  opts: { model?: string; useRag?: boolean; stream?: boolean; promptKind?: 'recipe' | 'general' } = {}
+  opts: { useRag?: boolean; stream?: boolean; promptKind?: 'recipe' | 'general' } = {}
 ): Promise<BimaChatResult> {
   const stream = opts.stream !== false; // default true
       const headers: Record<string, string> = {
@@ -231,11 +206,6 @@ export async function bimaChat(
     // `ai_endpoint_override` dari panel admin bisa langsung berlaku.
     const chatPath = getActiveChatPath();
 
-    // Model: parameter eksplisit dari pemanggil menang; kalau tidak ada,
-    // pakai nilai yang diset admin di panel (kalau ada). Sebelumnya opsi ini
-    // tidak pernah dipakai sehingga kontrol "Model AI" tidak berefek apa pun.
-    const model = (opts.model ?? RUNTIME.model ?? '').trim();
-    if (model) headers['X-Model'] = model;
 
     // We intentionally do NOT send X-Server-Url, X-LLM-API-Key, or X-Api-Key from
     // the frontend. The consumer key (bima_...) is injected server-side by the proxy

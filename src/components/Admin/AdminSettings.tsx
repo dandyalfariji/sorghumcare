@@ -10,7 +10,6 @@ import {
   Loader2,
   Image as ImageIcon,
   ImageOff,
-  Bot,
   ShieldAlert,
   Settings,
   RefreshCw,
@@ -27,18 +26,14 @@ import { getActiveChatPath, configureAiRuntime } from '../../services/bimaClient
 import { useAuth } from '../../lib/AuthProvider'
 import type { AdminConfig } from '../../types'
 
-const DEFAULT_AI_MODEL = import.meta.env.VITE_BIMA_MODEL || 'default'
-
 const MAIN_FEATURE_KEY = 'main_feature_enabled'
 const IMAGES_KEY = 'images_enabled'
-const MODEL_KEY = 'ai_model'
 const ENDPOINT_KEY = 'ai_endpoint_override'
 
 const DEDICATED_LABELS: Record<string, string> = {
   [MAIN_FEATURE_KEY]: 'Fitur Utama',
   [IMAGES_KEY]: 'Tampilan Gambar',
-  [MODEL_KEY]: 'Model AI',
-  [ENDPOINT_KEY]: 'Endpoint AI',
+  [ENDPOINT_KEY]: 'Endpoint RAG BIMA',
 }
 
 const formatDate = (value?: string | null): string => {
@@ -210,7 +205,6 @@ export const AdminSettings: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null)
   const [mainFeatureEnabled, setMainFeatureEnabled] = useState(true)
   const [imagesEnabled, setImagesEnabled] = useState(true)
-  const [modelValue, setModelValue] = useState(DEFAULT_AI_MODEL)
   const [endpointValue, setEndpointValue] = useState('')
   const [newKey, setNewKey] = useState('')
   const [newValue, setNewValue] = useState('')
@@ -221,11 +215,10 @@ export const AdminSettings: React.FC = () => {
     else setLoading(true)
     setError(null)
 
-    const [rows, mainFeature, images, model, endpoint] = await Promise.all([
+    const [rows, mainFeature, images, endpoint] = await Promise.all([
       fetchAdminConfigs(),
       getAdminConfigValue(MAIN_FEATURE_KEY),
       getAdminConfigValue(IMAGES_KEY),
-      getAdminConfigValue(MODEL_KEY),
       getAdminConfigValue(ENDPOINT_KEY),
     ])
 
@@ -233,7 +226,6 @@ export const AdminSettings: React.FC = () => {
     setDrafts(buildDrafts(rows))
     setMainFeatureEnabled(toBool(mainFeature, true))
     setImagesEnabled(toBool(images, true))
-    setModelValue(typeof model === 'string' && model.trim() ? model : DEFAULT_AI_MODEL)
     setEndpointValue(typeof endpoint === 'string' ? endpoint : '')
 
     setLoading(false)
@@ -367,36 +359,6 @@ export const AdminSettings: React.FC = () => {
     })
   }
 
-  const handleSaveModel = async () => {
-    const model = modelValue.trim()
-
-    const existing = configs.find((row) => row.config_key === MODEL_KEY)
-    setSavingExtra(MODEL_KEY)
-    setError(null)
-    // Kosong = sengaja memakai default backend, bukan galat. Dulu nilai kosong
-    // ditolak ('tidak boleh kosong'), padahal justru itu satu-satunya cara
-    // mengembalikan kendali ke backend.
-    const success = await updateAdminConfig(
-      MODEL_KEY,
-      model,
-      existing?.description ?? 'Model AI yang dipakai backend saat membuat resep'
-    )
-    setSavingExtra(null)
-
-    if (success) {
-      await adminLogAction({
-        action: 'config.update',
-        targetType: 'config',
-        targetId: MODEL_KEY,
-        detail: model ? `ai_model = ${model}` : 'ai_model dikosongkan (pakai default backend)',
-        actorName: displayName,
-      })
-      setNotice(model ? 'Model AI berhasil disimpan.' : 'Model AI dikosongkan (memakai default backend).')
-      loadConfigs(true)
-    } else {
-      setError('Gagal menyimpan model AI.')
-    }
-  }
 
   /**
    * Simpan override endpoint AI. Ini yang membuat perbaikan proxy /bima-api
@@ -684,52 +646,16 @@ export const AdminSettings: React.FC = () => {
               </div>
             </SectionCard>
 
-            {/* BAGIAN D — Konfigurasi Lainnya */}
-            <SectionCard
-              icon={<Bot className="w-4 h-4" />}
-              title="D. Konfigurasi Lainnya"
-              description="Parameter pendukung yang dipakai saat generate resep."
-            >
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-[#424843] flex items-center gap-1.5">
-                  <Bot className="w-3.5 h-3.5" />
-                  Model AI
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={modelValue}
-                    onChange={(e) => setModelValue(e.target.value)}
-                    placeholder="default"
-                    className="flex-1 px-3 py-2 border border-[#c2c8c0] rounded-xl text-sm bg-white focus:outline-none focus:border-[#163422] placeholder:text-[#a8a8a3]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSaveModel}
-                    disabled={savingExtra === MODEL_KEY}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#163422] text-white text-xs font-bold hover:bg-[#2d4b37] transition-colors cursor-pointer disabled:opacity-60 shrink-0"
-                  >
-                    {savingExtra === MODEL_KEY ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Save className="w-3.5 h-3.5" />
-                    )}
-                    Simpan
-                  </button>
-                </div>
-              </div>
-            </SectionCard>
-
-            {/* BAGIAN E — Endpoint AI (jalur darurat tanpa build ulang) */}
+            {/* BAGIAN D — Endpoint RAG BIMA */}
             <SectionCard
               icon={<Link2 className="w-4 h-4" />}
-              title="E. Endpoint AI"
-              description="Jalur darurat bila proxy /bima-api mati di host produksi — berlaku tanpa build ulang."
+              title="D. Endpoint RAG BIMA"
+              description="Endpoint default menggunakan proxy server-side menuju API RAG BIMA."
             >
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-[#424843] flex items-center gap-1.5">
                   <Link2 className="w-3.5 h-3.5" />
-                  Endpoint AI (override)
+                  Endpoint RAG BIMA (override)
                 </label>
                 <div className="flex gap-2">
                   <input

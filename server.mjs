@@ -3,37 +3,24 @@
  *
  * Kenapa file ini ada
  * -------------------
- * Situs ini di-deploy sebagai berkas STATIS (Kroombox: Runtime "—"), sehingga
- * proxy `/bima-api` di vite.config.ts tidak punya proses yang menjalankannya:
- * nginx menjawab `405 Not Allowed` (text/html) dan fitur AI mati walaupun
- * katalog, Supabase, dan semua halaman lain tampak normal.
- *
- * `vite preview` TIDAK bisa dipakai sebagai perbaikan: panel menolaknya
- * (errSTART_DEV_SERVER - "runs the development server of a browser frontend
- * (such as ng serve or vite)... This project builds web pages"). Panel hanya
- * bisa menjalankan Node.js, PHP/Laravel, dan situs statis.
- *
- * Jadi: satu proses Node kecil yang
- *   1) menyajikan `dist/` (hasil `npm run build`), dan
- *   2) menyediakan `/bima-api/chat` dengan adapter provider AI yang
- *      dikonfigurasi eksplisit di environment server.
+ * Node menyajikan `dist/` dan mem-proxy `/bima-api/*` ke RAG BIMA. Consumer
+ * key hanya dibaca di server dan tidak pernah dikirim ke bundle/browser.
  *
  * Konsekuensi keamanan: kunci API tetap di server. Ia tidak pernah ikut
  * ter-bundle ke JavaScript browser, jadi tidak bisa dibaca lewat DevTools -
  * inilah alasan kita memilih jalur ini daripada mengirim kunci dari klien.
  *
- * Tanpa dependensi baru (hanya modul bawaan Node) supaya `npm ci` di server
- * dan package-lock.json tidak perlu berubah. Butuh Node 18+ (memakai fetch).
+ * Tanpa dependensi tambahan; memerlukan Node 18+ (fetch bawaan).
  *
- * Env AI yang dibaca (diisi di panel: Settings -> Env):
- *   BIMA_PROVIDER, BIMA_OPENAI_BASE, BIMA_OPENAI_KEY, BIMA_MODEL
+ * Env RAG BIMA (lokal: .env; production: panel Env):
+ *   BIMA_API_KEY, BIMA_BACKEND_ORIGIN
  *   PORT                 (otomatis dari panel)
  */
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-
+import { Readable } from 'node:stream'
 import {
   isOpenAiCompatibleMode,
   readOpenAiConfig,
@@ -44,14 +31,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(__dirname, 'dist')
 
-/**
- * Muat `.env` di samping server ini.
- *
- * Editor Env di panel hosting menyamarkan nilai dan tidak bisa diandalkan untuk
- * menulis kunci panjang, jadi `.env` di disk adalah sumber kebenaran. Variabel
- * yang sudah ada di process.env (dari panel) tetap MENANG, karena panel adalah
- * jalur resmi untuk rotasi kunci.
- */
+/** Muat .env lokal; environment yang disediakan host tetap diprioritaskan. */
 function loadDotEnv() {
   try {
     const raw = fs.readFileSync(path.join(__dirname, '.env'), 'utf8')
@@ -71,13 +51,24 @@ function loadDotEnv() {
       if (key && process.env[key] === undefined) process.env[key] = value
     }
   } catch {
-    // Tanpa .env: pakai env panel saja.
+    // Tanpa .env lokal: gunakan environment host.
   }
 }
 loadDotEnv()
 
 const PORT = Number(process.env.PORT || 4173)
 const HOST = process.env.HOST || '0.0.0.0'
+const BACKEND = (process.env.BIMA_BACKEND_ORIGIN || 'https://api.llmsorgum.online').replace(/\/+$/, '')
+const API_KEY = (process.env.BIMA_API_KEY || '').trim()
+const FORWARD_REQ = new Set([
+  'content-type', 'accept', 'x-use-rag', 'x-stream', 'x-max-tokens',
+  'x-model', 'x-target-doc', 'x-llm-api-key', 'x-server-url',
+])
+const STRIP_RES = new Set([
+  'connection', 'keep-alive', 'transfer-encoding', 'upgrade',
+  'proxy-authenticate', 'proxy-authorization', 'te', 'trailer',
+  'content-encoding', 'content-length',
+])
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -111,6 +102,29 @@ function readBody(req) {
   })
 }
 
+/** Proxy RAG BIMA: /bima-api/* -> /api/*, key disuntik server-side. */
+async function proxy(req, res, url) {
+  const rest = url.pathname.slice('/bima-api'.length);
+  const target = `${BACKEND}/api${rest}${url.search}`
+  const headers = {}
+  for (const [k, v] of Object.entries(req.headers)) {
+    if (FORWARD_REQ.has(k.toLowerCase())) headers[k] = v
+  }
+  headers['X-Use-RAG'] = req.headers['x-use-rag'] || 'true'
+  if (API_KEY) headers['X-Api-Key'] = API_KEY
+  const body = req.method !== 'GET' && req.method !== 'HEAD' ? await readBody(req) : undefined
+  try {
+    const upstream = await fetch(target, { method: req.method, headers, body: body?.length ? body : undefined, redirect: 'manual' })
+    const out = {}
+    upstream.headers.forEach((v, k) => { if (!STRIP_RES.has(k.toLowerCase())) out[k] = v })
+    res.writeHead(upstream.status, out)
+    if (!upstream.body) return res.end()
+    Readable.fromWeb(upstream.body).pipe(res)
+  } catch (err) {
+    res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' })
+    res.end(JSON.stringify({ error: 'Tidak bisa menghubungi backend AI.', detail: String(err?.message || err) }))
+  }
+}
 
 /** Sajikan berkas dari dist/ dengan fallback SPA ke index.html. */
 function serveStatic(req, res, url) {
@@ -165,25 +179,17 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
 
   if (url.pathname === '/bima-api' || url.pathname.startsWith('/bima-api/')) {
-    // Mode OpenAI-compatible: backend BIMA lama sudah mati, jadi kontrak BIMA
-    // diterjemahkan ke /chat/completions milik penyedia baru.
-    if (/\/bima-api\/chat\/?$/.test(url.pathname)) {
-      if (!isOpenAiCompatibleMode()) {
-        res.writeHead(503, { 'content-type': 'application/json; charset=utf-8' })
-        res.end(JSON.stringify({ error: 'AI belum dikonfigurasi pada server.' }))
-        return
-      }
+    if (/\/bima-api\/chat\/?$/.test(url.pathname) && isOpenAiCompatibleMode()) {
       readJsonBody(req)
         .then((body) => handleBimaChat({ body, config: readOpenAiConfig(), res }))
         .catch((err) => {
           if (res.writableEnded) return
           res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' })
-          res.end(JSON.stringify({ error: 'Body permintaan tidak valid.', detail: String(err?.message || err) }))
+          res.end(JSON.stringify({ error: 'Request body invalid.', detail: String(err?.message || err) }))
         })
       return
     }
-    res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ error: 'Endpoint AI tidak tersedia.' }))
+    proxy(req, res, url)
     return
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -203,8 +209,11 @@ server.listen(PORT, HOST, () => {
   console.log(`[server] dist      : ${DIST}`)
   if (isOpenAiCompatibleMode()) {
     const cfg = readOpenAiConfig()
-    console.log(`[server] AI mode   : openai-compatible -> ${cfg.base || '(BIMA_OPENAI_BASE kosong)'}`)
-    console.log(`[server] AI model  : ${cfg.model || '(BIMA_MODEL kosong)'}`)
-    console.log(`[server] AI key    : ${cfg.key ? 'TERPASANG' : 'BELUM DIISI'}`)
-  } else console.log('[server] AI belum dikonfigurasi; provider lama dinonaktifkan')
+    console.log(`[server] provider : OpenAI-compatible (${cfg.base})`)
+    console.log(`[server] model    : ${cfg.model}`)
+    console.log(`[server] key      : ${cfg.key ? 'TERPASANG' : 'BELUM DIISI'}`)
+  } else {
+    console.log(`[server] RAG BIMA : /bima-api/* -> ${BACKEND}/api/*`)
+    console.log(`[server] X-Api-Key : ${API_KEY ? 'TERPASANG' : 'BELUM DIISI'}`)
+  }
 })

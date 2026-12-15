@@ -2,37 +2,22 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
-import {
-  isOpenAiCompatibleMode,
-  readOpenAiConfig,
-  handleBimaChat,
-  readJsonBody,
-} from './server/bimaAdapter.mjs';
+import { isOpenAiCompatibleMode, readOpenAiConfig, handleBimaChat, readJsonBody } from './server/bimaAdapter.mjs';
 
-/**
- * Dev-mode AI: ketika backend BIMA lama mati, `/bima-api/chat` ditangani
- * langsung oleh adapter OpenAI-compatible (bukan di-proxy ke origin mati).
- * Produksi memakai jalur yang sama lewat `server.mjs`.
- */
-function bimaAdapterPlugin(runtimeEnv: Record<string, string> = {}) {
+function providerAdapterPlugin(runtimeEnv: Record<string, string>) {
   const merged = () => ({ ...process.env, ...runtimeEnv });
   return {
-    name: 'bima-openai-adapter',
+    name: 'server-side-ai-provider-adapter',
     configureServer(server: any) {
-      if (!isOpenAiCompatibleMode(merged())) return;
-      server.middlewares.use('/bima-api/chat', (req: any, res: any) => {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.end('Method not allowed');
-          return;
-        }
+      server.middlewares.use('/bima-api/chat', (req: any, res: any, next: any) => {
+        if (req.method !== 'POST' || !isOpenAiCompatibleMode(merged())) return next();
         readJsonBody(req)
           .then((body: unknown) => handleBimaChat({ body, config: readOpenAiConfig(merged()), res }))
           .catch((err: unknown) => {
             if (res.writableEnded) return;
             res.statusCode = 400;
             res.setHeader('content-type', 'application/json; charset=utf-8');
-            res.end(JSON.stringify({ error: 'Body tidak valid', detail: String((err as Error)?.message || err) }));
+            res.end(JSON.stringify({ error: 'Request body invalid.', detail: String((err as Error)?.message || err) }));
           });
       });
     },
@@ -40,16 +25,31 @@ function bimaAdapterPlugin(runtimeEnv: Record<string, string> = {}) {
 }
 
 export default defineConfig(({mode}) => {
-  // Server-side provider settings are consumed by the adapter plugin only.
+  // RAG BIMA consumer key is injected by the proxy and never bundled.
   const env = loadEnv(mode, process.cwd(), '');
+  const bimaApiKey = env.BIMA_API_KEY || '';
   return {
-    plugins: [react(), tailwindcss(), bimaAdapterPlugin(env as Record<string, string>)],
+    plugins: [react(), tailwindcss(), providerAdapterPlugin(env as Record<string, string>)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
     },
-    server: {},
+    server: {
+      proxy: {
+        '/bima-api': {
+          target: env.BIMA_BACKEND_ORIGIN || 'https://api.llmsorgum.online',
+          changeOrigin: true,
+          rewrite: (p: string) => p.replace(/^\/bima-api/, '/api'),
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              proxyReq.setHeader('X-Use-RAG', 'true');
+              if (bimaApiKey) proxyReq.setHeader('X-Api-Key', bimaApiKey);
+            });
+          },
+        },
+      },
+    },
     preview: {
       allowedHosts: true as any,
     },
