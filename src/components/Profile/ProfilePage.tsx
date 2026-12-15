@@ -525,7 +525,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     saveCount={saveCountMap[saved.recipe.id] ?? 1}
                     commentCount={commentCountMap[saved.recipe.id]}
                     onClick={() => handleRecipeClick(saved.recipe)}
-                    onRemoveSaved={onRemoveSaved ? () => onRemoveSaved(saved.recipe) : undefined}
                   />
                 ))}
               </div>

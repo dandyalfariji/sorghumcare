@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, MessageCircle } from 'lucide-react';
+import { BookmarkCheck, BookmarkMinus, MessageCircle } from 'lucide-react';
 import { Recipe } from '../../types';
 
 interface RecipeInfoCardProps {
@@ -7,7 +7,7 @@ interface RecipeInfoCardProps {
   saveCount?: number;
   commentCount?: number;
   onClick: () => void;
-  /** Bila diisi, ikon hati jadi tombol "hapus dari tersimpan". */
+  /** Hanya daftar penuh yang menampilkan aksi hapus; preview menampilkan badge Tersimpan. */
   onRemoveSaved?: () => void;
 }
 
@@ -28,12 +28,7 @@ export const RecipeInfoCard: React.FC<RecipeInfoCardProps> = ({
     { label: 'Indeks Glikemik', value: n?.glycemicIndex ?? null },
   ].filter((f) => f.value);
 
-  const saves = (
-    <>
-      <Heart className="w-4 h-4 fill-red-600 text-red-600" />
-      {saveCount ?? 0}
-    </>
-  );
+  const saveCountLabel = saveCount ?? 0;
 
   return (
     <div
@@ -73,11 +68,14 @@ export const RecipeInfoCard: React.FC<RecipeInfoCardProps> = ({
             title="Hapus dari tersimpan"
             aria-label="Hapus dari tersimpan"
           >
-            {saves}
+            <BookmarkMinus className="w-4 h-4" />
+            <span>Hapus</span>
           </button>
         ) : (
-          <span className="inline-flex items-center gap-1 pt-2 text-[11px] font-bold text-[#424843]" title="Disimpan">
-            {saves}
+          <span className="inline-flex items-center gap-1 pt-2 text-[11px] font-bold text-[#163422]" title="Tersimpan" aria-label={`Tersimpan, ${saveCountLabel} suka`}>
+            <BookmarkCheck className="w-4 h-4" />
+            <span>Tersimpan</span>
+            <span className="ml-0.5">{saveCountLabel}</span>
           </span>
         )}
         <span className="inline-flex items-center gap-1 pt-2 text-[11px] font-bold text-[#424843]" title="Komentar">
