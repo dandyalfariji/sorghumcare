@@ -361,10 +361,10 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
           
           <div className="relative z-10 max-w-2xl">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Eksplorasi Resep Sorghum
+              Eksplorasi Resep Sorgum
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-[#d4e2d7] leading-relaxed font-normal">
-              Temukan ragam olahan pangan sorghum bergizi tinggi, bebas gluten, dan ramah untuk santapan harian seluruh keluarga.
+              Temukan ragam olahan pangan sorgum bergizi tinggi, bebas gluten, dan ramah untuk santapan harian seluruh keluarga.
             </p>
           </div>
         </div>

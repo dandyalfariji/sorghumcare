@@ -23,8 +23,8 @@ export function CatalogPage({ onBack, onOpenProduct }: { onBack: () => void; onO
         <section className="relative overflow-hidden rounded-3xl bg-[#2d4b37] px-6 py-10 md:px-12 md:py-14 text-white">
           <div className="relative z-10 max-w-2xl">
             <div className="flex items-center gap-2 text-[#cfe1bd] text-xs font-bold uppercase tracking-[.22em]"><Package className="w-4 h-4" /> Ruang produk</div>
-            <h1 className="mt-4 text-4xl md:text-6xl font-extrabold tracking-tight">Katalog Produk Sorghum</h1>
-            <p className="mt-5 max-w-xl text-white/75 text-base md:text-lg leading-relaxed">Kenali berbagai bentuk sorghum dan inspirasi olahannya—dari biji pangan hingga produk siap dinikmati.</p>
+            <h1 className="mt-4 text-4xl md:text-6xl font-extrabold tracking-tight">Katalog Produk Sorgum</h1>
+            <p className="mt-5 max-w-xl text-white/75 text-base md:text-lg leading-relaxed">Kenali berbagai bentuk sorgum dan inspirasi olahannya—dari biji pangan hingga produk siap dinikmati.</p>
           </div>
           <div className="absolute -right-16 -bottom-24 h-64 w-64 rounded-full bg-[#687b4e]/50" />
           <div className="absolute right-10 top-10 h-24 w-24 rounded-full border border-white/20" />

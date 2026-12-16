@@ -475,7 +475,7 @@ export const RecipeCardView: React.FC<RecipeCardViewProps> = ({
                 GI ukur secepat karbohidrat dalam makanan naikkan gula darah setelah dimakan.
               </p>
               <div className="space-y-1.5 text-xs text-[#424843]">
-                <p><strong>Rendah (≤55):</strong> naik perlahan, aman untuk diabetes, lama kenyang. Contoh: sorghum, kacang-kacangan, sayur.</p>
+                <p><strong>Rendah (≤55):</strong> naik perlahan, aman untuk diabetes, lama kenyang. Contoh: sorgum, kacang-kacangan, sayur.</p>
                 <p><strong>Sedang (56–69):</strong> naik sedang.</p>
                 <p><strong>Tinggi (≥70):</strong> naik cepat, picu lonjakan insulin. Contoh: nasi putih, roti putih, gula.</p>
               </div>

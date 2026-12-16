@@ -17,7 +17,7 @@ export const FOOD_IMAGES = {
 };
 
 export const INGREDIENT_IMAGES: Record<string, string> = {
-  sorghum: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=200&auto=format&fit=crop&q=80',
+  sorgum: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=200&auto=format&fit=crop&q=80',
   tepung: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&auto=format&fit=crop&q=80',
   telur: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=200&auto=format&fit=crop&q=80',
   wortel: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=200&auto=format&fit=crop&q=80',
@@ -107,7 +107,7 @@ export async function getIngredientThumbnail(ingredientName: string, index: numb
   if (fromApi) return fromApi;
 
   const name = ingredientName.toLowerCase();
-  if (name.includes('sorghum') || name.includes('sorghum') || name.includes('biji')) return INGREDIENT_IMAGES.sorghum;
+  if (name.includes('sorgum') || name.includes('sorgum') || name.includes('biji')) return INGREDIENT_IMAGES.sorghum;
   if (name.includes('tepung')) return INGREDIENT_IMAGES.tepung;
   if (name.includes('telur') || name.includes('egg')) return INGREDIENT_IMAGES.telur;
   if (name.includes('wortel') || name.includes('carrot')) return INGREDIENT_IMAGES.wortel;

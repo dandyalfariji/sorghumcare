@@ -10,7 +10,7 @@ import { CardImageWithSkeleton } from '../Common/CardSkeleton';
 
 export function categoryTitle(label: string): string {
   const key = categoryLabelToKey(label || '');
-  return DISH_CATEGORIES.find((c) => c.id === key)?.title || label || 'Sorghum';
+  return DISH_CATEGORIES.find((c) => c.id === key)?.title || label || 'Sorgum';
 }
 
 interface MenuCardProps {
@@ -124,7 +124,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#163422] tracking-tight">Katalog Menu</h2>
-          <p className="text-sm text-[#424843] mt-1">Kumpulan menu sorghum dari hasil generate.</p>
+          <p className="text-sm text-[#424843] mt-1">Kumpulan menu sorgum dari hasil generate.</p>
         </div>
         {generatorEnabled && (
           <button

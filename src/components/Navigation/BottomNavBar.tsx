@@ -10,8 +10,8 @@ interface BottomNavBarProps {
 const NAV_ITEMS: { tab: AppTab; label: string; ariaLabel: string; icon: string }[] = [
   { tab: 'home', label: 'Home', ariaLabel: 'Beranda', icon: 'home' },
   { tab: 'explore', label: 'Explore', ariaLabel: 'Eksplorasi Resep', icon: 'travel_explore' },
-  { tab: 'belajar', label: 'Belajar', ariaLabel: 'Belajar Mengolah Sorghum', icon: 'menu_book' },
-  { tab: 'articles', label: 'Artikel', ariaLabel: 'Artikel Sorghum', icon: 'article' },
+  { tab: 'belajar', label: 'Belajar', ariaLabel: 'Belajar Mengolah Sorgum', icon: 'menu_book' },
+  { tab: 'articles', label: 'Artikel', ariaLabel: 'Artikel Sorgum', icon: 'article' },
   { tab: 'catalog', label: 'Katalog', ariaLabel: 'Katalog Produk', icon: 'inventory_2' },
   { tab: 'generate', label: 'Generate', ariaLabel: 'Generate Resep AI', icon: 'magic_button' },
   { tab: 'profile', label: 'Profile', ariaLabel: 'Profil Pengguna', icon: 'person' },

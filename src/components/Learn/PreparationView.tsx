@@ -82,13 +82,13 @@ export const PreparationView: React.FC<PreparationViewProps> = ({ onNext }) => {
 
       <section className={cardClass}>
         <h3 className="text-base font-bold text-[#163422]">Takaran air dan waktu masak</h3>
-        <p className="text-xs text-[#727972] mt-0.5">Perbandingan volume sorghum : air. Waktu bisa berbeda tergantung jenis sorghum.</p>
+        <p className="text-xs text-[#727972] mt-0.5">Perbandingan volume sorgum : air. Waktu bisa berbeda tergantung jenis sorgum.</p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] text-sm text-left">
             <thead>
               <tr className="text-[11px] uppercase tracking-wide text-[#727972] border-b border-[#c2c8c0]/60">
                 <th scope="col" className="py-2 pr-3 font-bold">Bentuk</th>
-                <th scope="col" className="py-2 pr-3 font-bold">Sorghum : Air</th>
+                <th scope="col" className="py-2 pr-3 font-bold">Sorgum : Air</th>
                 <th scope="col" className="py-2 pr-3 font-bold">Waktu</th>
                 <th scope="col" className="py-2 font-bold">Hasil</th>
               </tr>

@@ -439,7 +439,7 @@ export const ProfilePageSkeleton: React.FC = () => {
  * Placeholder Skeleton for Chat / AI Recipe Generation
  */
 export const ChatRecipeCardSkeleton: React.FC<{ statusText?: string }> = ({
-  statusText = 'AI Chef sedang meracik resep bernutrisi sorghum...',
+  statusText = 'AI Chef sedang meracik resep bernutrisi sorgum...',
 }) => {
   const { imagesEnabled } = useData();
   return (

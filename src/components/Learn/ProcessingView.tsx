@@ -18,7 +18,7 @@ export const ProcessingView: React.FC<ProcessingViewProps> = ({ formId, onSelect
    * Gulirkan pandangan ke panel detail setiap kali bentuk olahan berganti.
    *
    * Kenapa perlu: saat halaman dibuka tanpa id (`/belajar/pengolahan`) panelnya
-   * sudah menampilkan "Beras Sorghum", jadi menekan chip "Beras Sorghum" tidak
+   * sudah menampilkan "Beras Sorgum", jadi menekan chip "Beras Sorgum" tidak
    * mengubah apa pun di layar dan terasa seperti tombol mati. Dengan menggeser
    * fokus ke panel, setiap pilihan memberi umpan balik yang terlihat.
    */
@@ -41,8 +41,8 @@ export const ProcessingView: React.FC<ProcessingViewProps> = ({ formId, onSelect
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#163422] tracking-tight">Pengolahan Sorghum</h2>
-        <p className="text-sm text-[#424843] mt-1">Pilih bentuk olahan yang ingin kamu buat dari biji sorghum.</p>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#163422] tracking-tight">Pengolahan Sorgum</h2>
+        <p className="text-sm text-[#424843] mt-1">Pilih bentuk olahan yang ingin kamu buat dari biji sorgum.</p>
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 md:mx-0 md:px-0">

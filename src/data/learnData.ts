@@ -28,7 +28,7 @@ export interface SorghumForm {
 export const SORGHUM_FORMS: SorghumForm[] = [
   {
     id: 'beras',
-    name: 'Beras Sorghum',
+    name: 'Beras Sorgum',
     tagline: 'Biji sosoh, bahan dasar hampir semua olahan.',
     icon: 'grain',
     level: 'Pemula',
@@ -42,7 +42,7 @@ export const SORGHUM_FORMS: SorghumForm[] = [
       },
       {
         title: 'Sosoh kulit luar',
-        instruction: 'Kikis kulit luar dengan mesin penyosoh. Di rumah, cara termudah adalah membeli sorghum yang sudah disosoh.',
+        instruction: 'Kikis kulit luar dengan mesin penyosoh. Di rumah, cara termudah adalah membeli sorgum yang sudah disosoh.',
         tip: 'Kulit luar mengandung tanin yang membuat rasa sepat. Warna yang lebih terang biasanya berarti lebih banyak kulit yang terkikis.',
       },
       {
@@ -61,7 +61,7 @@ export const SORGHUM_FORMS: SorghumForm[] = [
   },
   {
     id: 'nasi',
-    name: 'Nasi Sorghum',
+    name: 'Nasi Sorgum',
     tagline: 'Pengganti nasi yang pulen dan sedikit kenyal.',
     icon: 'rice_bowl',
     level: 'Pemula',
@@ -70,7 +70,7 @@ export const SORGHUM_FORMS: SorghumForm[] = [
     steps: [
       {
         title: 'Takar dan tiriskan',
-        instruction: 'Tiriskan beras sorghum yang sudah direndam. Takar air 1 : 2,5 terhadap volume sorghum.',
+        instruction: 'Tiriskan beras sorgum yang sudah direndam. Takar air 1 : 2,5 terhadap volume sorgum.',
         duration: '2 menit',
       },
       {
@@ -93,7 +93,7 @@ export const SORGHUM_FORMS: SorghumForm[] = [
   },
   {
     id: 'tepung',
-    name: 'Tepung Sorghum',
+    name: 'Tepung Sorgum',
     tagline: 'Bebas gluten, untuk kue, roti, dan pengental.',
     icon: 'bakery_dining',
     level: 'Menengah',
@@ -101,8 +101,8 @@ export const SORGHUM_FORMS: SorghumForm[] = [
     usedFor: ['Kue kering', 'Bolu kukus', 'Pancake', 'Roti campuran'],
     steps: [
       {
-        title: 'Rendam beras sorghum',
-        instruction: 'Rendam beras sorghum yang sudah disosoh, lalu tiriskan sampai tidak menetes.',
+        title: 'Rendam beras sorgum',
+        instruction: 'Rendam beras sorgum yang sudah disosoh, lalu tiriskan sampai tidak menetes.',
         duration: '8–12 jam',
       },
       {
@@ -131,7 +131,7 @@ export const SORGHUM_FORMS: SorghumForm[] = [
   },
   {
     id: 'popped',
-    name: 'Sorghum Sangrai',
+    name: 'Sorgum Sangrai',
     tagline: 'Berondong mungil untuk camilan dan taburan.',
     icon: 'local_fire_department',
     level: 'Pemula',
@@ -140,7 +140,7 @@ export const SORGHUM_FORMS: SorghumForm[] = [
     steps: [
       {
         title: 'Siapkan biji kering',
-        instruction: 'Pakai biji sorghum utuh yang kering dan tidak direndam. Biji basah tidak akan meletup.',
+        instruction: 'Pakai biji sorgum utuh yang kering dan tidak direndam. Biji basah tidak akan meletup.',
       },
       {
         title: 'Panaskan wajan',
@@ -191,7 +191,7 @@ export const SORGHUM_FORMS: SorghumForm[] = [
       },
     ],
     storage: 'Tepung malt: wadah kedap di kulkas, hingga 2 bulan.',
-    warning: 'Kecambah muda sorghum dapat mengandung senyawa penghasil sianida. Jangan dimakan mentah, selalu buang akar dan pucuknya, lalu masak hingga matang. Tidak disarankan untuk balita.',
+    warning: 'Kecambah muda sorgum dapat mengandung senyawa penghasil sianida. Jangan dimakan mentah, selalu buang akar dan pucuknya, lalu masak hingga matang. Tidak disarankan untuk balita.',
   },
 ];
 
@@ -202,12 +202,12 @@ export interface PrepTool {
 }
 
 export const PREP_TOOLS: PrepTool[] = [
-  { name: 'Panci berdasar tebal', purpose: 'Panas merata, sorghum tidak gosong di dasar', icon: 'skillet' },
-  { name: 'Wadah rendam', purpose: 'Bisa menampung sorghum yang mengembang', icon: 'water_full' },
-  { name: 'Saringan halus', purpose: 'Biji sorghum kecil, mudah lolos dari saringan kasar', icon: 'filter_alt' },
+  { name: 'Panci berdasar tebal', purpose: 'Panas merata, sorgum tidak gosong di dasar', icon: 'skillet' },
+  { name: 'Wadah rendam', purpose: 'Bisa menampung sorgum yang mengembang', icon: 'water_full' },
+  { name: 'Saringan halus', purpose: 'Biji sorgum kecil, mudah lolos dari saringan kasar', icon: 'filter_alt' },
   { name: 'Takaran atau timbangan', purpose: 'Rasio air menentukan tekstur akhir', icon: 'scale' },
   { name: 'Blender kering', purpose: 'Untuk membuat tepung dalam jumlah kecil', icon: 'blender' },
-  { name: 'Wadah kedap udara', purpose: 'Menjaga sorghum dan tepung dari lembap dan kutu', icon: 'inventory_2' },
+  { name: 'Wadah kedap udara', purpose: 'Menjaga sorgum dan tepung dari lembap dan kutu', icon: 'inventory_2' },
 ];
 
 export interface CookingRatio {
@@ -218,15 +218,15 @@ export interface CookingRatio {
 }
 
 export const COOKING_RATIOS: CookingRatio[] = [
-  { form: 'Beras sorghum, sudah direndam', water: '1 : 2,5', time: '30–40 menit', result: 'Pulen, kenyal' },
-  { form: 'Beras sorghum, tanpa rendam', water: '1 : 3', time: '45–60 menit', result: 'Sedikit lebih keras' },
+  { form: 'Beras sorgum, sudah direndam', water: '1 : 2,5', time: '30–40 menit', result: 'Pulen, kenyal' },
+  { form: 'Beras sorgum, tanpa rendam', water: '1 : 3', time: '45–60 menit', result: 'Sedikit lebih keras' },
   { form: 'Biji utuh', water: '1 : 3,5', time: '50–60 menit', result: 'Kenyal, cocok untuk salad' },
   { form: 'Bubur', water: '1 : 6', time: '40–50 menit', result: 'Lembut, mudah ditelan' },
 ];
 
 export const PREP_CHECKLIST: string[] = [
-  'Sorghum direndam semalam, kecuali untuk sangrai',
-  'Sorghum dicuci sampai air rendaman bening',
+  'Sorgum direndam semalam, kecuali untuk sangrai',
+  'Sorgum dicuci sampai air rendaman bening',
   'Air dan bumbu sudah ditakar',
   'Bahan pendamping dicuci dan dipotong',
   'Tepung diayak sebelum dipakai',
@@ -241,12 +241,12 @@ export interface CommonMistake {
 
 export const COMMON_MISTAKES: CommonMistake[] = [
   { problem: 'Nasi masih keras', cause: 'Rendaman kurang lama atau air terlalu sedikit', fix: 'Tambah air panas 1/4 bagian, tutup, dan masak 10 menit lagi.' },
-  { problem: 'Rasa sepat atau pahit', cause: 'Kulit luar masih banyak dan mengandung tanin', fix: 'Pilih sorghum sosoh, lalu rendam dan ganti airnya.' },
-  { problem: 'Kue rapuh dan mudah hancur', cause: 'Tepung sorghum tidak mengandung gluten', fix: 'Tambahkan pengikat seperti telur atau pisang, lalu diamkan adonan 15 menit.' },
+  { problem: 'Rasa sepat atau pahit', cause: 'Kulit luar masih banyak dan mengandung tanin', fix: 'Pilih sorgum sosoh, lalu rendam dan ganti airnya.' },
+  { problem: 'Kue rapuh dan mudah hancur', cause: 'Tepung sorgum tidak mengandung gluten', fix: 'Tambahkan pengikat seperti telur atau pisang, lalu diamkan adonan 15 menit.' },
   { problem: 'Tepung menggumpal atau apek', cause: 'Biji belum kering atau wadah tidak kedap', fix: 'Keringkan biji sampai mudah patah dan simpan di wadah kedap. Buang jika berjamur.' },
 ];
 
-/** Bentuk olahan sorghum yang dipakai sebuah menu, dibaca dari nama bahannya. */
+/** Bentuk olahan sorgum yang dipakai sebuah menu, dibaca dari nama bahannya. */
 export function detectSorghumForms(recipe: Recipe): SorghumForm[] {
   const sorghumLines = (recipe.ingredients || [])
     .map((i) => (i.name || '').toLowerCase())

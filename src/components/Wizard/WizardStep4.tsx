@@ -49,7 +49,7 @@ export const WizardStep4: React.FC<WizardStep4Props> = ({
       case 'dessert_rendah_gi':
         return 'Dessert Sehat Rendah Gula (Low GI)';
       default:
-        return 'Makanan Sehat Berbasis Sorghum';
+        return 'Makanan Sehat Berbasis Sorgum';
     }
   };
 

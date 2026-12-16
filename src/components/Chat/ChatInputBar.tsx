@@ -55,10 +55,10 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
   const fallbackPrompts = [
-    'Apa itu sorghum?',
-    'Manfaat sorghum untuk kesehatan',
-    'Kandungan gizi sorghum vs nasi',
-    'Kenapa sorghum cocok untuk diabetes?',
+    'Apa itu sorgum?',
+    'Manfaat sorgum untuk kesehatan',
+    'Kandungan gizi sorgum vs nasi',
+    'Kenapa sorgum cocok untuk diabetes?',
   ];
 
   const quickPrompts = (dynamicPrompts && dynamicPrompts.length >= 2) ? dynamicPrompts : fallbackPrompts;

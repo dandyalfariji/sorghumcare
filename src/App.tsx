@@ -641,7 +641,7 @@ export default function App() {
 
   const handleGenerateFromWizard = async () => {
     setIsGenerating(true);
-    setTypingStatusText('Sedang menganalisis kandungan nutrisi sorghum...');
+    setTypingStatusText('Sedang menganalisis kandungan nutrisi sorgum...');
     
     const userPromptText = `Rekomendasi resep ${wizardData.dishCategory.replace('_', ' ')}${
       wizardData.prepTimeLimit ? ` dengan waktu persiapan ${wizardData.prepTimeLimit.toLowerCase()}` : ''
@@ -871,8 +871,8 @@ export default function App() {
                     // Only add system instructions for longer messages (not "halo", "hi", dll)
                     const isShortGreeting = trimmed.length < 15 || /^(halo|hi|hey|hai|hello|selamat|apa kabar|test)/i.test(trimmed);
                     const systemInstructions = isShortGreeting
-                      ? `\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorghum\n>>> Manfaat sorghum untuk kesehatan]`
-                      : `\n\n[Instruksi: Jika pertanyaan di atas ambigu, tidak jelas, atau kamu tidak yakin apa yang diminta, JANGAN menebak — tanyakan balik dengan sopan untuk klarifikasi.]\n\n[RULES: (1) Jawab dalam bahasa Indonesia yang natural. (2) Jawab HANYA apa yang ditanya, jangan melebar. (3) JANGAN membuat resep, tabel bahan, atau analisis formulasi produk KECUALI user secara eksplisit meminta "buatkan resep", "rancangkan resep", atau "formulasikan". (4) Untuk pertanyaan umum tentang sorghum, jawab dengan penjelasan informatif saja, bukan resep. (5) FORMAT: Gunakan markdown kaya — heading (#), tabel (|), list bernomor, **bold**, > blockquote. JANGAN tulis datar tanpa formatting. (6) JANGAN membuat diagram / bagan kotak dengan garis seni ASCII (┌─┐, │, └─┘). Gunakan list bernomor, bullet list, atau tabel Markdown standar.]\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan dengan topik. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorghum\n>>> Manfaat sorghum untuk kesehatan]`;
+                      ? `\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorgum\n>>> Manfaat sorgum untuk kesehatan]`
+                      : `\n\n[Instruksi: Jika pertanyaan di atas ambigu, tidak jelas, atau kamu tidak yakin apa yang diminta, JANGAN menebak — tanyakan balik dengan sopan untuk klarifikasi.]\n\n[RULES: (1) Jawab dalam bahasa Indonesia yang natural. (2) Jawab HANYA apa yang ditanya, jangan melebar. (3) JANGAN membuat resep, tabel bahan, atau analisis formulasi produk KECUALI user secara eksplisit meminta "buatkan resep", "rancangkan resep", atau "formulasikan". (4) Untuk pertanyaan umum tentang sorgum, jawab dengan penjelasan informatif saja, bukan resep. (5) FORMAT: Gunakan markdown kaya — heading (#), tabel (|), list bernomor, **bold**, > blockquote. JANGAN tulis datar tanpa formatting. (6) JANGAN membuat diagram / bagan kotak dengan garis seni ASCII (┌─┐, │, └─┘). Gunakan list bernomor, bullet list, atau tabel Markdown standar.]\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan dengan topik. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorgum\n>>> Manfaat sorgum untuk kesehatan]`;
                     const chatHistory: BimaChatMessage[] = [
                       ...history,
                       { role: 'system', content: systemInstructions }
@@ -1171,7 +1171,7 @@ export default function App() {
           {
             id: `msg-pancake-user`,
             sender: 'user',
-            text: 'Bagikan resep gluten-free pancake sorghum yang lembut untuk balita.',
+            text: 'Bagikan resep gluten-free pancake sorgum yang lembut untuk balita.',
             timestamp: '10:42 AM',
           },
           {
@@ -1187,7 +1187,7 @@ export default function App() {
           {
             id: `msg-bread-user`,
             sender: 'user',
-            text: 'Resep roti tawar sorghum tanpa tepung gandum untuk penderita diabetes.',
+            text: 'Resep roti tawar sorgum tanpa tepung gandum untuk penderita diabetes.',
             timestamp: 'Kemarin',
           },
           {
@@ -1202,7 +1202,7 @@ export default function App() {
           {
             id: 'msg-user-1',
             sender: 'user',
-            text: 'Berikan saya resep nasi goreng sorghum untuk anak SD.',
+            text: 'Berikan saya resep nasi goreng sorgum untuk anak SD.',
             timestamp: '10:42 AM',
           },
           {
@@ -1619,7 +1619,7 @@ export default function App() {
                             {/* Suggestions Grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto w-full mb-8">
                               <button
-                                onClick={() => handleSendMessage('Gluten-free sorghum pancakes dengan madu')}
+                                onClick={() => handleSendMessage('Gluten-free sorgum pancakes dengan madu')}
                                 className="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-[#f4f4f2] border border-[#c2c8c0]/60 hover:border-[#163422]/50 text-left transition-all shadow-xs group cursor-pointer"
                               >
                                 <span className="w-9 h-9 rounded-xl bg-[#cbebc3]/40 text-[#163422] flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -1636,7 +1636,7 @@ export default function App() {
                               </button>
 
                               <button
-                                onClick={() => handleSendMessage('Resep roti tawar biji sorghum untuk sarapan sehat')}
+                                onClick={() => handleSendMessage('Resep roti tawar biji sorgum untuk sarapan sehat')}
                                 className="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-[#f4f4f2] border border-[#c2c8c0]/60 hover:border-[#163422]/50 text-left transition-all shadow-xs group cursor-pointer"
                               >
                                 <span className="w-9 h-9 rounded-xl bg-[#ffdea7]/40 text-[#7c5800] flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -1644,7 +1644,7 @@ export default function App() {
                                 </span>
                                 <div className="min-w-0">
                                   <span className="font-bold text-xs sm:text-sm text-[#163422] block truncate">
-                                    Sorghum bread recipe
+                                    Sorgum bread recipe
                                   </span>
                                   <span className="text-[11px] text-[#727972] block truncate">
                                     Roti rustic kaya serat
@@ -1653,7 +1653,7 @@ export default function App() {
                               </button>
 
                               <button
-                                onClick={() => handleSendMessage('Ide makan malam rendah indeks glikemik (Low GI) dengan beras sorghum')}
+                                onClick={() => handleSendMessage('Ide makan malam rendah indeks glikemik (Low GI) dengan beras sorgum')}
                                 className="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-[#f4f4f2] border border-[#c2c8c0]/60 hover:border-[#163422]/50 text-left transition-all shadow-xs group cursor-pointer"
                               >
                                 <span className="w-9 h-9 rounded-xl bg-[#cbebc3]/40 text-[#163422] flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">

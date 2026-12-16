@@ -214,7 +214,7 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
   };
 
   // Macro estimates — DYNAMIC from the recipe's own nutrition data when present,
-  // scaled by the selected servings multiplier. Falls back to sensible sorghum
+  // scaled by the selected servings multiplier. Falls back to sensible sorgum
   // defaults only when a value is genuinely absent.
   const nh = recipe.nutritionHighlight || {};
   const baseCalories = nh.caloriesEstimate || 380;
@@ -352,7 +352,7 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
                 {recipe.title}
               </h1>
               <p className="text-sm md:text-base text-[#424843] mt-1.5 leading-relaxed">
-                {recipe.subtitle || 'A hearty, modern twist on a classic comfort dish, swapping white rice for nutrient-dense whole grain sorghum.'}
+                {recipe.subtitle || 'A hearty, modern twist on a classic comfort dish, swapping white rice for nutrient-dense whole grain sorgum.'}
               </p>
             </div>
 
@@ -647,7 +647,7 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
               <p>
                 {nh.glycemicIndex
                   ? `Sorghum-based meals typically carry a ${nh.glycemicIndex.toLowerCase()} glycemic index, supporting stable blood sugar levels.`
-                  : 'Sorghum provides a lower glycemic index compared to white rice, supporting stable blood sugar levels.'}
+                  : 'Sorgum provides a lower glycemic index compared to white rice, supporting stable blood sugar levels.'}
               </p>
             </div>
           </div>

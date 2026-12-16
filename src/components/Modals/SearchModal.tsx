@@ -12,7 +12,7 @@ interface SearchModalProps {
 }
 
 /** Kata kunci tambahan (Indonesia/Inggris) per kategori hidangan. Judul resep di
- *  database sebagian berbahasa Inggris ("Rustic Sorghum Loaf Bread"), sehingga
+ *  database sebagian berbahasa Inggris ("Rustic Sorgum Loaf Bread"), sehingga
  *  pencarian "roti" dulu kosong walau resepnya ada. */
 const CATEGORY_ALIASES: Record<string, string[]> = {
   makanan_berat: ['berat', 'utama', 'nasi', 'rice', 'main course', 'makan siang', 'makan malam', 'lauk', 'bubur'],
@@ -26,7 +26,7 @@ const CATEGORY_ALIASES: Record<string, string[]> = {
 const TERM_ALIASES: Record<string, string[]> = {
   roti: ['bread', 'loaf', 'roti'],
   nasi: ['rice', 'nasi', 'beras'],
-  // "beras sorghum" adalah sebutan lain untuk nasi/beras sorghum.
+  // "beras sorgum" adalah sebutan lain untuk nasi/beras sorgum.
   beras: ['beras', 'nasi', 'rice'],
   mie: ['noodle', 'noodles', 'mie'],
   sup: ['soup', 'chowder', 'sup', 'krim'],
@@ -97,7 +97,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     'Bebas Gluten',
     'Low GI',
     'Pancake',
-    'Roti Sorghum',
+    'Roti Sorgum',
     'Resep Hemat',
     'Anak SD',
   ];
@@ -198,7 +198,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 </p>
                 <button
                   onClick={() => {
-                    onSearchQuery(`Buatkan resep sorghum kreatif dengan kata kunci: ${searchTerm}`);
+                    onSearchQuery(`Buatkan resep sorgum kreatif dengan kata kunci: ${searchTerm}`);
                     onClose();
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#163422] text-white text-xs font-bold rounded-xl shadow-xs"

@@ -40,14 +40,14 @@ export function ArticlesPage({ slug, onBack }: { slug?: string; onBack: () => vo
 
         <section className="rounded-[2rem] bg-[#2d4b37] px-6 py-10 text-white md:px-12 md:py-14">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-[#cfe1bd]"><BookOpen className="h-4 w-4" /> Ruang belajar sorghum</div>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">Panduan sorghum dari benih sampai siap diolah.</h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">Baca panduan praktis untuk menanam, merawat, memanen, dan mengolah sorghum sebagai pangan lokal.</p>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-[#cfe1bd]"><BookOpen className="h-4 w-4" /> Ruang belajar sorgum</div>
+            <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">Panduan sorgum dari benih sampai siap diolah.</h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">Baca panduan praktis untuk menanam, merawat, memanen, dan mengolah sorgum sebagai pangan lokal.</p>
           </div>
         </section>
 
         <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="relative w-full md:max-w-sm"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#727972]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari panduan sorghum..." className="w-full rounded-xl border border-[#d5d9cb] bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-[#2d4b37]" /></div>
+          <div className="relative w-full md:max-w-sm"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#727972]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari panduan sorgum..." className="w-full rounded-xl border border-[#d5d9cb] bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-[#2d4b37]" /></div>
           <div className="flex flex-wrap gap-2">{categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${activeCategory === category ? 'bg-[#2d4b37] text-white' : 'border border-[#d5d9cb] bg-white text-[#424843]'}`}>{category}</button>)}</div>
         </div>
 
