@@ -53,6 +53,7 @@ export function AdminLayout({ children, active = 'dashboard', loading = false }:
     { id: 'pengguna', label: 'Pengguna', icon: Users },
     { id: 'aktivitas', label: 'Aktivitas', icon: History },
     { id: 'pengaturan', label: 'Pengaturan', icon: Settings },
+    { id: 'artikel', label: 'Artikel', icon: BookOpen },
   ]
 
   // Sebelum peran diketahui, JANGAN render menu apa pun. Sebelumnya seluruh

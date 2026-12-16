@@ -26,7 +26,7 @@ const CATEGORY_ALIASES: Record<string, string[]> = {
 const TERM_ALIASES: Record<string, string[]> = {
   roti: ['bread', 'loaf', 'roti'],
   nasi: ['rice', 'nasi', 'beras'],
-  // "beras sorgum" adalah sebutan lain untuk nasi/beras sorgum.
+  // "beras sorghum" adalah sebutan lain untuk nasi/beras sorghum.
   beras: ['beras', 'nasi', 'rice'],
   mie: ['noodle', 'noodles', 'mie'],
   sup: ['soup', 'chowder', 'sup', 'krim'],
@@ -97,7 +97,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     'Bebas Gluten',
     'Low GI',
     'Pancake',
-    'Roti Sorgum',
+    'Roti Sorghum',
     'Resep Hemat',
     'Anak SD',
   ];
@@ -198,7 +198,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 </p>
                 <button
                   onClick={() => {
-                    onSearchQuery(`Buatkan resep sorgum kreatif dengan kata kunci: ${searchTerm}`);
+                    onSearchQuery(`Buatkan resep sorghum kreatif dengan kata kunci: ${searchTerm}`);
                     onClose();
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#163422] text-white text-xs font-bold rounded-xl shadow-xs"

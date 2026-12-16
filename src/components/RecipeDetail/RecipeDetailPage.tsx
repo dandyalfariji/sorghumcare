@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Recipe } from '../../types';
 import { useData } from '../../lib/dataContext';
 import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
-import { getIngredientThumbnail, getRecipeImage, GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
+import { getRecipeImage, getRecipeImageSync, GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
 import { getRecipeSlug } from '../../utils/slugify';
 import { getShareableUrl, RouteSlugs } from '../../utils/slugRouter';
 import { scaleAmountText } from '../../utils/amount';
@@ -25,7 +25,8 @@ import {
   Check,
   Link as LinkIcon,
   User,
-  Flag
+  Flag,
+  ChevronDown
 } from 'lucide-react';
 import { CommentSection } from '../Comments/CommentSection';
 import { ReportModal } from '../Modals/ReportModal';
@@ -64,8 +65,9 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
   googleDisplayName,
   googleAvatarUrl,
 }) => {
-  const [servingsMultiplier, setServingsMultiplier] = useState<number>(1);
+  const [selectedServings, setSelectedServings] = useState<number>(recipe.servings || 2);
   const [checkedIngredients, setCheckedIngredients] = useState<number[]>([]);
+  const [openStep, setOpenStep] = useState<number>(0);
   const [favoriteState, setFavoriteState] = useState<boolean>(isSaved);
   // Sinkron saat status simpanan dari DB selesai dimuat (mis. setelah refresh)
   useEffect(() => {
@@ -73,7 +75,6 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
   }, [isSaved]);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [recipeImageUrl, setRecipeImageUrl] = useState<string>(recipe.imageUrl || GLOBAL_FALLBACK_FOOD_IMAGE);
-  const [ingredientImages, setIngredientImages] = useState<Record<number, string>>({});
   const { imagesEnabled } = useData();
   // Save = koleksi pribadi; Like + rating = apresiasi publik agregat.
   const [likeCount, setLikeCount] = useState(0);
@@ -115,16 +116,14 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
       const img = await getRecipeImage(recipe.title, recipe.category);
       if (!cancelled) setRecipeImageUrl(img);
 
-      const next: Record<number, string> = {};
-      await Promise.all(recipe.ingredients.map(async (ing, idx) => {
-        next[idx] = await getIngredientThumbnail(ing.name, idx);
-      }));
-      if (!cancelled) setIngredientImages(next);
     })();
     return () => { cancelled = true; };
   }, [recipe.title, recipe.category, recipe.ingredients]);
 
-  const scaleAmount = (amount: string, multiplier: number) => scaleAmountText(amount, multiplier);
+  const scaleAmount = (amount: string, servings: number) => {
+    const baseServings = Math.max(1, recipe.servings || 1);
+    return scaleAmountText(amount, servings / baseServings);
+  };
 
   const recipeSlug = getRecipeSlug(recipe);
   const fullSlugPath = RouteSlugs.recipeSlug(recipeSlug);
@@ -150,8 +149,9 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
     }
   };
 
-  const baseServings = recipe.servings || 2;
-  const currentServings = baseServings * servingsMultiplier;
+  const baseServings = Math.max(1, recipe.servings || 2);
+  const currentServings = selectedServings;
+  const servingsMultiplier = selectedServings / baseServings;
 
   const toggleIngredientCheck = (idx: number) => {
     setCheckedIngredients((prev) =>
@@ -666,23 +666,24 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
                   </div>
                 </div>
                 
-                {/* Servings Multiplier Switcher */}
-                <div className="flex items-center gap-1 bg-[#f4f4f2] p-1 rounded-xl border border-[#e2e3e1]">
-                  <span className="text-[11px] text-[#727972] font-semibold pl-1.5 pr-0.5">Porsi:</span>
-                  {[1, 2, 3, 4].map((mult) => (
-                    <button
-                      key={mult}
-                      onClick={() => setServingsMultiplier(mult)}
-                      className={`w-7 h-6 sm:w-8 sm:h-7 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                        servingsMultiplier === mult
-                          ? 'bg-[#163422] text-white shadow-xs'
-                          : 'text-[#424843] hover:bg-[#e2e3e1]'
-                      }`}
-                      title={`${mult}x Porsi`}
-                    >
-                      {mult}
-                    </button>
-                  ))}
+                {/* Serving calculator: accepts any positive serving count. */}
+                <div className="flex items-center gap-2 bg-[#f4f4f2] p-1.5 rounded-xl border border-[#e2e3e1]">
+                  <label htmlFor="recipe-servings" className="text-[11px] text-[#727972] font-semibold pl-1">Porsi:</label>
+                  <button type="button" onClick={() => setSelectedServings(Math.max(1, selectedServings - 1))} className="w-7 h-7 rounded-lg bg-white text-[#2d4b37] font-bold border border-[#d9ded8]" aria-label="Kurangi porsi">−</button>
+                  <input
+                    id="recipe-servings"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={selectedServings}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (Number.isFinite(value) && value >= 1) setSelectedServings(Math.floor(value));
+                    }}
+                    className="w-12 h-7 rounded-lg border border-[#bfc9be] bg-white text-center text-xs font-bold text-[#163422] outline-none focus:ring-2 focus:ring-[#78926b]"
+                    aria-label="Jumlah porsi"
+                  />
+                  <button type="button" onClick={() => setSelectedServings(selectedServings + 1)} className="w-7 h-7 rounded-lg bg-[#163422] text-white font-bold" aria-label="Tambah porsi">+</button>
                 </div>
               </div>
 
@@ -699,22 +700,9 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        {imagesEnabled && (
-                        <div className="w-11 h-11 bg-[#e8e8e6] rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0 border border-[#e2e3e1]">
-                          <img
-                            data-food
-                            alt={ing.name}
-                            className="w-full h-full object-cover"
-                            src={ingredientImages[idx] || GLOBAL_FALLBACK_FOOD_IMAGE}
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = GLOBAL_FALLBACK_FOOD_IMAGE;
-                            }}
-                          loading="lazy"
-                          />
-                        </div>
-                        )}
-
+                        <span className="w-8 h-8 rounded-lg bg-[#e9eddf] text-[#2d4b37] flex items-center justify-center flex-shrink-0 text-sm font-extrabold border border-[#c2c8c0]/60" aria-hidden="true">
+                          {idx + 1}
+                        </span>
                         <div>
                           <p className="text-sm font-semibold text-[#1a1c1b]">{ing.name}</p>
                         </div>
@@ -722,7 +710,7 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
 
                       {ing.amount && (
                         <span className="text-xs font-semibold text-[#727972] whitespace-nowrap bg-[#f9f9f7] px-2 py-0.5 rounded-md">
-                          {scaleAmount(ing.amount, servingsMultiplier)}
+                          {scaleAmount(ing.amount, currentServings)}
                         </span>
                       )}
                     </li>
@@ -743,46 +731,20 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
             </span>
           </div>
 
-          <div className="space-y-6">
-            {recipe.steps.map((step, idx) => (
-              <div key={idx} className="flex gap-4 items-start">
-                <div
-                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-xs ${
-                    idx === 0
-                      ? 'bg-[#2d4b37] text-[#99baa1]'
-                      : 'bg-[#e2e3e1] text-[#1a1c1b]'
-                  }`}
-                >
-                  {step.stepNumber}
+          <div className="space-y-3">
+            {recipe.steps.map((step, idx) => {
+              const isOpen = openStep === idx;
+              return (
+                <div key={idx} className="overflow-hidden rounded-2xl border border-[#e2e3e1] bg-[#f9f9f7]">
+                  <button type="button" onClick={() => setOpenStep(isOpen ? -1 : idx)} aria-expanded={isOpen} className="w-full flex items-center gap-3 p-4 text-left hover:bg-white transition-colors">
+                    <span className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${isOpen ? 'bg-[#2d4b37] text-[#99baa1]' : 'bg-[#e2e3e1] text-[#1a1c1b]'}`}>{step.stepNumber}</span>
+                    <span className="flex-1 min-w-0"><span className="block text-sm sm:text-base font-semibold text-[#1a1c1b]">{step.title}</span>{step.timerMinutes != null && <span className="text-xs text-[#7c5800]">{step.timerMinutes > 0 ? `${step.timerMinutes} menit` : 'Sajikan'}</span>}</span>
+                    <ChevronDown className={`w-5 h-5 text-[#315c45] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && <div className="border-t border-[#e2e3e1] p-4 space-y-4"><img data-food src={step.imageUrl || getRecipeImageSync(recipe.title, recipe.dishCategory)} alt={`Ilustrasi ${step.title}`} className="w-full h-44 sm:h-56 object-cover rounded-xl" /><p className="text-xs sm:text-sm text-[#424843] leading-relaxed">{step.instruction}</p>{step.tip && <div className="p-3 bg-[#fdc65c]/10 rounded-lg text-xs text-[#5e4200] border border-[#fdc65c]/30"><strong>Tips:</strong> {step.tip}</div>}</div>}
                 </div>
-                <div className="flex-1 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm sm:text-base font-semibold text-[#1a1c1b]">
-                      {step.title}
-                    </h4>
-                    {step.timerMinutes && step.timerMinutes > 0 ? (
-                                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-mono font-bold text-[#7c5800] bg-[#fdc65c]/25 px-2 py-0.5 rounded-full flex-shrink-0">
-                                            <Clock className="w-3.5 h-3.5 text-[#7c5800]" />
-                                            {step.timerMinutes} Menit
-                                          </span>
-                                        ) : step.timerMinutes === 0 ? (
-                                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-[#163422] bg-[#cbebc3]/60 px-2 py-0.5 rounded-full flex-shrink-0">
-                                            <Check className="w-3.5 h-3.5 text-[#163422]" />
-                                            Sajikan
-                                          </span>
-                                        ) : null}
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#424843] leading-relaxed">
-                    {step.instruction}
-                  </p>
-                  {step.tip && (
-                    <div className="mt-1.5 p-2 bg-[#fdc65c]/10 rounded-lg text-xs text-[#5e4200] border border-[#fdc65c]/30">
-                      <strong>Tips:</strong> {step.tip}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Bottom CTA within instructions */}

@@ -27,14 +27,14 @@ export const WizardStep3: React.FC<WizardStep3Props> = ({
   // 4 primary ingredients from the mockup
   const primaryIngredients = [
     {
-      id: 'biji_sorgum',
-      name: 'Biji Sorgum',
+      id: 'biji_sorghum',
+      name: 'Biji Sorghum',
       iconEmoji: 'grain',
       materialIcon: 'grain',
     },
     {
-      id: 'tepung_sorgum',
-      name: 'Tepung Sorgum',
+      id: 'tepung_sorghum',
+      name: 'Tepung Sorghum',
       iconEmoji: 'blur_on',
       materialIcon: 'blur_on',
     },

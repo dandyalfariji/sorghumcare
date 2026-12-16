@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, MessageCircle } from 'lucide-react';
+import { Bookmark, BookmarkX, MessageCircle } from 'lucide-react';
 import { Recipe } from '../../types';
 
 interface RecipeInfoCardProps {
@@ -7,7 +7,7 @@ interface RecipeInfoCardProps {
   saveCount?: number;
   commentCount?: number;
   onClick: () => void;
-  /** Bila diisi, ikon hati jadi tombol "hapus dari tersimpan". */
+  /** Bila diisi, ikon bookmark menjadi tombol "hapus dari tersimpan". */
   onRemoveSaved?: () => void;
 }
 
@@ -30,7 +30,7 @@ export const RecipeInfoCard: React.FC<RecipeInfoCardProps> = ({
 
   const saves = (
     <>
-      <Heart className="w-4 h-4 fill-red-600 text-red-600" />
+      {onRemoveSaved ? <BookmarkX className="w-4 h-4 text-[#ba1a1a]" /> : <Bookmark className="w-4 h-4 fill-[#2d4b37] text-[#2d4b37]" />}
       {saveCount ?? 0}
     </>
   );

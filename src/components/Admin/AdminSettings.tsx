@@ -761,7 +761,7 @@ export const AdminSettings: React.FC = () => {
                   </p>
                   <p className="text-[#727972]">
                     Kosongkan untuk memakai default. Isi URL penuh backend (mis.{' '}
-                    <span className="font-mono">https://api.llmsorgum.online/api/chat</span>) kalau
+                    <span className="font-mono">https://api.llmsorghum.online/api/chat</span>) kalau
                     situs di-deploy sebagai berkas statis sehingga proxy <span className="font-mono">/bima-api</span>{' '}
                     tidak punya proses Node di baliknya (nginx menjawab 405). Hanya skema{' '}
                     <span className="font-mono">/path</span> atau <span className="font-mono">http(s)://</span>{' '}

@@ -18,16 +18,16 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
   INITIAL_SAVED_RECIPES[2].recipe, // healthy-bowl-sorghum
   {
     id: 'sorghum-mushroom-risotto',
-    slug: 'risotto-jamur-liar-sorgum-creamy',
+    slug: 'risotto-jamur-liar-sorghum-creamy',
     title: 'Sorghum Mushroom Creamy Risotto',
-    subtitle: 'Alternatif risotto bebas gluten dengan biji sorgum pulen kenyal, jamur champignon, dan kaldu gurih nabati.',
+    subtitle: 'Alternatif risotto bebas gluten dengan biji sorghum pulen kenyal, jamur champignon, dan kaldu gurih nabati.',
     targetAge: 'Remaja, Dewasa & Lansia',
     dishCategory: 'Makanan Berat',
     prepTimeMinutes: 10,
     cookTimeMinutes: 25,
     servings: 2,
     ingredients: [
-      { name: 'Biji sorgum rendam semalam', amount: '150g' },
+      { name: 'Biji sorghum rendam semalam', amount: '150g' },
       { name: 'Jamur kancing / champignon iris', amount: '100g' },
       { name: 'Bawang bombay & bawang putih', amount: '1/2 buah + 2 siung' },
       { name: 'Kaldu sayur hangat / ayam', amount: '350ml' },
@@ -36,7 +36,7 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     ],
     nutritionHighlight: {
       title: 'Nutrisi Unggulan',
-      description: 'Serat larut beta-glukan sorgum berpadu dengan antioksidan jamur untuk kesehatan jantung dan imun.',
+      description: 'Serat larut beta-glukan sorghum berpadu dengan antioksidan jamur untuk kesehatan jantung dan imun.',
       fiberGrams: 9.8,
       proteinGrams: 11.2,
       glycemicIndex: 'Rendah (Low GI)',
@@ -51,14 +51,14 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
       },
       {
         stepNumber: 2,
-        title: 'Masukkan Biji Sorgum',
-        instruction: 'Masukkan biji sorgum yang telah ditiriskan. Aduk rata selama 2 menit agar terlumuri minyak dan aroma gurih.',
+        title: 'Masukkan Biji Sorghum',
+        instruction: 'Masukkan biji sorghum yang telah ditiriskan. Aduk rata selama 2 menit agar terlumuri minyak dan aroma gurih.',
         timerMinutes: 2,
       },
       {
         stepNumber: 3,
         title: 'Tuang Kaldu Bertahap',
-        instruction: 'Tuangkan kaldu sayur hangat secara bertahap sambil diaduk perlahan dengan api sedang hingga cairan meresap dan sorgum empuk al-dente.',
+        instruction: 'Tuangkan kaldu sayur hangat secara bertahap sambil diaduk perlahan dengan api sedang hingga cairan meresap dan sorghum empuk al-dente.',
         timerMinutes: 16,
       },
       {
@@ -73,17 +73,17 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T11:00:00Z',
   },
   {
-    id: 'bubur-manado-tinutuan-sorgum',
-    slug: 'bubur-tinutuan-sorgum-manado',
-    title: 'Tinutuan Bubur Sayur Sorgum Manado',
-    subtitle: 'Kreasi bubur Manado tradisional kaya serat dari biji sorgum pulen berpadu labu kuning, kangkung, dan jagung manis.',
+    id: 'bubur-manado-tinutuan-sorghum',
+    slug: 'bubur-tinutuan-sorghum-manado',
+    title: 'Tinutuan Bubur Sayur Sorghum Manado',
+    subtitle: 'Kreasi bubur Manado tradisional kaya serat dari biji sorghum pulen berpadu labu kuning, kangkung, dan jagung manis.',
     targetAge: 'Semua Usia (Balita - Lansia)',
     dishCategory: 'Makanan Berat',
     prepTimeMinutes: 10,
     cookTimeMinutes: 20,
     servings: 2,
     ingredients: [
-      { name: 'Biji sorgum giling / utuh rebus', amount: '120g' },
+      { name: 'Biji sorghum giling / utuh rebus', amount: '120g' },
       { name: 'Labu kuning kukus potong dadu', amount: '80g' },
       { name: 'Jagung manis pipil', amount: '50g' },
       { name: 'Daun bayam / kangkung & kemangi', amount: '1 ikat' },
@@ -101,8 +101,8 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     steps: [
       {
         stepNumber: 1,
-        title: 'Rebus Sorgum & Labu',
-        instruction: 'Masak biji sorgum bersama air kaldu sayur, serai, dan labu kuning hingga labu melunak dan sorgum merekah membentuk bubur kental.',
+        title: 'Rebus Sorghum & Labu',
+        instruction: 'Masak biji sorghum bersama air kaldu sayur, serai, dan labu kuning hingga labu melunak dan sorghum merekah membentuk bubur kental.',
         timerMinutes: 12,
       },
       {
@@ -130,16 +130,16 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
   },
   {
     id: 'sorghum-cookies-chocochip',
-    slug: 'cookies-keping-cokelat-sorgum',
+    slug: 'cookies-keping-cokelat-sorghum',
     title: 'Crunchy Sorghum Chocochip Cookies',
-    subtitle: 'Kue kering renyah bebas terigu dari tepung sorgum dengan dark chocolate chips dan aroma gula kelapa harum.',
+    subtitle: 'Kue kering renyah bebas terigu dari tepung sorghum dengan dark chocolate chips dan aroma gula kelapa harum.',
     targetAge: 'Anak Sekolah & Remaja',
     dishCategory: 'Camilan Sehat',
     prepTimeMinutes: 15,
     cookTimeMinutes: 15,
     servings: 12,
     ingredients: [
-      { name: 'Tepung sorgum sangrai halus', amount: '120g' },
+      { name: 'Tepung sorghum sangrai halus', amount: '120g' },
       { name: 'Minyak kelapa / butter leleh', amount: '50g' },
       { name: 'Gula kelapa / aren bubuk', amount: '40g' },
       { name: '1 butir kuning telur ayam', amount: '1 butir' },
@@ -162,8 +162,8 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
       },
       {
         stepNumber: 2,
-        title: 'Campur Tepung Sorgum',
-        instruction: 'Masukkan kuning telur, lalu tuang tepung sorgum bertahap. Aduk dengan spatula hingga adonan kalis tidak lengket.',
+        title: 'Campur Tepung Sorghum',
+        instruction: 'Masukkan kuning telur, lalu tuang tepung sorghum bertahap. Aduk dengan spatula hingga adonan kalis tidak lengket.',
         timerMinutes: 4,
       },
       {
@@ -184,17 +184,17 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T16:00:00Z',
   },
   {
-    id: 'es-cendol-dawet-sorgum',
-    slug: 'es-cendol-sorgum-nangka-gula-aren',
-    title: 'Es Dawet Cendol Tepung Sorgum Sehat',
-    subtitle: 'Minuman segar tradisional dengan cendol kenyal dari tepung sorgum, santan kelapa murni, dan sirup nira aren organik.',
+    id: 'es-cendol-dawet-sorghum',
+    slug: 'es-cendol-sorghum-nangka-gula-aren',
+    title: 'Es Dawet Cendol Tepung Sorghum Sehat',
+    subtitle: 'Minuman segar tradisional dengan cendol kenyal dari tepung sorghum, santan kelapa murni, dan sirup nira aren organik.',
     targetAge: 'Semua Usia',
     dishCategory: 'Minuman Nutrisi',
     prepTimeMinutes: 15,
     cookTimeMinutes: 10,
     servings: 2,
     ingredients: [
-      { name: 'Tepung sorgum & tapioka (rasio 2:1)', amount: '60g' },
+      { name: 'Tepung sorghum & tapioka (rasio 2:1)', amount: '60g' },
       { name: 'Air perasan daun suji & pandan', amount: '200ml' },
       { name: 'Santan kelapa segar matang', amount: '150ml' },
       { name: 'Gula aren cair asli', amount: '4 sdm' },
@@ -202,7 +202,7 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     ],
     nutritionHighlight: {
       title: 'Nutrisi Unggulan',
-      description: 'Menyegarkan tanpa lonjakan insulin, kaya senyawa klorofil pandan dan serat pencernaan sorgum.',
+      description: 'Menyegarkan tanpa lonjakan insulin, kaya senyawa klorofil pandan dan serat pencernaan sorghum.',
       fiberGrams: 6.0,
       proteinGrams: 3.5,
       glycemicIndex: 'Rendah (Low GI)',
@@ -212,7 +212,7 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
       {
         stepNumber: 1,
         title: 'Masak Adonan Cendol',
-        instruction: 'Campur tepung sorgum, tapioka, dan air pandan di panci. Masak dengan api kecil sambil diaduk terus hingga mengental meletup-letup mengilap.',
+        instruction: 'Campur tepung sorghum, tapioka, dan air pandan di panci. Masak dengan api kecil sambil diaduk terus hingga mengental meletup-letup mengilap.',
         timerMinutes: 6,
       },
       {
@@ -224,7 +224,7 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
       {
         stepNumber: 3,
         title: 'Susun di Gelas Segar',
-        instruction: 'Tuang gula aren cair di dasar gelas, tambahkan cendol sorgum, es batu, dan siram santan gurih di atasnya.',
+        instruction: 'Tuang gula aren cair di dasar gelas, tambahkan cendol sorghum, es batu, dan siram santan gurih di atasnya.',
         timerMinutes: 2,
       },
     ],
@@ -233,17 +233,17 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T17:30:00Z',
   },
   {
-    id: 'bolu-kukus-sorgum-gula-aren',
-    slug: 'bolu-kukus-pandan-sorgum-mekar',
-    title: 'Bolu Kukus Mekar Sorgum & Pandan Aren',
-    subtitle: 'Bolu kukus super empuk dan mekar sempurna dibuat dari 100% tepung sorgum bebas gluten beraroma pandan alami.',
+    id: 'bolu-kukus-sorghum-gula-aren',
+    slug: 'bolu-kukus-pandan-sorghum-mekar',
+    title: 'Bolu Kukus Mekar Sorghum & Pandan Aren',
+    subtitle: 'Bolu kukus super empuk dan mekar sempurna dibuat dari 100% tepung sorghum bebas gluten beraroma pandan alami.',
     targetAge: 'Semua Usia',
     dishCategory: 'Dessert Rendah GI',
     prepTimeMinutes: 10,
     cookTimeMinutes: 15,
     servings: 6,
     ingredients: [
-      { name: 'Tepung sorgum premium ayak', amount: '150g' },
+      { name: 'Tepung sorghum premium ayak', amount: '150g' },
       { name: 'Telur ayam negeri', amount: '2 butir' },
       { name: 'Gula aren organik bubuk', amount: '60g' },
       { name: 'Santan kental & air pandan', amount: '60ml' },
@@ -267,7 +267,7 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
       {
         stepNumber: 2,
         title: 'Masukkan Tepung & Santan',
-        instruction: 'Turunkan kecepatan, masukkan tepung sorgum dan santan pandan secara bergantian hingga tercampur rata lembut.',
+        instruction: 'Turunkan kecepatan, masukkan tepung sorghum dan santan pandan secara bergantian hingga tercampur rata lembut.',
         timerMinutes: 3,
       },
       {
@@ -282,17 +282,17 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T18:00:00Z',
   },
   {
-    id: 'sup-krim-sorgum-jagung',
-    slug: 'sup-krim-jagung-sorgum-hangat',
+    id: 'sup-krim-sorghum-jagung',
+    slug: 'sup-krim-jagung-sorghum-hangat',
     title: 'Creamy Sorghum & Sweet Corn Chowder',
-    subtitle: 'Sup hangat kental menenangkan dengan butiran biji sorgum kenyal, jagung manis pipil, dan wortel dadu kaya serat.',
+    subtitle: 'Sup hangat kental menenangkan dengan butiran biji sorghum kenyal, jagung manis pipil, dan wortel dadu kaya serat.',
     targetAge: 'Balita, Anak Sekolah & Lansia',
     dishCategory: 'Makanan Berat',
     prepTimeMinutes: 10,
     cookTimeMinutes: 15,
     servings: 2,
     ingredients: [
-      { name: 'Biji sorgum rebus empuk', amount: '100g' },
+      { name: 'Biji sorghum rebus empuk', amount: '100g' },
       { name: 'Jagung manis pipil segar', amount: '1 buah' },
       { name: 'Wortel potong dadu kecil', amount: '1/2 buah' },
       { name: 'Susu cair UHT / santan encer', amount: '150ml' },
@@ -323,7 +323,7 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
       {
         stepNumber: 3,
         title: 'Rebus Bahan Bersama',
-        instruction: 'Campurkan pure jagung, sisa jagung pipil, wortel dadu, dan biji sorgum rebus ke panci. Masak hingga sayuran matang.',
+        instruction: 'Campurkan pure jagung, sisa jagung pipil, wortel dadu, dan biji sorghum rebus ke panci. Masak hingga sayuran matang.',
         timerMinutes: 8,
       },
       {
@@ -346,7 +346,7 @@ export const RECIPE_COLLECTIONS: RecipeCollection[] = [
     subtitle: 'Paket menu hemat biaya, tinggi serat, dan bebas gluten untuk bekal sekolah anak SD & SMP.',
     badge: 'Program Makan Bergizi Gratis',
     color: 'from-[#163422] to-[#2d4b37]',
-    recipeIds: ['nasi-goreng-sorgum-sd', 'sup-krim-sorgum-jagung', 'sorghum-cookies-chocochip'],
+    recipeIds: ['nasi-goreng-sorghum-sd', 'sup-krim-sorghum-jagung', 'sorghum-cookies-chocochip'],
   },
   {
     id: 'low-gi-diabetes',
@@ -354,15 +354,15 @@ export const RECIPE_COLLECTIONS: RecipeCollection[] = [
     subtitle: 'Karbohidrat kompleks pengontrol gula darah stabil untuk santapan harian tanpa rasa khawatir.',
     badge: 'Ramah Gula Darah',
     color: 'from-[#7c5800] to-[#5e4200]',
-    recipeIds: ['healthy-bowl-sorghum', 'sorghum-mushroom-risotto', 'bubur-manado-tinutuan-sorgum'],
+    recipeIds: ['healthy-bowl-sorghum', 'sorghum-mushroom-risotto', 'bubur-manado-tinutuan-sorghum'],
   },
   {
     id: 'baking-gluten-free',
     title: 'Artisanal Bakery Bebas Gluten',
-    subtitle: 'Kreasi roti, pancake, dan kudapan manis 100% dari tepung sorgum superfood nusantara.',
+    subtitle: 'Kreasi roti, pancake, dan kudapan manis 100% dari tepung sorghum superfood nusantara.',
     badge: '100% Gluten-Free',
     color: 'from-[#304b2e] to-[#163422]',
-    recipeIds: ['pancakes-sorghum', 'rustic-loaf-sorghum', 'bolu-kukus-sorgum-gula-aren'],
+    recipeIds: ['pancakes-sorghum', 'rustic-loaf-sorghum', 'bolu-kukus-sorghum-gula-aren'],
   },
 ];
 
@@ -378,7 +378,7 @@ export interface MostLikedRecipeItem {
 export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   {
     rank: 1,
-    recipe: INITIAL_FEATURED_RECIPE, // Nasi Goreng Sorgum Komplit
+    recipe: INITIAL_FEATURED_RECIPE, // Nasi Goreng Sorghum Komplit
     likesCount: 1840,
     rating: 4.9,
     reviewsCount: 320,
@@ -402,7 +402,7 @@ export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   },
   {
     rank: 4,
-    recipe: EXPLORE_RECIPES_DATABASE[5], // Tinutuan Bubur Sayur Sorgum Manado
+    recipe: EXPLORE_RECIPES_DATABASE[5], // Tinutuan Bubur Sayur Sorghum Manado
     likesCount: 1020,
     rating: 4.8,
     reviewsCount: 195,
@@ -418,7 +418,7 @@ export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   },
   {
     rank: 6,
-    recipe: EXPLORE_RECIPES_DATABASE[7], // Es Dawet Cendol Sorgum
+    recipe: EXPLORE_RECIPES_DATABASE[7], // Es Dawet Cendol Sorghum
     likesCount: 830,
     rating: 4.7,
     reviewsCount: 142,
@@ -434,7 +434,7 @@ export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   },
   {
     rank: 8,
-    recipe: EXPLORE_RECIPES_DATABASE[8], // Bolu Kukus Mekar Sorgum
+    recipe: EXPLORE_RECIPES_DATABASE[8], // Bolu Kukus Mekar Sorghum
     likesCount: 710,
     rating: 4.8,
     reviewsCount: 98,

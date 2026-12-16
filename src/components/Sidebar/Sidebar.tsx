@@ -2,6 +2,7 @@ import React from 'react';
 import { Plus, MessageSquare, Settings, X, Sparkles, BookOpen, ArrowLeft, Trash2, User } from 'lucide-react';
 import { SavedRecipe } from '../../types';
 import { GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
+import { BrandMark } from '../BrandMark';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -63,14 +64,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         {/* Top Branding & Close Header */}
         <div className="p-4 flex items-center justify-between gap-3 border-b border-[#f4f4f2]">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#163422] flex items-center justify-center text-white font-bold text-base">
-              🌾
-            </div>
-            <span className="font-bold text-xl text-[#163422] tracking-tight">
-              SorghumCare
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              onNavigateTab?.('home');
+              onClose();
+            }}
+            aria-label="SorghumCare — Kembali ke Beranda"
+            title="Kembali ke Beranda"
+            className="flex items-center gap-2 rounded-xl cursor-pointer transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#163422] focus-visible:ring-offset-4"
+          >
+            <BrandMark compact />
+          </button>
 
           {/* Close Sidebar Button in Header */}
           <button

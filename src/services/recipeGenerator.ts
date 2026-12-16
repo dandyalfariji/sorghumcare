@@ -6,7 +6,7 @@ import { bimaChat, extractJsonFromLlm } from './bimaClient';
 import { validateRecipe } from './recipeGuard';
 
 /** Parse gramasi from ingredient name string.
- *  "Tepung Sorgum (150g)" → { cleanName: "Tepung Sorgum", amount: "150g" }
+ *  "Tepung Sorghum (150g)" → { cleanName: "Tepung Sorghum", amount: "150g" }
  *  "Telur Ayam (1 butir)" → { cleanName: "Telur Ayam", amount: "1 butir" }
  *  "Garam Halus" → { cleanName: "Garam Halus", amount: "" }
  */
@@ -53,7 +53,7 @@ export function buildRecipeFromSuggestion(suggestion: RecipeSuggestion, formData
     id: `recipe-suggestion-${Date.now()}`,
     slug: slugify(title),
     title,
-    subtitle: suggestion.description || `Resep ${dishCategory} berbasis sorgum yang sehat dan lezat.`,
+    subtitle: suggestion.description || `Resep ${dishCategory} berbasis sorghum yang sehat dan lezat.`,
     targetAge: targetLabel,
     dishCategory,
     prepTimeMinutes: Math.round((suggestion.estimatedTimeMinutes || 20) * 0.4),
@@ -63,7 +63,7 @@ export function buildRecipeFromSuggestion(suggestion: RecipeSuggestion, formData
     nutritionHighlight: nutrition,
     steps,
     imageUrl: getRecipeImageSync(title, formData.dishCategory),
-    tags: ['Bebas Gluten', 'Sorgum Sehat', dishCategory],
+    tags: ['Bebas Gluten', 'Sorghum Sehat', dishCategory],
     createdAt: new Date().toISOString(),
   };
 }
@@ -83,7 +83,7 @@ function generateSuggestionSteps(_title: string, category: string, ingredients: 
 
   if (category === 'dessert_rendah_gi') {
     return [
-      { stepNumber: 1, title: 'Siapkan Bahan', instruction: `Siapkan ${mainIng}. Larutkan tepung sorgum dengan sedikit air jika menggunakan tepung.`, timerMinutes: 5 },
+      { stepNumber: 1, title: 'Siapkan Bahan', instruction: `Siapkan ${mainIng}. Larutkan tepung sorghum dengan sedikit air jika menggunakan tepung.`, timerMinutes: 5 },
       { stepNumber: 2, title: 'Masak Adonan', instruction: 'Masak bahan utama dengan api kecil sambil diaduk terus hingga mengental dan matang merata.', timerMinutes: Math.round(minutes * 0.5) },
       { stepNumber: 3, title: 'Dinginkan & Sajikan', instruction: 'Tuang ke cetakan atau mangkuk. Dinginkan di kulkas sebelum disajikan.', timerMinutes: Math.round(minutes * 0.2) },
     ];
@@ -128,7 +128,7 @@ function estimateServings(llmServings: number | undefined, category: string, ing
 
 /** Build a Recipe object from a parsed LLM JSON, tolerating missing fields. */
 function recipeFromLlmJson(parsed: Record<string, any>, fallbackCategory: string): Recipe {
-  const title = parsed.title || 'Resep Sorgum Spesial';
+  const title = parsed.title || 'Resep Sorghum Spesial';
 
   // Clean ingredient names: extract gramasi from name into amount field
   const rawIngredients = Array.isArray(parsed.ingredients) ? parsed.ingredients : [];
@@ -158,7 +158,7 @@ function recipeFromLlmJson(parsed: Record<string, any>, fallbackCategory: string
     },
     steps: Array.isArray(parsed.steps) ? parsed.steps : [],
     imageUrl: getRecipeImageSync(title, parsed.dishCategory || fallbackCategory),
-    tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : ['Bebas Gluten', 'Sorgum Sehat'],
+    tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : ['Bebas Gluten', 'Sorghum Sehat'],
     createdAt: new Date().toISOString(),
   };
 }
@@ -384,45 +384,45 @@ export function buildLocalSuggestions(dishCategory: string): RecipeSuggestion[] 
   const pool: Record<string, RecipeSuggestion[]> = {
     makanan_berat: [
       {
-        title: 'Bubur Sorgum Sayur Bayam',
-        ingredients: ['Biji sorgum (100g)', 'Bayam segar', 'Bawang merah & putih', 'Garam', 'Minyak kelapa'],
+        title: 'Bubur Sorghum Sayur Bayam',
+        ingredients: ['Biji sorghum (100g)', 'Bayam segar', 'Bawang merah & putih', 'Garam', 'Minyak kelapa'],
         description: 'Bubur hangat kaya serat dengan sayuran segar, cocok untuk semua umur.',
         estimatedTimeMinutes: 30,
         removedIngredients: ['Dada ayam', 'Telur', 'Santan kelapa'],
       },
       {
-        title: 'Nasi Sorgum Tahu Tempe',
-        ingredients: ['Beras sorgum (150g)', 'Tahu goreng', 'Tempe goreng', 'Bawang putih', 'Kecap'],
-        description: 'Nasi sorgum gurih lauk tahu tempe — protein nabati lengkap.',
+        title: 'Nasi Sorghum Tahu Tempe',
+        ingredients: ['Beras sorghum (150g)', 'Tahu goreng', 'Tempe goreng', 'Bawang putih', 'Kecap'],
+        description: 'Nasi sorghum gurih lauk tahu tempe — protein nabati lengkap.',
         estimatedTimeMinutes: 25,
         removedIngredients: ['Daging ayam', 'Sayuran hijau premium'],
       },
       {
-        title: 'Sorgum Bihun Goreng Sayur',
-        ingredients: ['Biji sorgum rebus', 'Wortel', 'Kol', 'Bawang merah', 'Garam', 'Minyak goreng'],
-        description: 'Gorengan sorgum dengan sayuran renyah, praktis dan bergizi.',
+        title: 'Sorghum Bihun Goreng Sayur',
+        ingredients: ['Biji sorghum rebus', 'Wortel', 'Kol', 'Bawang merah', 'Garam', 'Minyak goreng'],
+        description: 'Gorengan sorghum dengan sayuran renyah, praktis dan bergizi.',
         estimatedTimeMinutes: 20,
         removedIngredients: ['Protein hewani', 'Santan'],
       },
     ],
     camilan_sehat: [
       {
-        title: 'Cookies Sorgum Cokelat',
-        ingredients: ['Tepung sorgum (120g)', 'Gula kelapa', 'Minyak kelapa', 'Bubuk kakao'],
+        title: 'Cookies Sorghum Cokelat',
+        ingredients: ['Tepung sorghum (120g)', 'Gula kelapa', 'Minyak kelapa', 'Bubuk kakao'],
         description: 'Kudapan renyah tanpa terigu, manis alami dari gula kelapa.',
         estimatedTimeMinutes: 30,
         removedIngredients: ['Tepung terigu', 'Mentega'],
       },
       {
-        title: 'Lempeng Sorgum Original',
-        ingredients: ['Tepung sorgum (100g)', 'Garam', 'Air', 'Minyak goreng'],
-        description: 'Kerupuk sorgum renyah klasik, camilan sehat tanpa MSG.',
+        title: 'Lempeng Sorghum Original',
+        ingredients: ['Tepung sorghum (100g)', 'Garam', 'Air', 'Minyak goreng'],
+        description: 'Kerupuk sorghum renyah klasik, camilan sehat tanpa MSG.',
         estimatedTimeMinutes: 15,
         removedIngredients: ['Tepung terigu', 'Bahan pengawet'],
       },
       {
-        title: 'Roti Sorgum Panggang',
-        ingredients: ['Tepung sorgum (150g)', 'Ragi', 'Gula pasir', 'Garam', 'Minyak kelapa'],
+        title: 'Roti Sorghum Panggang',
+        ingredients: ['Tepung sorghum (150g)', 'Ragi', 'Gula pasir', 'Garam', 'Minyak kelapa'],
         description: 'Roti lembut tanpa gluten, cocok untuk sarapan sehat.',
         estimatedTimeMinutes: 40,
         removedIngredients: ['Tepung gandum', 'Mentega', 'Susu'],
@@ -430,22 +430,22 @@ export function buildLocalSuggestions(dishCategory: string): RecipeSuggestion[] 
     ],
     minuman_nutrisi: [
       {
-        title: 'Susu Sorgum Kurma',
-        ingredients: ['Tepung sorgum sangrai (30g)', 'Kurma (3 butir)', 'Air hangat'],
+        title: 'Susu Sorghum Kurma',
+        ingredients: ['Tepung sorghum sangrai (30g)', 'Kurma (3 butir)', 'Air hangat'],
         description: 'Minuman hangat kaya magnesium dan serat, pemanis alami dari kurma.',
         estimatedTimeMinutes: 10,
         removedIngredients: ['Susu sapi', 'Gula pasir'],
       },
       {
-        title: 'Sorgum Milkshake Vanila',
-        ingredients: ['Tepung sorgum (30g)', 'Susu UHT (200ml)', 'Gula kelapa', 'Vanili'],
+        title: 'Sorghum Milkshake Vanila',
+        ingredients: ['Tepung sorghum (30g)', 'Susu UHT (200ml)', 'Gula kelapa', 'Vanili'],
         description: 'Minuman creamy segar dengan aroma vanila, tinggi kalsium.',
         estimatedTimeMinutes: 10,
         removedIngredients: ['Es krim', 'Sirup buatan'],
       },
       {
-        title: 'Es Sorgum Jeruk Nipis',
-        ingredients: ['Air sorgum (200ml)', 'Jeruk nipis', 'Gula pasir', 'Es batu'],
+        title: 'Es Sorghum Jeruk Nipis',
+        ingredients: ['Air sorghum (200ml)', 'Jeruk nipis', 'Gula pasir', 'Es batu'],
         description: 'Minuman segar dengan vitamin C, cocok untuk cuaca panas.',
         estimatedTimeMinutes: 5,
         removedIngredients: ['Soda', 'Pewarna buatan'],
@@ -453,22 +453,22 @@ export function buildLocalSuggestions(dishCategory: string): RecipeSuggestion[] 
     ],
     dessert_rendah_gi: [
       {
-        title: 'Puding Sorgum Pandan',
-        ingredients: ['Tepung sorgum (50g)', 'Santan (200ml)', 'Gula kelapa', 'Daun pandan'],
+        title: 'Puding Sorghum Pandan',
+        ingredients: ['Tepung sorghum (50g)', 'Santan (200ml)', 'Gula kelapa', 'Daun pandan'],
         description: 'Puding lembut pewarna alami pandan, rendah gula.',
         estimatedTimeMinutes: 25,
         removedIngredients: ['Telur', 'Susu', 'Gula pasir'],
       },
       {
-        title: 'Bubur Ketan Sorgum',
-        ingredients: ['Biji sorgum (100g)', 'Santan kental', 'Gula merah', 'Garam', 'Daun pandan'],
-        description: 'Dessert tradisional dengan tekstur ketan dari sorgum.',
+        title: 'Bubur Ketan Sorghum',
+        ingredients: ['Biji sorghum (100g)', 'Santan kental', 'Gula merah', 'Garam', 'Daun pandan'],
+        description: 'Dessert tradisional dengan tekstur ketan dari sorghum.',
         estimatedTimeMinutes: 35,
         removedIngredients: ['Telur', 'Tepung terigu'],
       },
       {
-        title: 'Sorgum Flan Karamel',
-        ingredients: ['Tepung sorgum (40g)', 'Susu (200ml)', 'Gula pasir', 'Telur (1 butir)'],
+        title: 'Sorghum Flan Karamel',
+        ingredients: ['Tepung sorghum (40g)', 'Susu (200ml)', 'Gula pasir', 'Telur (1 butir)'],
         description: 'Flan sutra karamel yang elegan, rendah indeks glikemik.',
         estimatedTimeMinutes: 30,
         removedIngredients: ['Tepung terigu', 'Krim'],
@@ -503,7 +503,7 @@ export function inferDishCategoryFromText(text: string): string {
 const CATEGORY_BRIEF: Record<string, string> = {
   makanan_berat: 'Makanan Berat — hidangan utama yang mengenyangkan (nasi, bubur, mi, lauk, sup).',
   camilan_sehat: 'Camilan Sehat — kudapan ringan porsi kecil (kue, keripik, bola-bola, biskuit).',
-  minuman_nutrisi: 'Minuman Nutrisi — WAJIB berupa minuman yang diminum (smoothie, jus, susu/sari sorgum, wedang, minuman fermentasi). BUKAN sup, bubur, atau makanan berkuah.',
+  minuman_nutrisi: 'Minuman Nutrisi — WAJIB berupa minuman yang diminum (smoothie, jus, susu/sari sorghum, wedang, minuman fermentasi). BUKAN sup, bubur, atau makanan berkuah.',
   dessert_rendah_gi: 'Dessert Rendah GI — hidangan penutup manis yang ramah gula darah (puding, kue, es).',
 };
 
@@ -527,8 +527,8 @@ function ingredientNames(formData: WizardFormData): string {
 }
 
 export async function generateRecipeFromWizardAsync(formData: WizardFormData): Promise<Recipe | AiRefusalResponse> {
-  const prompt = `Anda adalah SorghumCare AI, ahli gizi dan koki spesialis sorgum Indonesia.
-Tugas Anda adalah merancang resep masakan sorgum yang sehat dan lezat.
+  const prompt = `Anda adalah SorghumCare AI, ahli gizi dan koki spesialis sorghum Indonesia.
+Tugas Anda adalah merancang resep masakan sorghum yang sehat dan lezat.
 
 ### INPUT USER
 - Target Konsumen: ${describeConsumers(formData.targetConsumers)}
@@ -641,13 +641,13 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
 
     if (false) { // balita
       ingredients.push(
-        { name: 'Biji sorgum giling halus (bubur)', amount: '50g' },
+        { name: 'Biji sorghum giling halus (bubur)', amount: '50g' },
         { name: 'Kuning telur ayam kampung', amount: '1 butir' },
         { name: 'Wortel & bayam cincang halus', amount: '1 genggam' },
         { name: 'Kaldu ayam kampung alami', amount: '150ml' },
         { name: 'Minyak kelapa murni (EVCO)', amount: '1 sdt' }
       );
-      const title = 'Bubur Tim Sorgum Sayur Pelangi (MPASI)';
+      const title = 'Bubur Tim Sorghum Sayur Pelangi (MPASI)';
       return {
         id: `recipe-${Date.now()}`,
         slug: slugify(title),
@@ -670,8 +670,8 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
         steps: [
           {
             stepNumber: 1,
-            title: 'Rebus Sorgum',
-            instruction: 'Rebus tepung/biji sorgum giling dengan kaldu ayam sambil diaduk hingga mengental menjadi bubur lembut.',
+            title: 'Rebus Sorghum',
+            instruction: 'Rebus tepung/biji sorghum giling dengan kaldu ayam sambil diaduk hingga mengental menjadi bubur lembut.',
             timerMinutes: 12,
           },
           {
@@ -695,12 +695,12 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
 
     if (false) { // lansia
       ingredients.push(
-        { name: 'Nasi sorgum empuk kukus', amount: '1 mangkok kecil (100g)' },
+        { name: 'Nasi sorghum empuk kukus', amount: '1 mangkok kecil (100g)' },
         { name: 'Sup bayam jagung bening', amount: '1 mangkuk' },
         { name: 'Tahu / tempe kukus bumbu kuning', amount: '2 potong' },
         { name: 'Ikan suwir / telur rebus', amount: '40g' }
       );
-      const title = 'Nasi Sorgum Gurih dengan Sayur Bening & Protein';
+      const title = 'Nasi Sorghum Gurih dengan Sayur Bening & Protein';
       return {
         id: `recipe-${Date.now()}`,
         slug: slugify(title),
@@ -723,8 +723,8 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
         steps: [
           {
             stepNumber: 1,
-            title: 'Kukus Nasi Sorgum',
-            instruction: 'Kukus nasi sorgum hingga berbutir lembut dan mekar empuk.',
+            title: 'Kukus Nasi Sorghum',
+            instruction: 'Kukus nasi sorghum hingga berbutir lembut dan mekar empuk.',
             timerMinutes: 10,
           },
           {
@@ -748,7 +748,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
   }
 
   if (dishCategory === 'camilan_sehat') {
-    const title = 'Cookies Renyah Sorgum Cokelat Kenari';
+    const title = 'Cookies Renyah Sorghum Cokelat Kenari';
     return {
       id: `recipe-${Date.now()}`,
       slug: slugify(title),
@@ -760,7 +760,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
       cookTimeMinutes: 15,
       servings: 4,
       ingredients: [
-        { name: 'Tepung sorgum murni', amount: '120g' },
+        { name: 'Tepung sorghum murni', amount: '120g' },
         { name: 'Bubuk kakao murni (unsweetened)', amount: '2 sdm' },
         { name: 'Gula kelapa / madu', amount: '2 sdm' },
         { name: 'Minyak kelapa & vanili', amount: '2 sdm' },
@@ -777,7 +777,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
         {
           stepNumber: 1,
           title: 'Campur Adonan Kering',
-          instruction: 'Aduk tepung sorgum, bubuk kakao, dan sedikit garam halus.',
+          instruction: 'Aduk tepung sorghum, bubuk kakao, dan sedikit garam halus.',
           timerMinutes: 3,
         },
         {
@@ -812,7 +812,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
       cookTimeMinutes: 5,
       servings: 1,
       ingredients: [
-        { name: 'Susu biji sorgum sangrai / tepung sorgum matang', amount: '2 sdm (30g)' },
+        { name: 'Susu biji sorghum sangrai / tepung sorghum matang', amount: '2 sdm (30g)' },
         { name: 'Kurma matang (buang biji)', amount: '3 butir' },
         { name: 'Susu cair / air kelapa hangat', amount: '200ml' },
         { name: 'Kayu manis bubuk sejumput', amount: '1/4 sdt' },
@@ -829,7 +829,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
         {
           stepNumber: 1,
           title: 'Seduh / Blender',
-          instruction: 'Masukkan sari sorgum, kurma lembut, dan cairan ke dalam blender.',
+          instruction: 'Masukkan sari sorghum, kurma lembut, dan cairan ke dalam blender.',
           timerMinutes: 2,
         },
         {
@@ -852,7 +852,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
   }
 
   // Dessert Rendah GI
-  const dessertTitle = 'Puding Sutra Sorgum Pandan Suji (Low GI)';
+  const dessertTitle = 'Puding Sutra Sorghum Pandan Suji (Low GI)';
   return {
     id: `recipe-${Date.now()}`,
     slug: slugify(dessertTitle),
@@ -864,7 +864,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
     cookTimeMinutes: 10,
     servings: 2,
     ingredients: [
-      { name: 'Tepung sorgum putih halus', amount: '40g' },
+      { name: 'Tepung sorghum putih halus', amount: '40g' },
       { name: 'Jus daun pandan & suji alami', amount: '100ml' },
       { name: 'Santan encer / susu kedelai', amount: '200ml' },
       { name: 'Gula singkong / pemanis stevia', amount: '1 sdm' },
@@ -872,7 +872,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
     ],
     nutritionHighlight: {
       title: 'Nutrisi Unggulan',
-      description: 'Serat larut sorgum memperlambat penyerapan karbohidrat sehingga aman dinikmati tanpa rasa cemas.',
+      description: 'Serat larut sorghum memperlambat penyerapan karbohidrat sehingga aman dinikmati tanpa rasa cemas.',
       fiberGrams: 8.0,
       proteinGrams: 4.8,
       glycemicIndex: 'Sangat Rendah',
@@ -882,7 +882,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
       {
         stepNumber: 1,
         title: 'Larutkan Tepung',
-        instruction: 'Aduk tepung sorgum bersama air perasan pandan dan santan hingga tidak ada gumpalan.',
+        instruction: 'Aduk tepung sorghum bersama air perasan pandan dan santan hingga tidak ada gumpalan.',
         timerMinutes: 3,
       },
       {
@@ -909,15 +909,15 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
  * Falls back to the offline smart query matcher if the call fails.
  */
 export async function generateCustomRecipeQueryAsync(userPrompt: string): Promise<Recipe> {
-  // User wants raw AI output, not "Nasi Goreng Sorgum Ceria".
-  const prompt = `Anda adalah SorghumCare AI, ahli gizi dan koki spesialis sorgum Indonesia.
-Tugas Anda adalah merancang SATU resep masakan sorgum yang sehat, lezat, dan bisa langsung dipraktikkan.
+  // User wants raw AI output, not "Nasi Goreng Sorghum Ceria".
+  const prompt = `Anda adalah SorghumCare AI, ahli gizi dan koki spesialis sorghum Indonesia.
+Tugas Anda adalah merancang SATU resep masakan sorghum yang sehat, lezat, dan bisa langsung dipraktikkan.
 
 ### INPUT USER
 Permintaan: "${userPrompt}"
 
 ### ATURAN BAHAN
-- Sorgum (biji sorgum atau tepung sorgum) WAJIB menjadi bahan pokok resep ini.
+- Sorghum (biji sorghum atau tepung sorghum) WAJIB menjadi bahan pokok resep ini.
 - DIIZINKAN menambahkan bahan dapur umum (air, garam, merica, minyak goreng, bawang).
 - Patuhi batasan yang disebut pengguna bila ada (kategori hidangan, waktu persiapan, jumlah bahan).
 - DILARANG menambahkan bahan khusus lain (mis. keju, saus tiram, madu) kecuali pengguna menyebutnya.

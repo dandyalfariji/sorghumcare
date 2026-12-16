@@ -25,9 +25,9 @@ interface LearnPageProps {
 }
 
 const JOURNEY: { id: LearnSection; label: string; description: string; icon: string }[] = [
-  { id: 'pengolahan', label: 'Pengolahan', description: 'Ubah biji sorgum menjadi beras, nasi, tepung, dan olahan lain.', icon: 'grain' },
+  { id: 'pengolahan', label: 'Pengolahan', description: 'Ubah biji sorghum menjadi beras, nasi, tepung, dan olahan lain.', icon: 'grain' },
   { id: 'persiapan', label: 'Persiapan', description: 'Siapkan alat, takaran air, dan checklist sebelum memasak.', icon: 'checklist' },
-  { id: 'katalog', label: 'Katalog', description: 'Temukan menu sorgum dari hasil generate.', icon: 'menu_book' },
+  { id: 'katalog', label: 'Katalog', description: 'Temukan menu sorghum dari hasil generate.', icon: 'menu_book' },
   { id: 'menu', label: 'Detail Menu', description: 'Ikuti bahan dan langkah sampai menu tersaji.', icon: 'restaurant' },
 ];
 
@@ -85,7 +85,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
    * Tujuan tombol kembali untuk tiap sub-halaman.
    *
    * Halaman ini dulu TIDAK punya tombol kembali sama sekali: setelah menekan
-   * "Mulai Belajar" (atau salah satu kartu Alur belajar / Bentuk olahan sorgum)
+   * "Mulai Belajar" (atau salah satu kartu Alur belajar / Bentuk olahan sorghum)
    * pengguna hanya bisa keluar lewat navbar bawah — dan navbar itu sendiri
    * hilang begitu masuk tab Generate. Kini setiap sub-halaman punya jalan pulang
    * yang terlihat: naik satu tahap, atau kembali ke halaman utama Belajar.
@@ -93,7 +93,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const backTarget: { label: string; go: () => void } | null = !active
     ? null
     : active === 'pengolahan'
-      ? { label: 'Belajar Sorgum', go: () => onNavigate() }
+      ? { label: 'Belajar Sorghum', go: () => onNavigate() }
       : active === 'persiapan'
         ? { label: STEP_LABEL.pengolahan, go: () => onNavigate('pengolahan') }
         : active === 'katalog'
@@ -121,7 +121,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
               onClick={() => onNavigate()}
               className="text-lg sm:text-xl font-bold text-[#163422] tracking-tight cursor-pointer"
             >
-              Belajar Sorgum
+              Belajar Sorghum
             </button>
             {onOpenSearch && (
               <button
@@ -222,9 +222,9 @@ export const LearnPage: React.FC<LearnPageProps> = ({
           <div className="space-y-8">
             <section className="bg-gradient-to-r from-[#163422] to-[#2d4b37] text-white rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden">
               <div className="relative z-10 max-w-xl space-y-2">
-                <h2 className="text-xl sm:text-2xl font-extrabold leading-tight">Dari biji sorgum sampai jadi menu</h2>
+                <h2 className="text-xl sm:text-2xl font-extrabold leading-tight">Dari biji sorghum sampai jadi menu</h2>
                 <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                  Pelajari cara mengolah dan menyiapkan sorgum, lalu pilih menu untuk dimasak.
+                  Pelajari cara mengolah dan menyiapkan sorghum, lalu pilih menu untuk dimasak.
                 </p>
                 <motion.button
                   whileTap={{ scale: 0.94 }}
@@ -266,7 +266,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
             </section>
 
             <section className="space-y-3">
-              <h3 className="text-lg sm:text-xl font-bold text-[#163422] tracking-tight">Bentuk olahan sorgum</h3>
+              <h3 className="text-lg sm:text-xl font-bold text-[#163422] tracking-tight">Bentuk olahan sorghum</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {SORGHUM_FORMS.map((form) => (
                   <button
@@ -286,7 +286,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
               <div className="flex items-end justify-between gap-3">
                 <div>
                   <h3 className="text-lg sm:text-xl font-bold text-[#163422] tracking-tight">Katalog menu</h3>
-                  <p className="text-xs text-[#727972] mt-0.5">Menu sorgum dari hasil generate</p>
+                  <p className="text-xs text-[#727972] mt-0.5">Menu sorghum dari hasil generate</p>
                 </div>
                 <button
                   onClick={() => onNavigate('katalog')}

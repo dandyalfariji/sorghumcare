@@ -35,6 +35,10 @@ import { HomePage } from './components/Home/HomePage';
 import { ExploreRecipesPage } from './components/Explore/ExploreRecipesPage';
 import { ProfilePage } from './components/Profile/ProfilePage';
 import { LearnPage } from './components/Learn/LearnPage';
+import { ArticlesPage } from './components/Content/ArticlesPage';
+import { CatalogPage } from './components/Content/CatalogPage';
+import { CatalogProductPage } from './components/Content/CatalogProductPage';
+import { PRODUCT_CATALOG } from './data/contentData';
 import { BottomNavBar, AppTab } from './components/Navigation/BottomNavBar';
 
 import { AdminGuard } from './components/Admin/AdminGuard';
@@ -47,6 +51,7 @@ import { AdminUsers } from './components/Admin/AdminUsers';
 import { AdminReviews } from './components/Admin/AdminReviews';
 import { AdminAuditLog } from './components/Admin/AdminAuditLog';
 import { AdminSettings } from './components/Admin/AdminSettings';
+import { AdminArticles } from './components/Admin/AdminArticles';
 
 import { WizardProgressBar } from './components/Wizard/WizardProgressBar';
 import { WizardStep1 } from './components/Wizard/WizardStep1';
@@ -296,7 +301,7 @@ export default function App() {
   const [wizardData, setWizardData] = useState<WizardFormData>({
     targetConsumers: ['anak_sd'],
     dishCategory: 'makanan_berat',
-    selectedIngredientIds: ['biji_sorgum'],
+    selectedIngredientIds: ['biji_sorghum'],
     customIngredients: [],
     prepTimeLimit: 'Maks 30 Menit',
   });
@@ -423,6 +428,10 @@ export default function App() {
       } else if (parsed.routeType === 'belajar') {
         setCurrentTab('belajar');
         setLearnRoute({ section: parsed.slug, itemId: parsed.subSlug });
+      } else if (parsed.routeType === 'articles' || parsed.routeType === 'catalog' || parsed.routeType === 'catalogProduct') {
+        // Gunakan tab hasil parser route agar indikator navbar mengikuti halaman
+        // Artikel/Katalog, bukan kembali ke Home.
+        setCurrentTab(parsed.tab);
       } else if (parsed.routeType === 'profile') {
         setCurrentTab('profile');
         setProfileList(parsed.slug === 'saved' || parsed.slug === 'posted' ? parsed.slug : null);
@@ -468,6 +477,10 @@ export default function App() {
       navigateToSlug(RouteSlugs.explore());
     } else if (tab === 'belajar') {
       navigateToSlug(RouteSlugs.belajar());
+    } else if (tab === 'articles') {
+      navigateToSlug(RouteSlugs.articles());
+    } else if (tab === 'catalog') {
+      navigateToSlug(RouteSlugs.catalog());
     } else if (tab === 'profile') {
       navigateToSlug(RouteSlugs.profile());
     } else {
@@ -548,6 +561,8 @@ export default function App() {
     if (tab === 'generate') return RouteSlugs.generate();
     if (tab === 'explore') return RouteSlugs.explore();
     if (tab === 'belajar') return RouteSlugs.belajar();
+    if (tab === 'articles') return RouteSlugs.articles();
+    if (tab === 'catalog') return RouteSlugs.catalog();
     if (tab === 'profile') return RouteSlugs.profile();
     return RouteSlugs.home();
   };
@@ -626,7 +641,7 @@ export default function App() {
 
   const handleGenerateFromWizard = async () => {
     setIsGenerating(true);
-    setTypingStatusText('Sedang menganalisis kandungan nutrisi sorgum...');
+    setTypingStatusText('Sedang menganalisis kandungan nutrisi sorghum...');
     
     const userPromptText = `Rekomendasi resep ${wizardData.dishCategory.replace('_', ' ')}${
       wizardData.prepTimeLimit ? ` dengan waktu persiapan ${wizardData.prepTimeLimit.toLowerCase()}` : ''
@@ -667,13 +682,6 @@ export default function App() {
       // Normal recipe flow
       const newRecipe = result as Recipe;
       setDynamicRecipes((prev) => [newRecipe, ...prev]);
-      generateAndSave(newRecipe).then((stored) => {
-        if (stored && stored.slug) {
-          setDynamicRecipes((prev) =>
-            prev.map((r) => (r.id === newRecipe.id ? { ...r, id: stored.id, slug: stored.slug } : r))
-          );
-        }
-      });
 
       const userMsg: ChatMessage = {
         id: `msg-user-${Date.now()}`,
@@ -767,13 +775,6 @@ export default function App() {
     };
 
     setDynamicRecipes((prev) => [newRecipe, ...prev]);
-    generateAndSave(newRecipe).then((stored) => {
-      if (stored && stored.slug) {
-        setDynamicRecipes((prev) =>
-          prev.map((r) => (r.id === newRecipe.id ? { ...r, id: stored.id, slug: stored.slug } : r))
-        );
-      }
-    });
 
     setChatMessages((prev) => [...prev, userMsg, aiMsg]);
     persistChatExchange(`Pilih: ${suggestion.title}`, newRecipe.title, newRecipe);
@@ -870,8 +871,8 @@ export default function App() {
                     // Only add system instructions for longer messages (not "halo", "hi", dll)
                     const isShortGreeting = trimmed.length < 15 || /^(halo|hi|hey|hai|hello|selamat|apa kabar|test)/i.test(trimmed);
                     const systemInstructions = isShortGreeting
-                      ? `\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorgum\n>>> Manfaat sorgum untuk kesehatan]`
-                      : `\n\n[Instruksi: Jika pertanyaan di atas ambigu, tidak jelas, atau kamu tidak yakin apa yang diminta, JANGAN menebak — tanyakan balik dengan sopan untuk klarifikasi.]\n\n[RULES: (1) Jawab dalam bahasa Indonesia yang natural. (2) Jawab HANYA apa yang ditanya, jangan melebar. (3) JANGAN membuat resep, tabel bahan, atau analisis formulasi produk KECUALI user secara eksplisit meminta "buatkan resep", "rancangkan resep", atau "formulasikan". (4) Untuk pertanyaan umum tentang sorgum, jawab dengan penjelasan informatif saja, bukan resep. (5) FORMAT: Gunakan markdown kaya — heading (#), tabel (|), list bernomor, **bold**, > blockquote. JANGAN tulis datar tanpa formatting. (6) JANGAN membuat diagram / bagan kotak dengan garis seni ASCII (┌─┐, │, └─┘). Gunakan list bernomor, bullet list, atau tabel Markdown standar.]\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan dengan topik. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorgum\n>>> Manfaat sorgum untuk kesehatan]`;
+                      ? `\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorghum\n>>> Manfaat sorghum untuk kesehatan]`
+                      : `\n\n[Instruksi: Jika pertanyaan di atas ambigu, tidak jelas, atau kamu tidak yakin apa yang diminta, JANGAN menebak — tanyakan balik dengan sopan untuk klarifikasi.]\n\n[RULES: (1) Jawab dalam bahasa Indonesia yang natural. (2) Jawab HANYA apa yang ditanya, jangan melebar. (3) JANGAN membuat resep, tabel bahan, atau analisis formulasi produk KECUALI user secara eksplisit meminta "buatkan resep", "rancangkan resep", atau "formulasikan". (4) Untuk pertanyaan umum tentang sorghum, jawab dengan penjelasan informatif saja, bukan resep. (5) FORMAT: Gunakan markdown kaya — heading (#), tabel (|), list bernomor, **bold**, > blockquote. JANGAN tulis datar tanpa formatting. (6) JANGAN membuat diagram / bagan kotak dengan garis seni ASCII (┌─┐, │, └─┘). Gunakan list bernomor, bullet list, atau tabel Markdown standar.]\n\n[Di akhir jawaban, tulis 4 pertanyaan lanjutan singkat (masing-masing maks 6 kata) yang relevan dengan topik. Format: mulai baris dengan ">>>" tanpa nomor, satu per baris. Contoh:\n>>> Apa itu sorghum\n>>> Manfaat sorghum untuk kesehatan]`;
                     const chatHistory: BimaChatMessage[] = [
                       ...history,
                       { role: 'system', content: systemInstructions }
@@ -1094,7 +1095,6 @@ export default function App() {
         );
         // Refresh catalog so the recipe appears in Explore immediately.
         refetchSaved();
-        generateAndSave({ ...stored, isPublished: true }, { publish: true });
       }
     } finally {
       setPublishingIds((prev) => {
@@ -1171,7 +1171,7 @@ export default function App() {
           {
             id: `msg-pancake-user`,
             sender: 'user',
-            text: 'Bagikan resep gluten-free pancake sorgum yang lembut untuk balita.',
+            text: 'Bagikan resep gluten-free pancake sorghum yang lembut untuk balita.',
             timestamp: '10:42 AM',
           },
           {
@@ -1187,7 +1187,7 @@ export default function App() {
           {
             id: `msg-bread-user`,
             sender: 'user',
-            text: 'Resep roti tawar sorgum tanpa tepung gandum untuk penderita diabetes.',
+            text: 'Resep roti tawar sorghum tanpa tepung gandum untuk penderita diabetes.',
             timestamp: 'Kemarin',
           },
           {
@@ -1202,7 +1202,7 @@ export default function App() {
           {
             id: 'msg-user-1',
             sender: 'user',
-            text: 'Berikan saya resep nasi goreng sorgum untuk anak SD.',
+            text: 'Berikan saya resep nasi goreng sorghum untuk anak SD.',
             timestamp: '10:42 AM',
           },
           {
@@ -1287,6 +1287,7 @@ export default function App() {
             <AdminAuditLog currentUserName={profileName || googleDisplayName} />
           )}
           {adminSection === 'pengaturan' && <AdminSettings />}
+          {adminSection === 'artikel' && <AdminArticles />}
         </AdminLayout>
       </AdminGuard>
     );
@@ -1321,7 +1322,23 @@ export default function App() {
         />
       ) : (
         <>
-          {currentTab === 'home' && (
+          {currentRoute.routeType === 'articles' && (
+            <ArticlesPage
+              slug={currentRoute.slug}
+              onBack={() => handleSelectTab('home')}
+            />
+          )}
+
+          {currentRoute.routeType === 'catalogProduct' && currentRoute.slug && (() => {
+            const product = PRODUCT_CATALOG.find((item) => item.id === currentRoute.slug);
+            return product ? <CatalogProductPage product={product} onBack={() => handleSelectTab('catalog')} /> : <CatalogPage onBack={() => handleSelectTab('home')} onOpenProduct={(id) => navigateToSlug(RouteSlugs.catalogProduct(id))} />;
+          })()}
+
+          {currentRoute.routeType === 'catalog' && (
+            <CatalogPage onBack={() => handleSelectTab('home')} onOpenProduct={(id) => navigateToSlug(RouteSlugs.catalogProduct(id))} />
+          )}
+
+          {currentTab === 'home' && currentRoute.routeType !== 'articles' && currentRoute.routeType !== 'catalog' && currentRoute.routeType !== 'catalogProduct' && (
             <HomePage
               onOpenProfile={() => {
                 setSelectedRecipeDetail(null);
@@ -1335,11 +1352,21 @@ export default function App() {
                 handleSetWizardStep(1);
               }}
               onOpenLearn={() => handleSelectTab('belajar')}
+              onOpenArticles={() => navigateToSlug(RouteSlugs.articles())}
+              onOpenCatalog={() => navigateToSlug(RouteSlugs.catalog())}
               isGoogleUser={isGoogleUser}
               hasAccount={hasAccount}
               googleDisplayName={googleDisplayName}
               googleAvatarUrl={googleAvatarUrl}
             />
+          )}
+
+          {currentTab === 'articles' && currentRoute.routeType !== 'articles' && (
+            <ArticlesPage slug={currentRoute.slug} onBack={() => handleSelectTab('home')} />
+          )}
+
+          {currentTab === 'catalog' && currentRoute.routeType !== 'catalog' && currentRoute.routeType !== 'catalogProduct' && (
+            <CatalogPage onBack={() => handleSelectTab('home')} onOpenProduct={(id) => navigateToSlug(RouteSlugs.catalogProduct(id))} />
           )}
 
           {currentTab === 'belajar' && (
@@ -1609,7 +1636,7 @@ export default function App() {
                               </button>
 
                               <button
-                                onClick={() => handleSendMessage('Resep roti tawar biji sorgum untuk sarapan sehat')}
+                                onClick={() => handleSendMessage('Resep roti tawar biji sorghum untuk sarapan sehat')}
                                 className="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-[#f4f4f2] border border-[#c2c8c0]/60 hover:border-[#163422]/50 text-left transition-all shadow-xs group cursor-pointer"
                               >
                                 <span className="w-9 h-9 rounded-xl bg-[#ffdea7]/40 text-[#7c5800] flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -1626,7 +1653,7 @@ export default function App() {
                               </button>
 
                               <button
-                                onClick={() => handleSendMessage('Ide makan malam rendah indeks glikemik (Low GI) dengan beras sorgum')}
+                                onClick={() => handleSendMessage('Ide makan malam rendah indeks glikemik (Low GI) dengan beras sorghum')}
                                 className="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-[#f4f4f2] border border-[#c2c8c0]/60 hover:border-[#163422]/50 text-left transition-all shadow-xs group cursor-pointer"
                               >
                                 <span className="w-9 h-9 rounded-xl bg-[#cbebc3]/40 text-[#163422] flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">

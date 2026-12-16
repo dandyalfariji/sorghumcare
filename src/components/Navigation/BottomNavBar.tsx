@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type AppTab = 'home' | 'generate' | 'explore' | 'belajar' | 'profile';
+export type AppTab = 'home' | 'generate' | 'explore' | 'belajar' | 'profile' | 'articles' | 'catalog';
 
 interface BottomNavBarProps {
   currentTab: AppTab;
@@ -10,7 +10,9 @@ interface BottomNavBarProps {
 const NAV_ITEMS: { tab: AppTab; label: string; ariaLabel: string; icon: string }[] = [
   { tab: 'home', label: 'Home', ariaLabel: 'Beranda', icon: 'home' },
   { tab: 'explore', label: 'Explore', ariaLabel: 'Eksplorasi Resep', icon: 'travel_explore' },
-  { tab: 'belajar', label: 'Belajar', ariaLabel: 'Belajar Mengolah Sorgum', icon: 'menu_book' },
+  { tab: 'belajar', label: 'Belajar', ariaLabel: 'Belajar Mengolah Sorghum', icon: 'menu_book' },
+  { tab: 'articles', label: 'Artikel', ariaLabel: 'Artikel Sorghum', icon: 'article' },
+  { tab: 'catalog', label: 'Katalog', ariaLabel: 'Katalog Produk', icon: 'inventory_2' },
   { tab: 'generate', label: 'Generate', ariaLabel: 'Generate Resep AI', icon: 'magic_button' },
   { tab: 'profile', label: 'Profile', ariaLabel: 'Profil Pengguna', icon: 'person' },
 ];
@@ -20,7 +22,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onSelectTab,
 }) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#F9F9F7] border-t border-[#c2c8c0]/60 shadow-lg flex justify-around items-center h-16 px-1 sm:px-4 pb-safe md:max-w-lg md:mx-auto md:bottom-3 md:rounded-full md:border md:shadow-2xl">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#F9F9F7]/95 backdrop-blur-md border-t border-[#c2c8c0]/60 shadow-[0_-8px_24px_rgba(45,75,55,0.10)] flex justify-around items-center h-16 px-0.5 sm:px-2 pb-safe md:max-w-4xl md:mx-auto md:bottom-3 md:rounded-full md:border md:shadow-2xl">
       {NAV_ITEMS.map(({ tab, label, ariaLabel, icon }) => {
         const isActive = currentTab === tab;
         return (

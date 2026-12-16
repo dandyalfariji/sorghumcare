@@ -63,15 +63,15 @@ export const DISH_CATEGORIES: DishCategoryOption[] = [
 
 export const DEFAULT_INGREDIENTS: IngredientItem[] = [
   {
-    id: 'biji_sorgum',
-    name: 'Biji Sorgum',
+    id: 'biji_sorghum',
+    name: 'Biji Sorghum',
     category: 'utama',
     iconName: 'grain',
     unit: '1 porsi (100g)',
   },
   {
-    id: 'tepung_sorgum',
-    name: 'Tepung Sorgum',
+    id: 'tepung_sorghum',
+    name: 'Tepung Sorghum',
     category: 'utama',
     iconName: 'blur_on',
     unit: '100g',
@@ -159,7 +159,7 @@ export function getIngredientSearchTerms(id: string): string[] {
   const found = DEFAULT_INGREDIENTS.find(i => i.id === id);
   if (!found) return [id.toLowerCase()];
   const terms = [found.name.toLowerCase(), id.replace(/_/g, ' ').toLowerCase()];
-  // Add partial matches: "biji_sorgum" -> ["biji", "sorgum"]
+  // Add partial matches: "biji_sorghum" -> ["biji", "sorghum"]
   id.split('_').forEach(w => { if (w.length > 2) terms.push(w.toLowerCase()); });
   return [...new Set(terms)];
 }
@@ -167,9 +167,9 @@ export function getIngredientSearchTerms(id: string): string[] {
 
 // Initial featured recipe matching the mockup exactly
 export const INITIAL_FEATURED_RECIPE: Recipe = {
-  id: 'nasi-goreng-sorgum-sd',
-  slug: 'nasi-goreng-sorgum-ceria-sd-edition',
-  title: 'Nasi Goreng Sorgum Ceria (SD Edition)',
+  id: 'nasi-goreng-sorghum-sd',
+  slug: 'nasi-goreng-sorghum-ceria-sd-edition',
+  title: 'Nasi Goreng Sorghum Ceria (SD Edition)',
   subtitle: 'Tentu! Ini resep bergizi, lezat, dan sangat terjangkau untuk bekal sekolah:',
   targetAge: 'Anak Sekolah (6-12 thn)',
   dishCategory: 'Makanan Berat',
@@ -177,7 +177,7 @@ export const INITIAL_FEATURED_RECIPE: Recipe = {
   cookTimeMinutes: 15,
   servings: 1,
   ingredients: [
-    { name: '1 piring nasi sorgum dingin', amount: '1 piring (150g)' },
+    { name: '1 piring nasi sorghum dingin', amount: '1 piring (150g)' },
     { name: '1 butir telur, kocok lepas', amount: '1 butir' },
     { name: 'Wortel kecil, potong dadu', amount: '1/2 buah' },
     { name: 'Bawang merah & putih', amount: '2 siung' },
@@ -196,9 +196,9 @@ export const INITIAL_FEATURED_RECIPE: Recipe = {
     {
       stepNumber: 1,
       title: 'Persiapan Bahan',
-      instruction: 'Pastikan nasi sorgum sudah dalam keadaan dingin agar teksturnya butiran tidak menggumpal saat ditumis.',
+      instruction: 'Pastikan nasi sorghum sudah dalam keadaan dingin agar teksturnya butiran tidak menggumpal saat ditumis.',
       timerMinutes: 2,
-      tip: 'Masak sorgum dengan perbandingan 1:3 air semalam sebelumnya.',
+      tip: 'Masak sorghum dengan perbandingan 1:3 air semalam sebelumnya.',
     },
     {
       stepNumber: 2,
@@ -208,8 +208,8 @@ export const INITIAL_FEATURED_RECIPE: Recipe = {
     },
     {
       stepNumber: 3,
-      title: 'Masukkan Sayur & Sorgum',
-      instruction: 'Tambahkan potongan dadu wortel, aduk sebentar. Masukkan nasi sorgum dingin, kecap manis, garam, dan sedikit merica.',
+      title: 'Masukkan Sayur & Sorghum',
+      instruction: 'Tambahkan potongan dadu wortel, aduk sebentar. Masukkan nasi sorghum dingin, kecap manis, garam, dan sedikit merica.',
       timerMinutes: 4,
     },
     {
@@ -235,14 +235,14 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
       id: 'pancakes-sorghum',
       slug: 'pancakes-sorghum-gluten-free',
       title: 'Sorghum Pancakes Bebas Gluten',
-      subtitle: 'Pancake lembut mengenyangkan dari tepung sorgum dengan madu kelapa murni.',
+      subtitle: 'Pancake lembut mengenyangkan dari tepung sorghum dengan madu kelapa murni.',
       targetAge: 'Balita & Anak Sekolah',
       dishCategory: 'Camilan Sehat',
           prepTimeMinutes: 10,
       cookTimeMinutes: 10,
       servings: 2,
       ingredients: [
-        { name: 'Tepung sorgum halus', amount: '100g' },
+        { name: 'Tepung sorghum halus', amount: '100g' },
         { name: '1 butir telur ayam', amount: '1 butir' },
         { name: 'Susu / santan cair', amount: '80ml' },
         { name: 'Madu atau gula kelapa', amount: '1 sdm' },
@@ -260,7 +260,7 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
         {
           stepNumber: 1,
           title: 'Campur Bahan Kering',
-          instruction: 'Ayak tepung sorgum bersama baking powder dan garam di mangkuk.',
+          instruction: 'Ayak tepung sorghum bersama baking powder dan garam di mangkuk.',
           timerMinutes: 2,
         },
         {
@@ -287,7 +287,7 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
     isFavorite: false,
     recipe: {
       id: 'rustic-loaf-sorghum',
-      slug: 'roti-tawar-biji-sorgum-artisanal',
+      slug: 'roti-tawar-biji-sorghum-artisanal',
       title: 'Rustic Sorghum Loaf Bread',
       subtitle: 'Roti tawar artisanal kaya serat bertekstur padat lembut tanpa terigu gandum.',
       targetAge: 'Remaja & Dewasa',
@@ -296,11 +296,11 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
       cookTimeMinutes: 40,
       servings: 6,
       ingredients: [
-        { name: 'Tepung sorgum premium', amount: '250g' },
+        { name: 'Tepung sorghum premium', amount: '250g' },
         { name: 'Tepung tapioka / pati garut', amount: '50g' },
         { name: 'Ragi instan', amount: '1 sdt' },
         { name: 'Minyak kelapa & air hangat', amount: '200ml' },
-        { name: 'Biji chia / biji sorgum sangrai', amount: '1 sdm' },
+        { name: 'Biji chia / biji sorghum sangrai', amount: '1 sdm' },
       ],
       nutritionHighlight: {
         title: 'Nutrisi Unggulan',
@@ -342,15 +342,15 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
     recipe: {
       id: 'healthy-bowl-sorghum',
       slug: 'sorghum-power-bowl',
-      title: 'Healthy Buddha Bowl Sayur & Sorgum',
-      subtitle: 'Mangkok nutrisi lengkap dengan paduan biji sorgum pulen, selada, dan saus wijen.',
+      title: 'Healthy Buddha Bowl Sayur & Sorghum',
+      subtitle: 'Mangkok nutrisi lengkap dengan paduan biji sorghum pulen, selada, dan saus wijen.',
       targetAge: 'Remaja, Dewasa & Lansia',
       dishCategory: 'Makanan Berat',
           prepTimeMinutes: 15,
       cookTimeMinutes: 15,
       servings: 1,
       ingredients: [
-        { name: 'Biji sorgum rebus empuk', amount: '1 mangkok (120g)' },
+        { name: 'Biji sorghum rebus empuk', amount: '1 mangkok (120g)' },
         { name: 'Sayuran hijau (bayam & selada)', amount: '1 genggam' },
         { name: 'Tempe / Tahu panggang', amount: '3 potong dadu' },
         { name: 'Irisan tomat & mentimun', amount: '1 buah' },
@@ -367,20 +367,20 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
       steps: [
         {
           stepNumber: 1,
-          title: 'Rebus Biji Sorgum',
-          instruction: 'Rebus biji sorgum yang telah direndam selama 20 menit hingga empuk dan kenyal mekar.',
+          title: 'Rebus Biji Sorghum',
+          instruction: 'Rebus biji sorghum yang telah direndam selama 20 menit hingga empuk dan kenyal mekar.',
           timerMinutes: 20,
         },
         {
           stepNumber: 2,
           title: 'Tata Mangkok Sehat',
-          instruction: 'Susun biji sorgum di sisi mangkok, lengkapi dengan sayuran segar dan tempe panggang.',
+          instruction: 'Susun biji sorghum di sisi mangkok, lengkapi dengan sayuran segar dan tempe panggang.',
           timerMinutes: 3,
         },
         {
           stepNumber: 3,
           title: 'Siram Saus & Nikmati',
-          instruction: 'Kucurkan dressing wijen gurih dan nikmati sensasi kenyal crunchy sorgum.',
+          instruction: 'Kucurkan dressing wijen gurih dan nikmati sensasi kenyal crunchy sorghum.',
           timerMinutes: 1,
         },
       ],
@@ -392,8 +392,8 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
 ];
 
 export const RECENT_CHAT_TOPICS = [
-  { id: 'chat-1', title: 'Gluten-free pancakes', time: '10:42 AM', preview: 'Resep pancake sorgum lembut untuk sarapan balita' },
-  { id: 'chat-2', title: 'Sorghum bread recipe', time: 'Kemarin', preview: 'Roti tawar sorgum tanpa ragi terigu' },
+  { id: 'chat-1', title: 'Gluten-free pancakes', time: '10:42 AM', preview: 'Resep pancake sorghum lembut untuk sarapan balita' },
+  { id: 'chat-2', title: 'Sorghum bread recipe', time: 'Kemarin', preview: 'Roti tawar sorghum tanpa ragi terigu' },
   { id: 'chat-3', title: 'Low GI dinner ideas', time: '2 hari lalu', preview: 'Menu makan malam ramah gula darah' },
-  { id: 'chat-4', title: 'Nasi Goreng Sorgum SD', time: 'Hari ini', preview: 'Resep bekal anak SD' },
+  { id: 'chat-4', title: 'Nasi Goreng Sorghum SD', time: 'Hari ini', preview: 'Resep bekal anak SD' },
 ];

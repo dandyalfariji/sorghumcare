@@ -66,7 +66,7 @@ const CATEGORY_MISMATCH: Record<string, { re: RegExp; label: string; hint: strin
   minuman_nutrisi: {
     re: wordsRe(`${SAVORY_MAIN_WORDS}|bubur|porridge|goreng|mie|mi|kue|bolu|cake`),
     label: 'Minuman Nutrisi',
-    hint: 'minuman yang diminum (smoothie, jus, susu/sari sorgum, wedang)',
+    hint: 'minuman yang diminum (smoothie, jus, susu/sari sorghum, wedang)',
   },
   dessert_rendah_gi: {
     re: wordsRe(`${SAVORY_MAIN_WORDS}|ayam|daging|ikan`),

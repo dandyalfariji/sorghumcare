@@ -17,7 +17,7 @@
  * katalog, Supabase, dan halaman lain tampak normal.
  *
  * Karena itu endpoint bisa dialihkan tanpa mengubah kode, lewat env build
- * `VITE_BIMA_API_URL` (mis. `https://api.llmsorgum.online/api/chat`).
+ * `VITE_BIMA_API_URL` (mis. `https://api.llmsorghum.online/api/chat`).
  */
 /**
  * Nilai yang bisa diubah admin dari panel TANPA build ulang.

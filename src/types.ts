@@ -44,6 +44,8 @@ export interface RecipeStep {
   instruction: string;
   timerMinutes?: number;
   tip?: string;
+  /** Optional illustration for this cooking step. */
+  imageUrl?: string;
 }
 
 export interface NutritionHighlight {
