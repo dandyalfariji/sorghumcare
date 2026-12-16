@@ -93,10 +93,21 @@ const MIME = {
 }
 
 
+const MAX_BODY_BYTES = 2_000_000
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = []
-    req.on('data', (c) => chunks.push(c))
+    let size = 0
+    req.on('data', (c) => {
+      size += c.length
+      if (size > MAX_BODY_BYTES) {
+        reject(new Error('Body terlalu besar'))
+        req.destroy()
+        return
+      }
+      chunks.push(c)
+    })
     req.on('end', () => resolve(Buffer.concat(chunks)))
     req.on('error', reject)
   })
@@ -110,16 +121,26 @@ async function proxy(req, res, url) {
   for (const [k, v] of Object.entries(req.headers)) {
     if (FORWARD_REQ.has(k.toLowerCase())) headers[k] = v
   }
-  headers['X-Use-RAG'] = req.headers['x-use-rag'] || 'true'
+  headers['x-use-rag'] = req.headers['x-use-rag'] || 'true'
   if (API_KEY) headers['X-Api-Key'] = API_KEY
-  const body = req.method !== 'GET' && req.method !== 'HEAD' ? await readBody(req) : undefined
+  let body
+  try {
+    body = req.method !== 'GET' && req.method !== 'HEAD' ? await readBody(req) : undefined
+  } catch (err) {
+    res.writeHead(413, { 'content-type': 'application/json; charset=utf-8' })
+    res.end(JSON.stringify({ error: 'Request body tidak valid atau terlalu besar.', detail: String(err?.message || err) }))
+    return
+  }
   try {
     const upstream = await fetch(target, { method: req.method, headers, body: body?.length ? body : undefined, redirect: 'manual' })
     const out = {}
     upstream.headers.forEach((v, k) => { if (!STRIP_RES.has(k.toLowerCase())) out[k] = v })
     res.writeHead(upstream.status, out)
     if (!upstream.body) return res.end()
-    Readable.fromWeb(upstream.body).pipe(res)
+    const stream = Readable.fromWeb(upstream.body)
+    stream.on('error', () => res.destroy())
+    res.on('close', () => stream.destroy())
+    stream.pipe(res)
   } catch (err) {
     res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' })
     res.end(JSON.stringify({ error: 'Tidak bisa menghubungi backend AI.', detail: String(err?.message || err) }))
@@ -128,12 +149,19 @@ async function proxy(req, res, url) {
 
 /** Sajikan berkas dari dist/ dengan fallback SPA ke index.html. */
 function serveStatic(req, res, url) {
-  let rel = decodeURIComponent(url.pathname)
+  let rel
+  try {
+    rel = decodeURIComponent(url.pathname)
+  } catch {
+    res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' })
+    res.end('Bad request')
+    return
+  }
   if (rel.endsWith('/')) rel += 'index.html'
 
   // Cegah path traversal.
   const full = path.normalize(path.join(DIST, rel))
-  if (!full.startsWith(DIST)) {
+  if (full !== DIST && !full.startsWith(DIST + path.sep)) {
     res.writeHead(403).end('Forbidden')
     return
   }
