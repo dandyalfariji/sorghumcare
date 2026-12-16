@@ -1,6 +1,5 @@
 import { Recipe } from '../types';
 import { INITIAL_FEATURED_RECIPE, INITIAL_SAVED_RECIPES } from './mockData';
-import { FOOD_IMAGES } from './imageAssets';
 
 export interface RecipeCollection {
   id: string;
@@ -68,7 +67,6 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
         timerMinutes: 3,
       },
     ],
-    imageUrl: FOOD_IMAGES.risotto,
     tags: ['Low GI', 'Gourmet Sehat', 'Gluten Free', 'Tinggi Serat'],
     createdAt: '2026-08-25T11:00:00Z',
   },
@@ -124,7 +122,6 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
         timerMinutes: 2,
       },
     ],
-    imageUrl: FOOD_IMAGES.buburManado,
     tags: ['Tradisional', 'Kaya Vitamin A', 'Low GI', 'Ramah Lansia & Balita'],
     createdAt: '2026-08-25T14:15:00Z',
   },
@@ -179,7 +176,6 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
         timerMinutes: 15,
       },
     ],
-    imageUrl: FOOD_IMAGES.cookies,
     tags: ['Camilan Sehat', 'Bebas Gluten', 'Bekal Anak', 'Baking Mudah'],
     createdAt: '2026-08-25T16:00:00Z',
   },
@@ -228,7 +224,6 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
         timerMinutes: 2,
       },
     ],
-    imageUrl: FOOD_IMAGES.esCendol,
     tags: ['Minuman Segar', 'Tradisional', 'Bebas Gluten', 'Pencuci Mulut'],
     createdAt: '2026-08-25T17:30:00Z',
   },
@@ -277,7 +272,6 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
         timerMinutes: 15,
       },
     ],
-    imageUrl: FOOD_IMAGES.boluKukus,
     tags: ['Bolu Kukus', 'Bebas Gluten', 'Kudapan Tradisional', 'Rendah Gula'],
     createdAt: '2026-08-25T18:00:00Z',
   },
@@ -333,7 +327,6 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
         timerMinutes: 2,
       },
     ],
-    imageUrl: FOOD_IMAGES.cornSoup,
     tags: ['Sup Hangat', 'Comfort Food', 'Ramah Balita', 'Kaya Serat'],
     createdAt: '2026-08-25T19:00:00Z',
   },

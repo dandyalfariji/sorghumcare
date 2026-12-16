@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Recipe, SavedRecipe } from '../../types';
-import { GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
 import { getIngredientDisplayName, getIngredientSearchTerms } from '../../data/mockData';
 import { 
   Bookmark, 
@@ -18,8 +17,6 @@ import {
   Info
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { CardImageWithSkeleton } from '../Common/CardSkeleton';
-import { useData } from '../../lib/dataContext';
 import { scaleAmountText } from '../../utils/amount';
 
 interface RecipeCardViewProps {
@@ -65,7 +62,6 @@ export const RecipeCardView: React.FC<RecipeCardViewProps> = ({
   canSave = true,
   onRequireLogin,
 }) => {
-  const { imagesEnabled } = useData();
   const [portionMultiplier, setPortionMultiplier] = useState<number>(1);
   const [copied, setCopied] = useState<boolean>(false);
   const [showFullSteps, setShowFullSteps] = useState<boolean>(true);
@@ -143,27 +139,11 @@ export const RecipeCardView: React.FC<RecipeCardViewProps> = ({
 
   return (
     <div className="text-[#1A1C1B] max-w-[95%] md:max-w-[90%] space-y-4 font-['Manrope',sans-serif]">
-      {/* Recipe Preview Banner */}
-      {imagesEnabled ? (
-      <div className="relative w-full h-44 sm:h-56 rounded-2xl overflow-hidden shadow-xs border border-[#e2e3e1] bg-[#e8eae6]">
-        <CardImageWithSkeleton
-          src={recipe.imageUrl || GLOBAL_FALLBACK_FOOD_IMAGE}
-          alt={recipe.title}
-          fallbackSrc={GLOBAL_FALLBACK_FOOD_IMAGE}
-          containerClassName="w-full h-full relative"
-          imageClassName="w-full h-full object-cover"
-        />
-        <div className="absolute top-3 left-3 bg-[#163422]/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-xs flex items-center gap-1 z-20">
-          <Sparkles className="w-3 h-3 text-[#fdc65c]" />
-          <span>{recipe.dishCategory || 'Menu Sehat'}</span>
-        </div>
-      </div>
-      ) : (
+      {/* Recipe Category Chip (text-only recipe, no image) */}
       <div className="inline-flex items-center gap-1 bg-[#163422] text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
         <Sparkles className="w-3 h-3 text-[#fdc65c]" />
         <span>{recipe.dishCategory || 'Menu Sehat'}</span>
       </div>
-      )}
 
       {/* Main Title & Subtitle */}
       <div>

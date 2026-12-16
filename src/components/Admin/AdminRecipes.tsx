@@ -611,15 +611,7 @@ export const AdminRecipes: React.FC = () => {
                   className="w-full px-3 py-2 border border-[#c2c8c0] rounded-xl text-sm bg-white focus:outline-none focus:border-[#163422]"
                 />
               </label>
-              <label className="sm:col-span-2 space-y-1">
-                <span className="text-[11px] font-bold text-[#424843]">URL gambar</span>
-                <input
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="https://…"
-                  className="w-full px-3 py-2 border border-[#c2c8c0] rounded-xl text-xs font-mono bg-white focus:outline-none focus:border-[#163422]"
-                />
-              </label>
+
               <label className="space-y-1">
                 <span className="text-[11px] font-bold text-[#424843]">Target konsumen</span>
                 <input

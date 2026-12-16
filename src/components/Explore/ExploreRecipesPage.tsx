@@ -16,7 +16,6 @@ import {
   User,
 } from 'lucide-react';
 import { Recipe } from '../../types';
-import { GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
 import {
   EXPLORE_RECIPES_DATABASE,
   RECIPE_COLLECTIONS,
@@ -28,11 +27,9 @@ import {
   type RecipeStats,
 } from '../../lib/supabase';
 import {
-  CardImageWithSkeleton,
   CarouselCardSkeleton,
   GridRecipeCardSkeleton
 } from '../Common/CardSkeleton';
-import { useData } from '../../lib/dataContext';
 
 interface ExploreRecipesPageProps {
   onViewRecipe: (recipe: Recipe) => void;
@@ -74,7 +71,6 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
   const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   // Varian kartu tanpa gambar saat toggle admin off
-  const { imagesEnabled } = useData();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -493,71 +489,7 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
                       >
                         {/* Media Card Top */}
                         <div>
-                          {imagesEnabled ? (
-                          <div className="relative h-40 w-full overflow-hidden bg-[#e8eae6]">
-                            <CardImageWithSkeleton
-                              src={recipe.imageUrl || GLOBAL_FALLBACK_FOOD_IMAGE}
-                              alt={recipe.title}
-                              fallbackSrc={GLOBAL_FALLBACK_FOOD_IMAGE}
-                              containerClassName="w-full h-full relative"
-                              imageClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
-
-                          {/* Top Badges: Rank & Like */}
-                          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                            {/* Rank Badge */}
-                            <span
-                              className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wide shadow-xs flex items-center gap-1 backdrop-blur-xs ${
-                                rank === 1
-                                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white'
-                                  : rank === 2
-                                  ? 'bg-gradient-to-r from-slate-600 to-slate-700 text-white'
-                                  : rank === 3
-                                  ? 'bg-gradient-to-r from-amber-700 to-amber-800 text-white'
-                                  : 'bg-[#163422]/90 text-[#fdc65c]'
-                              }`}
-                            >
-                              {rank === 1 ? '🏆 #1' : rank === 2 ? '🥈 #2' : rank === 3 ? '🥉 #3' : `#${rank}`}
-                              <span className="font-bold">Favorit</span>
-                            </span>
-
-                            {/* Interactive Like Button */}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleToggleLike(recipe.id);
-                              }}
-                              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all backdrop-blur-md active:scale-90 cursor-pointer ${
-                                isLiked
-                                  ? 'bg-red-500 text-white shadow-xs'
-                                  : 'bg-black/40 text-white hover:bg-black/60'
-                              }`}
-                              title="Sukai Resep Ini"
-                            >
-                              <Heart
-                                className={`w-3.5 h-3.5 ${
-                                  isLiked ? 'fill-white text-white' : 'text-white'
-                                }`}
-                              />
-                              <span className="text-[11px] font-bold">
-                                {currentLikes >= 1000
-                                  ? `${(currentLikes / 1000).toFixed(1)}k`
-                                  : currentLikes}
-                              </span>
-                            </button>
-                          </div>
-
-                          {/* Bottom Overlay Info */}
-                          <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center text-white text-[11px] font-semibold pointer-events-none">
-                            <span className="flex items-center gap-1 bg-black/50 backdrop-blur-xs px-2 py-0.5 rounded-lg">
-                              <Clock className="w-3 h-3 text-[#fdc65c]" />
-                              {totalTime} Menit
-                            </span>
-                          </div>
-                          </div>
-                          ) : (
-                          /* Varian tanpa gambar: header info ringkas */
+                          
                           <div className="px-3.5 pt-3.5">
                             <div className="flex items-center justify-between gap-2">
                               <span
@@ -605,7 +537,6 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
                               </span>
                             </div>
                           </div>
-                          )}
 
                         {/* Content Info */}
                         <div className="p-3.5 space-y-2.5">
@@ -839,53 +770,7 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
                 >
                   {/* Card Media Header */}
                   <div>
-                    {imagesEnabled ? (
-                    <div className="relative h-32 xs:h-36 sm:h-48 md:h-52 w-full overflow-hidden bg-[#e8eae6]">
-                      <CardImageWithSkeleton
-                        src={recipe.imageUrl || GLOBAL_FALLBACK_FOOD_IMAGE}
-                        alt={recipe.title}
-                        fallbackSrc={GLOBAL_FALLBACK_FOOD_IMAGE}
-                        containerClassName="w-full h-full relative"
-                        imageClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 pointer-events-none" />
-
-                      {/* Top Badges */}
-                      <div className="absolute top-2 sm:top-3 left-2 sm:left-3 right-2 sm:right-3 flex items-center justify-between">
-                        <span className="bg-[#163422]/90 backdrop-blur-xs text-[#fdc65c] text-[9px] sm:text-[10px] font-extrabold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider shadow-xs truncate max-w-[70%]">
-                          {recipe.dishCategory}
-                        </span>
-
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleSaveRecipe(recipe);
-                          }}
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-transform active:scale-90 ${
-                            saved
-                              ? 'bg-[#163422] text-[#fdc65c]'
-                              : 'bg-black/40 text-white hover:bg-black/60'
-                          }`}
-                          aria-label={saved ? 'Hapus dari koleksi' : 'Simpan ke koleksi'}
-                          title={saved ? 'Hapus dari koleksi' : 'Simpan ke koleksi'}
-                        >
-                          <Bookmark
-                            className="w-3.5 h-3.5 sm:w-4 sm:h-4"
-                            fill={saved ? '#fdc65c' : 'none'}
-                          />
-                        </button>
-                      </div>
-
-                      {/* Bottom Info overlay on Image */}
-                      <div className="absolute bottom-2 sm:bottom-2.5 left-2 sm:left-3 right-2 sm:right-3 flex items-center justify-between text-white text-[10px] sm:text-xs font-semibold">
-                        <span className="flex items-center gap-1 bg-black/40 backdrop-blur-xs px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[10px] sm:text-[11px]">
-                          <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#fdc65c]" />
-                          {totalTime} Min
-                        </span>
-                      </div>
-                    </div>
-                    ) : (
-                    /* Varian tanpa gambar: badge + info di atas konten */
+                    
                     <div className="px-2.5 sm:px-4 pt-2.5 sm:pt-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="bg-[#163422]/90 text-[#fdc65c] text-[9px] sm:text-[10px] font-extrabold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider shadow-xs truncate max-w-[70%]">
@@ -917,7 +802,6 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
                         </span>
                       </div>
                     </div>
-                    )}
 
                     {/* Card Content Body */}
                     <div className="p-2.5 sm:p-4 space-y-2 sm:space-y-3">

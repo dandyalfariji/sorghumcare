@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Recipe } from '../../types';
-import { useData } from '../../lib/dataContext';
-import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
-import { getRecipeImage, GLOBAL_FALLBACK_FOOD_IMAGE, ingredientPlaceholder } from '../../data/imageAssets';
 import { getRecipeSlug } from '../../utils/slugify';
 import { getShareableUrl, RouteSlugs } from '../../utils/slugRouter';
 import { scaleAmountText } from '../../utils/amount';
@@ -72,9 +69,6 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
     setFavoriteState(isSaved);
   }, [isSaved]);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
-  const [recipeImageUrl, setRecipeImageUrl] = useState<string>(recipe.imageUrl || GLOBAL_FALLBACK_FOOD_IMAGE);
-  const [ingredientImages, setIngredientImages] = useState<Record<number, string>>({});
-  const { imagesEnabled } = useData();
   // Save = koleksi pribadi; Like + rating = apresiasi publik agregat.
   const [likeCount, setLikeCount] = useState(0);
   const [liked, setLiked] = useState(false);
@@ -109,20 +103,6 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
     return () => { cancelled = true; };
   }, [recipe.id]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const updateRecipeImage = async () => {
-      // Jangan timpa foto resep yang sudah tersimpan dengan hasil pencarian baru.
-      if (recipe.imageUrl) {
-        setRecipeImageUrl(recipe.imageUrl);
-        return;
-      }
-      const img = await getRecipeImage(recipe.title, recipe.category);
-      if (!cancelled) setRecipeImageUrl(img);
-    };
-    void updateRecipeImage();
-    return () => { cancelled = true; };
-  }, [recipe.imageUrl, recipe.title, recipe.category]);
 
   const scaleAmount = (amount: string, multiplier: number) => scaleAmountText(amount, multiplier);
 
@@ -297,39 +277,7 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
 
         {/* Recipe Hero Section */}
         <section className="space-y-4">
-          {imagesEnabled ? (
-          <div className="relative w-full h-64 md:h-96 rounded-2xl overflow-hidden shadow-[0px_4px_12px_rgba(45,75,55,0.08)] border border-[rgba(45,75,55,0.1)]">
-            <img
-              data-food
-              alt={recipe.title}
-              className="w-full h-full object-cover"
-              src={recipeImageUrl}
-              referrerPolicy="no-referrer"
-              loading="eager"
-              fetchPriority="high"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = ingredientPlaceholder(recipe.title);
-              }}
-            />
-
-            {/* Overlay Nutritional Badges */}
-            <div className="absolute bottom-4 left-4 flex flex-wrap gap-2">
-              <div className="bg-[#2d4b37]/90 text-[#99baa1] px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 backdrop-blur-sm shadow-xs">
-                <span className="material-symbols-outlined text-[14px]">eco</span>
-                <span>High Fiber</span>
-              </div>
-              <div className="bg-[#fdc65c]/90 text-[#745200] px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 backdrop-blur-sm shadow-xs">
-                <span className="material-symbols-outlined text-[14px]">bolt</span>
-                <span>Sustained Energy</span>
-              </div>
-              <div className="bg-[#163422]/90 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 backdrop-blur-sm shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#fdc65c]" />
-                <span>Bebas Gluten</span>
-              </div>
-            </div>
-          </div>
-          ) : (
-          /* Varian tanpa gambar: badge nutrisi inline */
+          {/* Varian tanpa gambar: badge nutrisi inline */}
           <div className="flex flex-wrap gap-2">
             <div className="bg-[#2d4b37] text-[#99baa1] px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-xs">
               <span className="material-symbols-outlined text-[14px]">eco</span>
@@ -344,7 +292,6 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
               <span>Bebas Gluten</span>
             </div>
           </div>
-          )}
 
           <div className="flex flex-col gap-3 pt-1">
             <div className="max-w-3xl">
