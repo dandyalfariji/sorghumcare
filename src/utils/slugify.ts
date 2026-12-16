@@ -23,15 +23,15 @@ export function slugify(text: string): string {
 export const RECIPE_SLUG_MAP: Record<string, string> = {
   'healthy-bowl-sorghum': 'sorghum-power-bowl',
   'pancakes-sorghum': 'pancakes-sorghum-gluten-free',
-  'nasi-goreng-sorgum-sd': 'nasi-goreng-sorgum-ceria-sd-edition',
-  'recipe-sd-1': 'nasi-goreng-sorgum-ceria-sd-edition',
-  'roti-tawar-sorgum': 'roti-tawar-biji-sorgum-artisanal',
-  'bubur-manado-sorgum': 'bubur-tinutuan-sorgum-manado',
-  'risotto-jamur-sorgum': 'risotto-jamur-liar-sorgum-creamy',
-  'cookies-cokelat-sorgum': 'cookies-keping-cokelat-sorgum',
-  'cendol-sorgum-nangka': 'es-cendol-sorgum-nangka-gula-aren',
-  'bolu-kukus-pandan-sorgum': 'bolu-kukus-pandan-sorgum-mekar',
-  'sup-jagung-sorgum': 'sup-krim-jagung-sorgum-hangat',
+  'nasi-goreng-sorghum-sd': 'nasi-goreng-sorghum-ceria-sd-edition',
+  'recipe-sd-1': 'nasi-goreng-sorghum-ceria-sd-edition',
+  'roti-tawar-sorghum': 'roti-tawar-biji-sorghum-artisanal',
+  'bubur-manado-sorghum': 'bubur-tinutuan-sorghum-manado',
+  'risotto-jamur-sorghum': 'risotto-jamur-liar-sorghum-creamy',
+  'cookies-cokelat-sorghum': 'cookies-keping-cokelat-sorghum',
+  'cendol-sorghum-nangka': 'es-cendol-sorghum-nangka-gula-aren',
+  'bolu-kukus-pandan-sorghum': 'bolu-kukus-pandan-sorghum-mekar',
+  'sup-jagung-sorghum': 'sup-krim-jagung-sorghum-hangat',
 };
 
 /**
@@ -96,9 +96,9 @@ export function findRecipeBySlug(slug: string, customRecipes: Recipe[] = []): Re
  * Known fixed slugs for all tutorial videos.
  */
 export const TUTORIAL_SLUG_MAP: Record<string, string> = {
-  'tut-1': 'cara-merendam-biji-sorgum',
+  'tut-1': 'cara-merendam-biji-sorghum',
   'tut-2': 'rasio-air-masak-pulen',
-  'tut-3': 'tepung-sorgum-bebas-gluten',
+  'tut-3': 'tepung-sorghum-bebas-gluten',
 };
 
 /**

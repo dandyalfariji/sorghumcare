@@ -35,6 +35,10 @@ import { HomePage } from './components/Home/HomePage';
 import { ExploreRecipesPage } from './components/Explore/ExploreRecipesPage';
 import { ProfilePage } from './components/Profile/ProfilePage';
 import { LearnPage } from './components/Learn/LearnPage';
+import { ArticlesPage } from './components/Content/ArticlesPage';
+import { CatalogPage } from './components/Content/CatalogPage';
+import { CatalogProductPage } from './components/Content/CatalogProductPage';
+import { PRODUCT_CATALOG } from './data/contentData';
 import { BottomNavBar, AppTab } from './components/Navigation/BottomNavBar';
 
 import { AdminGuard } from './components/Admin/AdminGuard';
@@ -47,6 +51,7 @@ import { AdminUsers } from './components/Admin/AdminUsers';
 import { AdminReviews } from './components/Admin/AdminReviews';
 import { AdminAuditLog } from './components/Admin/AdminAuditLog';
 import { AdminSettings } from './components/Admin/AdminSettings';
+import { AdminArticles } from './components/Admin/AdminArticles';
 
 import { WizardProgressBar } from './components/Wizard/WizardProgressBar';
 import { WizardStep1 } from './components/Wizard/WizardStep1';
@@ -292,7 +297,7 @@ export default function App() {
   const [wizardData, setWizardData] = useState<WizardFormData>({
     targetConsumers: ['anak_sd'],
     dishCategory: 'makanan_berat',
-    selectedIngredientIds: ['biji_sorgum'],
+    selectedIngredientIds: ['biji_sorghum'],
     customIngredients: [],
     prepTimeLimit: 'Maks 30 Menit',
   });
@@ -419,6 +424,10 @@ export default function App() {
       } else if (parsed.routeType === 'belajar') {
         setCurrentTab('belajar');
         setLearnRoute({ section: parsed.slug, itemId: parsed.subSlug });
+      } else if (parsed.routeType === 'articles' || parsed.routeType === 'catalog' || parsed.routeType === 'catalogProduct') {
+        // Gunakan tab hasil parser route agar indikator navbar mengikuti halaman
+        // Artikel/Katalog, bukan kembali ke Home.
+        setCurrentTab(parsed.tab);
       } else if (parsed.routeType === 'profile') {
         setCurrentTab('profile');
         setProfileList(parsed.slug === 'saved' || parsed.slug === 'posted' ? parsed.slug : null);
@@ -464,6 +473,10 @@ export default function App() {
       navigateToSlug(RouteSlugs.explore());
     } else if (tab === 'belajar') {
       navigateToSlug(RouteSlugs.belajar());
+    } else if (tab === 'articles') {
+      navigateToSlug(RouteSlugs.articles());
+    } else if (tab === 'catalog') {
+      navigateToSlug(RouteSlugs.catalog());
     } else if (tab === 'profile') {
       navigateToSlug(RouteSlugs.profile());
     } else {
@@ -544,6 +557,8 @@ export default function App() {
     if (tab === 'generate') return RouteSlugs.generate();
     if (tab === 'explore') return RouteSlugs.explore();
     if (tab === 'belajar') return RouteSlugs.belajar();
+    if (tab === 'articles') return RouteSlugs.articles();
+    if (tab === 'catalog') return RouteSlugs.catalog();
     if (tab === 'profile') return RouteSlugs.profile();
     return RouteSlugs.home();
   };
@@ -1268,6 +1283,7 @@ export default function App() {
             <AdminAuditLog currentUserName={profileName || googleDisplayName} />
           )}
           {adminSection === 'pengaturan' && <AdminSettings />}
+          {adminSection === 'artikel' && <AdminArticles />}
         </AdminLayout>
       </AdminGuard>
     );
@@ -1302,7 +1318,23 @@ export default function App() {
         />
       ) : (
         <>
-          {currentTab === 'home' && (
+          {currentRoute.routeType === 'articles' && (
+            <ArticlesPage
+              slug={currentRoute.slug}
+              onBack={() => handleSelectTab('home')}
+            />
+          )}
+
+          {currentRoute.routeType === 'catalogProduct' && currentRoute.slug && (() => {
+            const product = PRODUCT_CATALOG.find((item) => item.id === currentRoute.slug);
+            return product ? <CatalogProductPage product={product} onBack={() => handleSelectTab('catalog')} /> : <CatalogPage onBack={() => handleSelectTab('home')} onOpenProduct={(id) => navigateToSlug(RouteSlugs.catalogProduct(id))} />;
+          })()}
+
+          {currentRoute.routeType === 'catalog' && (
+            <CatalogPage onBack={() => handleSelectTab('home')} onOpenProduct={(id) => navigateToSlug(RouteSlugs.catalogProduct(id))} />
+          )}
+
+          {currentTab === 'home' && currentRoute.routeType !== 'articles' && currentRoute.routeType !== 'catalog' && currentRoute.routeType !== 'catalogProduct' && (
             <HomePage
               onOpenProfile={() => {
                 setSelectedRecipeDetail(null);
@@ -1316,11 +1348,21 @@ export default function App() {
                 handleSetWizardStep(1);
               }}
               onOpenLearn={() => handleSelectTab('belajar')}
+              onOpenArticles={() => navigateToSlug(RouteSlugs.articles())}
+              onOpenCatalog={() => navigateToSlug(RouteSlugs.catalog())}
               isGoogleUser={isGoogleUser}
               hasAccount={hasAccount}
               googleDisplayName={googleDisplayName}
               googleAvatarUrl={googleAvatarUrl}
             />
+          )}
+
+          {currentTab === 'articles' && currentRoute.routeType !== 'articles' && (
+            <ArticlesPage slug={currentRoute.slug} onBack={() => handleSelectTab('home')} />
+          )}
+
+          {currentTab === 'catalog' && currentRoute.routeType !== 'catalog' && currentRoute.routeType !== 'catalogProduct' && (
+            <CatalogPage onBack={() => handleSelectTab('home')} onOpenProduct={(id) => navigateToSlug(RouteSlugs.catalogProduct(id))} />
           )}
 
           {currentTab === 'belajar' && (
@@ -1573,7 +1615,7 @@ export default function App() {
                             {/* Suggestions Grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto w-full mb-8">
                               <button
-                                onClick={() => handleSendMessage('Gluten-free sorghum pancakes dengan madu')}
+                                onClick={() => handleSendMessage('Gluten-free sorgum pancakes dengan madu')}
                                 className="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-[#f4f4f2] border border-[#c2c8c0]/60 hover:border-[#163422]/50 text-left transition-all shadow-xs group cursor-pointer"
                               >
                                 <span className="w-9 h-9 rounded-xl bg-[#cbebc3]/40 text-[#163422] flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -1598,7 +1640,7 @@ export default function App() {
                                 </span>
                                 <div className="min-w-0">
                                   <span className="font-bold text-xs sm:text-sm text-[#163422] block truncate">
-                                    Sorghum bread recipe
+                                    Sorgum bread recipe
                                   </span>
                                   <span className="text-[11px] text-[#727972] block truncate">
                                     Roti rustic kaya serat

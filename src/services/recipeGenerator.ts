@@ -732,7 +732,7 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
   }
 
   if (dishCategory === 'minuman_nutrisi') {
-    const title = 'Sorghum Milkshake Susu Nabati Kurma';
+    const title = 'Sorgum Milkshake Susu Nabati Kurma';
     return {
       id: `recipe-${Date.now()}`,
       slug: slugify(title),

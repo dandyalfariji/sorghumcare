@@ -250,7 +250,7 @@ export const COMMON_MISTAKES: CommonMistake[] = [
 export function detectSorghumForms(recipe: Recipe): SorghumForm[] {
   const sorghumLines = (recipe.ingredients || [])
     .map((i) => (i.name || '').toLowerCase())
-    .filter((name) => /sorgum|sorghum/.test(name));
+    .filter((name) => /sorghum|sorghum/.test(name));
 
   // Tiap baris bahan = satu olahan; urutan mengikuti bahan, jadi yang pertama adalah olahan utama.
   const ids = new Set(

@@ -139,7 +139,7 @@ export function isUuid(value: string | null | undefined): boolean {
 
 /**
  * Petakan ID resep apa pun (uuid DB, slug, atau kode seed seperti
- * `nasi-goreng-sorgum-sd`) menjadi uuid baris `recipes`.
+ * `nasi-goreng-sorghum-sd`) menjadi uuid baris `recipes`.
  *
  * WAJIB dipakai sebelum menyentuh tabel yang punya foreign key ke
  * `recipes(id)` — `recipe_likes`, `recipe_reviews`, `saved_recipes`,
@@ -1076,7 +1076,7 @@ export async function updateProfileName(fullName: string): Promise<boolean> {
 }
 
 /* ================================================================== *
- *  USER STATS — Sorghum Impact & Day Streak
+ *  USER STATS — Sorgum Impact & Day Streak
  * ================================================================== */
 
 export interface UserStats {
@@ -1109,7 +1109,7 @@ export async function fetchUserStats(): Promise<UserStats> {
   const sessionCount = (sessionsRes.data?.length || 0);
   const commentCount = (commentsRes.data?.length || 0);
 
-  // Sorghum Impact: engagement score
+  // Sorgum Impact: engagement score
   // saved=10, generated recipe session=50, comment=20
   const sorghumImpact = savedCount * 10 + sessionCount * 50 + commentCount * 20;
 

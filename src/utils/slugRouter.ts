@@ -19,7 +19,10 @@ export type AppRouteType =
   | 'tutorial' 
   | 'search'
   | 'admin'
-  | 'belajar';
+  | 'belajar'
+  | 'articles'
+  | 'catalog'
+  | 'catalogProduct';
 
 export interface ParsedRoute {
   routeType: AppRouteType;
@@ -45,6 +48,7 @@ export const ADMIN_SECTIONS = [
   'ulasan',
   'aktivitas',
   'pengaturan',
+  'artikel',
 ] as const;
 
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
@@ -196,7 +200,18 @@ export function parseRoute(path: string): ParsedRoute {
     };
   }
 
-  // 10. Belajar (/belajar, /belajar/:section, /belajar/:section/:id)
+  // 10. Artikel (/artikel, /artikel/:slug)
+  if (first === 'artikel' || first === 'articles') {
+    return { routeType: 'articles', slug: second || undefined, tab: 'articles' };
+  }
+
+  // 11. Katalog produk (/katalog, /katalog/:slug)
+  if (first === 'katalog' || first === 'catalog') {
+    if (second) return { routeType: 'catalogProduct', slug: second, tab: 'catalog' };
+    return { routeType: 'catalog', tab: 'catalog' };
+  }
+
+  // 12. Belajar (/belajar, /belajar/:section, /belajar/:section/:id)
   if (first === 'belajar') {
     return {
       routeType: 'belajar',
@@ -257,6 +272,9 @@ export const RouteSlugs = {
   search: () => '/search',
   belajar: (section?: string, id?: string) =>
     ['/belajar', section, id].filter(Boolean).join('/'),
+  articles: (slug?: string) => ['/artikel', slug].filter(Boolean).join('/'),
+  catalog: () => '/katalog',
+  catalogProduct: (slug: string) => `/katalog/${slug}`,
   admin: () => '/admin',
 };
 

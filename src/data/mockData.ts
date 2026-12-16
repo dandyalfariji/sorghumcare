@@ -63,14 +63,14 @@ export const DISH_CATEGORIES: DishCategoryOption[] = [
 
 export const DEFAULT_INGREDIENTS: IngredientItem[] = [
   {
-    id: 'biji_sorgum',
+    id: 'biji_sorghum',
     name: 'Biji Sorgum',
     category: 'utama',
     iconName: 'grain',
     unit: '1 porsi (100g)',
   },
   {
-    id: 'tepung_sorgum',
+    id: 'tepung_sorghum',
     name: 'Tepung Sorgum',
     category: 'utama',
     iconName: 'blur_on',
@@ -159,7 +159,7 @@ export function getIngredientSearchTerms(id: string): string[] {
   const found = DEFAULT_INGREDIENTS.find(i => i.id === id);
   if (!found) return [id.toLowerCase()];
   const terms = [found.name.toLowerCase(), id.replace(/_/g, ' ').toLowerCase()];
-  // Add partial matches: "biji_sorgum" -> ["biji", "sorgum"]
+  // Add partial matches: "biji_sorghum" -> ["biji", "sorgum"]
   id.split('_').forEach(w => { if (w.length > 2) terms.push(w.toLowerCase()); });
   return [...new Set(terms)];
 }
@@ -167,8 +167,8 @@ export function getIngredientSearchTerms(id: string): string[] {
 
 // Initial featured recipe matching the mockup exactly
 export const INITIAL_FEATURED_RECIPE: Recipe = {
-  id: 'nasi-goreng-sorgum-sd',
-  slug: 'nasi-goreng-sorgum-ceria-sd-edition',
+  id: 'nasi-goreng-sorghum-sd',
+  slug: 'nasi-goreng-sorghum-ceria-sd-edition',
   title: 'Nasi Goreng Sorgum Ceria (SD Edition)',
   subtitle: 'Tentu! Ini resep bergizi, lezat, dan sangat terjangkau untuk bekal sekolah:',
   targetAge: 'Anak Sekolah (6-12 thn)',
@@ -234,7 +234,7 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
     recipe: {
       id: 'pancakes-sorghum',
       slug: 'pancakes-sorghum-gluten-free',
-      title: 'Sorghum Pancakes Bebas Gluten',
+      title: 'Sorgum Pancakes Bebas Gluten',
       subtitle: 'Pancake lembut mengenyangkan dari tepung sorgum dengan madu kelapa murni.',
       targetAge: 'Balita & Anak Sekolah',
       dishCategory: 'Camilan Sehat',
@@ -287,8 +287,8 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
     isFavorite: false,
     recipe: {
       id: 'rustic-loaf-sorghum',
-      slug: 'roti-tawar-biji-sorgum-artisanal',
-      title: 'Rustic Sorghum Loaf Bread',
+      slug: 'roti-tawar-biji-sorghum-artisanal',
+      title: 'Rustic Sorgum Loaf Bread',
       subtitle: 'Roti tawar artisanal kaya serat bertekstur padat lembut tanpa terigu gandum.',
       targetAge: 'Remaja & Dewasa',
       dishCategory: 'Makanan Berat',
@@ -393,7 +393,7 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
 
 export const RECENT_CHAT_TOPICS = [
   { id: 'chat-1', title: 'Gluten-free pancakes', time: '10:42 AM', preview: 'Resep pancake sorgum lembut untuk sarapan balita' },
-  { id: 'chat-2', title: 'Sorghum bread recipe', time: 'Kemarin', preview: 'Roti tawar sorgum tanpa ragi terigu' },
+  { id: 'chat-2', title: 'Sorgum bread recipe', time: 'Kemarin', preview: 'Roti tawar sorgum tanpa ragi terigu' },
   { id: 'chat-3', title: 'Low GI dinner ideas', time: '2 hari lalu', preview: 'Menu makan malam ramah gula darah' },
   { id: 'chat-4', title: 'Nasi Goreng Sorgum SD', time: 'Hari ini', preview: 'Resep bekal anak SD' },
 ];

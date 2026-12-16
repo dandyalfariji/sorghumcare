@@ -12,7 +12,7 @@ interface SearchModalProps {
 }
 
 /** Kata kunci tambahan (Indonesia/Inggris) per kategori hidangan. Judul resep di
- *  database sebagian berbahasa Inggris ("Rustic Sorghum Loaf Bread"), sehingga
+ *  database sebagian berbahasa Inggris ("Rustic Sorgum Loaf Bread"), sehingga
  *  pencarian "roti" dulu kosong walau resepnya ada. */
 const CATEGORY_ALIASES: Record<string, string[]> = {
   makanan_berat: ['berat', 'utama', 'nasi', 'rice', 'main course', 'makan siang', 'makan malam', 'lauk', 'bubur'],

@@ -60,7 +60,7 @@ export interface ShowcaseRecipeItem {
 export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
   {
     id: 'fav-1',
-    title: 'Sorghum Power Bowl',
+    title: 'Sorgum Power Bowl',
     categoryTag: 'High Fiber',
     timeTag: '15 Min',
     imageUrl: FOOD_IMAGES.buddhaBowl,
@@ -83,7 +83,7 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     timeTag: '15 Min',
     imageUrl: FOOD_IMAGES.nasiGoreng,
     isFavorite: true,
-    recipeId: 'nasi-goreng-sorgum-sd',
+    recipeId: 'nasi-goreng-sorghum-sd',
   },
   {
     id: 'fav-4',
@@ -313,7 +313,7 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
 export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
   {
     id: 'comm-1',
-    title: 'Spiced Sorghum Salad',
+    title: 'Spiced Sorgum Salad',
     description: 'Campuran segar biji sorgum, mentimun renyah, mint, dan saus perasan lemon zesty kaya vitamin.',
     tag: 'High Protein',
     rating: 4.8,
@@ -324,7 +324,7 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
   },
   {
     id: 'comm-2',
-    title: 'Sorghum Mushroom Risotto',
+    title: 'Sorgum Mushroom Risotto',
     description: 'Alternatif risotto super creamy menggunakan butiran sorgum bertekstur al dente lembut.',
     tag: 'Low GI',
     rating: 4.9,
@@ -335,7 +335,7 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
   },
   {
     id: 'comm-3',
-    title: 'Fluffy Sorghum Honey Pancakes',
+    title: 'Fluffy Sorgum Honey Pancakes',
     description: 'Pancake emas manis alami dengan saus kelapa murni dan taburan almond panggang.',
     tag: 'Gluten Free',
     rating: 4.9,
@@ -346,7 +346,7 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
   },
   {
     id: 'comm-4',
-    title: 'Artisanal Sorghum Bread Loaf',
+    title: 'Artisanal Sorgum Bread Loaf',
     description: 'Roti artisan harum berkulit renyah dari 100% tepung sorgum murni kaya serat pangan.',
     tag: 'Dietary Fiber',
     rating: 4.8,
@@ -390,7 +390,7 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
   },
   {
     id: 'comm-8',
-    title: 'Sorghum Buddha Power Bowl',
+    title: 'Sorgum Buddha Power Bowl',
     description: 'Mangkuk nutrisi lengkap dengan alpukat, edamame, wortel serut, dan saus wijen sangrai.',
     tag: 'Superfood',
     rating: 4.9,
@@ -511,7 +511,7 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
 export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
   {
     id: 'new-1',
-    title: 'Sorghum Poke Bowl Salmon Mayo',
+    title: 'Sorgum Poke Bowl Salmon Mayo',
     description: 'Kreasi terbaru perpaduan sorgum pulen dengan potongan salmon segar, nori, dan edamame.',
     tag: 'Kreasi Baru',
     rating: 5.0,
@@ -616,8 +616,8 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
 ];
 
 export const DAILY_TIPS = [
-  'Soaking sorghum overnight can reduce cooking time by up to 50% and improve nutrient absorption.',
-  'Sorghum contains 3x more calcium and 4x more iron compared to polished white rice.',
+  'Soaking sorgum overnight can reduce cooking time by up to 50% and improve nutrient absorption.',
+  'Sorgum contains 3x more calcium and 4x more iron compared to polished white rice.',
   'Biji sorgum yang telah disangrai dapat diseduh menjadi teh herbal aromatik bebas kafein yang kaya antioksidan.',
   'Tepung sorgum memiliki indeks glikemik rendah (Low GI), membantu pelepasan energi stabil tanpa lonjakan gula darah.',
 ];

@@ -18,8 +18,8 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
   INITIAL_SAVED_RECIPES[2].recipe, // healthy-bowl-sorghum
   {
     id: 'sorghum-mushroom-risotto',
-    slug: 'risotto-jamur-liar-sorgum-creamy',
-    title: 'Sorghum Mushroom Creamy Risotto',
+    slug: 'risotto-jamur-liar-sorghum-creamy',
+    title: 'Sorgum Mushroom Creamy Risotto',
     subtitle: 'Alternatif risotto bebas gluten dengan biji sorgum pulen kenyal, jamur champignon, dan kaldu gurih nabati.',
     targetAge: 'Remaja, Dewasa & Lansia',
     dishCategory: 'Makanan Berat',
@@ -73,8 +73,8 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T11:00:00Z',
   },
   {
-    id: 'bubur-manado-tinutuan-sorgum',
-    slug: 'bubur-tinutuan-sorgum-manado',
+    id: 'bubur-manado-tinutuan-sorghum',
+    slug: 'bubur-tinutuan-sorghum-manado',
     title: 'Tinutuan Bubur Sayur Sorgum Manado',
     subtitle: 'Kreasi bubur Manado tradisional kaya serat dari biji sorgum pulen berpadu labu kuning, kangkung, dan jagung manis.',
     targetAge: 'Semua Usia (Balita - Lansia)',
@@ -130,8 +130,8 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
   },
   {
     id: 'sorghum-cookies-chocochip',
-    slug: 'cookies-keping-cokelat-sorgum',
-    title: 'Crunchy Sorghum Chocochip Cookies',
+    slug: 'cookies-keping-cokelat-sorghum',
+    title: 'Crunchy Sorgum Chocochip Cookies',
     subtitle: 'Kue kering renyah bebas terigu dari tepung sorgum dengan dark chocolate chips dan aroma gula kelapa harum.',
     targetAge: 'Anak Sekolah & Remaja',
     dishCategory: 'Camilan Sehat',
@@ -184,8 +184,8 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T16:00:00Z',
   },
   {
-    id: 'es-cendol-dawet-sorgum',
-    slug: 'es-cendol-sorgum-nangka-gula-aren',
+    id: 'es-cendol-dawet-sorghum',
+    slug: 'es-cendol-sorghum-nangka-gula-aren',
     title: 'Es Dawet Cendol Tepung Sorgum Sehat',
     subtitle: 'Minuman segar tradisional dengan cendol kenyal dari tepung sorgum, santan kelapa murni, dan sirup nira aren organik.',
     targetAge: 'Semua Usia',
@@ -233,8 +233,8 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T17:30:00Z',
   },
   {
-    id: 'bolu-kukus-sorgum-gula-aren',
-    slug: 'bolu-kukus-pandan-sorgum-mekar',
+    id: 'bolu-kukus-sorghum-gula-aren',
+    slug: 'bolu-kukus-pandan-sorghum-mekar',
     title: 'Bolu Kukus Mekar Sorgum & Pandan Aren',
     subtitle: 'Bolu kukus super empuk dan mekar sempurna dibuat dari 100% tepung sorgum bebas gluten beraroma pandan alami.',
     targetAge: 'Semua Usia',
@@ -282,9 +282,9 @@ export const EXPLORE_RECIPES_DATABASE: Recipe[] = [
     createdAt: '2026-08-25T18:00:00Z',
   },
   {
-    id: 'sup-krim-sorgum-jagung',
-    slug: 'sup-krim-jagung-sorgum-hangat',
-    title: 'Creamy Sorghum & Sweet Corn Chowder',
+    id: 'sup-krim-sorghum-jagung',
+    slug: 'sup-krim-jagung-sorghum-hangat',
+    title: 'Creamy Sorgum & Sweet Corn Chowder',
     subtitle: 'Sup hangat kental menenangkan dengan butiran biji sorgum kenyal, jagung manis pipil, dan wortel dadu kaya serat.',
     targetAge: 'Balita, Anak Sekolah & Lansia',
     dishCategory: 'Makanan Berat',
@@ -346,7 +346,7 @@ export const RECIPE_COLLECTIONS: RecipeCollection[] = [
     subtitle: 'Paket menu hemat biaya, tinggi serat, dan bebas gluten untuk bekal sekolah anak SD & SMP.',
     badge: 'Program Makan Bergizi Gratis',
     color: 'from-[#163422] to-[#2d4b37]',
-    recipeIds: ['nasi-goreng-sorgum-sd', 'sup-krim-sorgum-jagung', 'sorghum-cookies-chocochip'],
+    recipeIds: ['nasi-goreng-sorghum-sd', 'sup-krim-sorghum-jagung', 'sorghum-cookies-chocochip'],
   },
   {
     id: 'low-gi-diabetes',
@@ -354,7 +354,7 @@ export const RECIPE_COLLECTIONS: RecipeCollection[] = [
     subtitle: 'Karbohidrat kompleks pengontrol gula darah stabil untuk santapan harian tanpa rasa khawatir.',
     badge: 'Ramah Gula Darah',
     color: 'from-[#7c5800] to-[#5e4200]',
-    recipeIds: ['healthy-bowl-sorghum', 'sorghum-mushroom-risotto', 'bubur-manado-tinutuan-sorgum'],
+    recipeIds: ['healthy-bowl-sorghum', 'sorghum-mushroom-risotto', 'bubur-manado-tinutuan-sorghum'],
   },
   {
     id: 'baking-gluten-free',
@@ -362,7 +362,7 @@ export const RECIPE_COLLECTIONS: RecipeCollection[] = [
     subtitle: 'Kreasi roti, pancake, dan kudapan manis 100% dari tepung sorgum superfood nusantara.',
     badge: '100% Gluten-Free',
     color: 'from-[#304b2e] to-[#163422]',
-    recipeIds: ['pancakes-sorghum', 'rustic-loaf-sorghum', 'bolu-kukus-sorgum-gula-aren'],
+    recipeIds: ['pancakes-sorghum', 'rustic-loaf-sorghum', 'bolu-kukus-sorghum-gula-aren'],
   },
 ];
 
@@ -386,7 +386,7 @@ export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   },
   {
     rank: 2,
-    recipe: INITIAL_SAVED_RECIPES[0].recipe, // Fluffy Sorghum Berry Pancake
+    recipe: INITIAL_SAVED_RECIPES[0].recipe, // Fluffy Sorgum Berry Pancake
     likesCount: 1450,
     rating: 4.9,
     reviewsCount: 280,
@@ -394,7 +394,7 @@ export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   },
   {
     rank: 3,
-    recipe: EXPLORE_RECIPES_DATABASE[4], // Sorghum Mushroom Creamy Risotto
+    recipe: EXPLORE_RECIPES_DATABASE[4], // Sorgum Mushroom Creamy Risotto
     likesCount: 1280,
     rating: 4.8,
     reviewsCount: 210,
@@ -410,7 +410,7 @@ export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   },
   {
     rank: 5,
-    recipe: EXPLORE_RECIPES_DATABASE[6], // Crunchy Sorghum Chocochip Cookies
+    recipe: EXPLORE_RECIPES_DATABASE[6], // Crunchy Sorgum Chocochip Cookies
     likesCount: 940,
     rating: 4.9,
     reviewsCount: 178,
@@ -426,7 +426,7 @@ export const MOST_LIKED_RECIPES: MostLikedRecipeItem[] = [
   },
   {
     rank: 7,
-    recipe: EXPLORE_RECIPES_DATABASE[9], // Creamy Sorghum & Sweet Corn Chowder
+    recipe: EXPLORE_RECIPES_DATABASE[9], // Creamy Sorgum & Sweet Corn Chowder
     likesCount: 760,
     rating: 4.8,
     reviewsCount: 115,

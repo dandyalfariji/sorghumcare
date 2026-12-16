@@ -216,7 +216,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     }
     // Resolusi lewat helper bersama `resolveRecipeId` yang memetakan
     // slug/source_id -> uuid. Versi lama di sini mencari `.eq('slug', recipeSlug)`
-    // saja; untuk resep bawaan (source_id seperti `nasi-goreng-sorgum-sd`) slug
+    // saja; untuk resep bawaan (source_id seperti `nasi-goreng-sorghum-sd`) slug
     // tidak cocok, sehingga `resolvedId` tetap berisi source_id dan setiap muat
     // halaman detail mengirim GET recipe_comments dengan nilai non-uuid -> 400
     // (PostgREST 22P02).
