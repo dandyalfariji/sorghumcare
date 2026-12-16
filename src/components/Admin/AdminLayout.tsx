@@ -4,6 +4,8 @@ import {
   MessageSquare,
   Flag,
   BookOpen,
+  Package,
+  Sparkles,
   Star,
   Users,
   History,
@@ -54,6 +56,8 @@ export function AdminLayout({ children, active = 'dashboard', loading = false }:
     { id: 'aktivitas', label: 'Aktivitas', icon: History },
     { id: 'pengaturan', label: 'Pengaturan', icon: Settings },
     { id: 'artikel', label: 'Artikel', icon: BookOpen },
+    { id: 'katalog', label: 'Katalog', icon: Package },
+    { id: 'landing', label: 'Landing Page', icon: Sparkles },
   ]
 
   // Sebelum peran diketahui, JANGAN render menu apa pun. Sebelumnya seluruh

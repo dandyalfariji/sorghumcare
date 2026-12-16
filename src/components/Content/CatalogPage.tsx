@@ -1,17 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, Leaf, Package } from 'lucide-react';
-import { PRODUCT_CATALOG } from '../../data/contentData';
+import { useCatalog } from '../../lib/useContentConfig';
 
 export function CatalogPage({ onBack, onOpenProduct }: { onBack: () => void; onOpenProduct: (id: string) => void }) {
-  const categories = ['Semua', ...Array.from(new Set(PRODUCT_CATALOG.map((product) => product.category)))];
+  const { catalog } = useCatalog();
+  const categories = ['Semua', ...Array.from(new Set(catalog.map((product) => product.category)))];
   const [activeCategory, setActiveCategory] = useState('Semua');
   const visibleProducts = useMemo(
     () => activeCategory === 'Semua'
-      ? PRODUCT_CATALOG
-      : PRODUCT_CATALOG.filter((product) => product.category === activeCategory),
-    [activeCategory],
+      ? catalog
+      : catalog.filter((product) => product.category === activeCategory),
+    [catalog, activeCategory],
   );
-  const featured = PRODUCT_CATALOG[0];
+  const featured = catalog[0];
 
   return (
     <div className="min-h-screen bg-[#F9F9F7] px-5 md:px-8 py-8 pb-28 text-[#1A1C1B]">

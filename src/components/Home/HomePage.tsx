@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { ArrowRight, BookOpen, ChevronRight, Leaf, Sparkles, Sprout, UtensilsCrossed } from 'lucide-react';
 import { Recipe } from '../../types';
 import { useData } from '../../lib/dataContext';
-import { ARTICLE_SEEDS, PRODUCT_CATALOG } from '../../data/contentData';
+import { useArticles, useCatalog, useLanding } from '../../lib/useContentConfig';
 import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
 import { BrandMark } from '../BrandMark';
 
@@ -15,6 +15,7 @@ interface HomePageProps {
   onStartGenerator: () => void;
   onOpenLearn?: () => void;
   onOpenArticles?: () => void;
+  onOpenArticle?: (slug: string) => void;
   onOpenCatalog?: () => void;
   isGoogleUser?: boolean;
   hasAccount?: boolean;
@@ -23,12 +24,15 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
-  onOpenProfile, onOpenSearch, onViewRecipe, onStartGenerator, onOpenArticles, onOpenCatalog,
+  onOpenProfile, onOpenSearch, onViewRecipe, onStartGenerator, onOpenArticles, onOpenArticle, onOpenCatalog,
   hasAccount = false, googleDisplayName,
 }) => {
   const { recipes, ready, imagesEnabled } = useData();
   const previews = useMemo(() => recipes.slice(0, 4), [recipes]);
-  const articles = ARTICLE_SEEDS.slice(0, 3);
+  const { articles: allArticles } = useArticles();
+  const { catalog } = useCatalog();
+  const { landing } = useLanding();
+  const articles = useMemo(() => allArticles.filter((article) => article.published).slice(0, 3), [allArticles]);
   return (
     <div className="min-h-screen bg-[#f2f6ec] text-[#1A1C1B] pb-24 font-['Manrope',sans-serif]">
       <header className="sticky top-0 z-40 bg-[#F9F9F7]/95 backdrop-blur border-b border-[#c2c8c0]/60">
@@ -45,9 +49,9 @@ export const HomePage: React.FC<HomePageProps> = ({
         <section id="tentang" className="max-w-7xl mx-auto px-5 md:px-8 py-16 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <p className="text-xs tracking-[.24em] uppercase font-bold text-[#687b4e] mb-5">Pangan lokal, inspirasi baru</p>
-            <h1 className="font-sans text-5xl md:text-7xl font-extrabold leading-[.98] tracking-tight text-[#2d4b37]">Mengenal sorgum,<br /><em>merawat potensinya.</em></h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#424843]">SorghumCare adalah ruang belajar dan inspirasi untuk memahami sorgum dari lahan sampai meja makan—melalui pengetahuan, produk, dan resep yang relevan.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><button onClick={onOpenArticles} className="rounded-md bg-[#2d4b37] px-5 py-3 text-sm font-bold text-white">Mulai belajar <ArrowRight className="inline w-4 h-4 ml-1" /></button><button onClick={onStartGenerator} className="rounded-md border border-[#2d4b37] px-5 py-3 text-sm font-bold text-[#2d4b37]">Coba Generate Resep</button></div>
+            <h1 className="font-sans text-5xl md:text-7xl font-extrabold leading-[.98] tracking-tight text-[#2d4b37]">{landing.heroTitle}</h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#424843]">{landing.heroSubtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3"><button onClick={onOpenArticles} className="rounded-md bg-[#2d4b37] px-5 py-3 text-sm font-bold text-white">{landing.primaryCtaLabel} <ArrowRight className="inline w-4 h-4 ml-1" /></button><button onClick={onStartGenerator} className="rounded-md border border-[#2d4b37] px-5 py-3 text-sm font-bold text-[#2d4b37]">Coba Generate Resep</button></div>
           </div>
           <div className="relative h-[380px] md:h-[500px] overflow-hidden rounded-[140px_18px_18px_18px] bg-[#dce3cf]">
             <img src="/assets/sorghum/sorghum-field.jpg" alt="Lahan tanaman sorgum" className="w-full h-full object-cover object-center" />
@@ -71,8 +75,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             {[['Dari lahan', 'Kenali cara tumbuh, perawatan, dan potensi sorgum sebagai komoditas lokal.'], ['Ke dapur', 'Pelajari cara menyiapkan biji dan tepung sorgum untuk kebutuhan sehari-hari.'], ['Menjadi inspirasi', 'Gunakan pengetahuan dan resep SorghumCare untuk membuat olahan yang relevan.']].map(([title, text]) => <div key={title} className="rounded-2xl bg-[#e9eddf] p-5"><h3 className="font-extrabold text-[#2d4b37]">{title}</h3><p className="mt-2 text-sm leading-relaxed text-[#59675a]">{text}</p></div>)}
           </div>
         </section>
-        <section className="bg-[#eeeee3] py-16"><div className="max-w-7xl mx-auto px-5 md:px-8"><div className="flex justify-between items-end gap-4 mb-8"><div><p className="text-xs tracking-[.24em] uppercase font-bold text-[#687b4e]">Baca dan tumbuh</p><h2 className="font-serif text-4xl mt-2">Artikel budidaya sorgum</h2></div><button onClick={onOpenArticles} className="text-sm font-bold text-[#315c45]">Lihat semua <ChevronRight className="inline w-4 h-4" /></button></div><div className="grid md:grid-cols-3 gap-6">{articles.map(a => <button key={a.id} onClick={() => onOpenArticles?.()} className="text-left bg-[#F9F9F7] rounded-xl overflow-hidden hover:-translate-y-1 transition-transform"><img src={a.imageUrl} alt={a.title} className="h-44 w-full object-cover" /><div className="p-5"><span className="text-[10px] uppercase tracking-widest text-[#687b4e] font-bold">{a.category} · {a.readMinutes} menit</span><h3 className="font-extrabold text-2xl mt-2 leading-tight text-[#2d4b37]">{a.title}</h3><p className="mt-3 text-sm text-[#59675a]">{a.excerpt}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#2d4b37]">Baca artikel <ChevronRight className="w-4 h-4" /></span></div></button>)}</div></div></section>
-        <section className="max-w-7xl mx-auto px-5 md:px-8 py-16"><div className="flex justify-between items-end gap-4 mb-8"><div><p className="text-xs tracking-[.24em] uppercase font-bold text-[#687b4e]">Ruang produk</p><h2 className="font-serif text-4xl mt-2">Katalog sorgum</h2></div><button onClick={onOpenCatalog} className="text-sm font-bold text-[#315c45]">Jelajahi katalog <ChevronRight className="inline w-4 h-4" /></button></div><div className="grid md:grid-cols-3 gap-6">{PRODUCT_CATALOG.map(p => <article key={p.id} className="border border-[#d5d9cb] rounded-xl p-3"><img src={p.imageUrl} alt={p.name} className="h-48 w-full rounded-lg object-cover" /><div className="p-3"><span className="text-[10px] uppercase tracking-widest text-[#687b4e] font-bold">{p.category}</span><h3 className="font-serif text-2xl mt-1">{p.name}</h3><p className="text-sm text-[#59675a] mt-2">{p.description}</p></div></article>)}</div></section>
+        <section className="bg-[#eeeee3] py-16"><div className="max-w-7xl mx-auto px-5 md:px-8"><div className="flex justify-between items-end gap-4 mb-8"><div><p className="text-xs tracking-[.24em] uppercase font-bold text-[#687b4e]">Baca dan tumbuh</p><h2 className="font-serif text-4xl mt-2">Artikel budidaya sorgum</h2></div><button onClick={onOpenArticles} className="text-sm font-bold text-[#315c45]">Lihat semua <ChevronRight className="inline w-4 h-4" /></button></div><div className="grid md:grid-cols-3 gap-6">{articles.map(a => <button key={a.id} onClick={() => onOpenArticle?.(a.slug)} className="text-left bg-[#F9F9F7] rounded-xl overflow-hidden hover:-translate-y-1 transition-transform"><img src={a.imageUrl} alt={a.title} className="h-44 w-full object-cover" /><div className="p-5"><span className="text-[10px] uppercase tracking-widest text-[#687b4e] font-bold">{a.category} · {a.readMinutes} menit</span><h3 className="font-extrabold text-2xl mt-2 leading-tight text-[#2d4b37]">{a.title}</h3><p className="mt-3 text-sm text-[#59675a]">{a.excerpt}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#2d4b37]">Baca artikel <ChevronRight className="w-4 h-4" /></span></div></button>)}</div></div></section>
+        <section className="max-w-7xl mx-auto px-5 md:px-8 py-16"><div className="flex justify-between items-end gap-4 mb-8"><div><p className="text-xs tracking-[.24em] uppercase font-bold text-[#687b4e]">Ruang produk</p><h2 className="font-serif text-4xl mt-2">Katalog sorgum</h2></div><button onClick={onOpenCatalog} className="text-sm font-bold text-[#315c45]">Jelajahi katalog <ChevronRight className="inline w-4 h-4" /></button></div><div className="grid md:grid-cols-3 gap-6">{catalog.map(p => <article key={p.id} className="border border-[#d5d9cb] rounded-xl p-3"><img src={p.imageUrl} alt={p.name} className="h-48 w-full rounded-lg object-cover" /><div className="p-3"><span className="text-[10px] uppercase tracking-widest text-[#687b4e] font-bold">{p.category}</span><h3 className="font-serif text-2xl mt-1">{p.name}</h3><p className="text-sm text-[#59675a] mt-2">{p.description}</p></div></article>)}</div></section>
         <section className="bg-[#315c45] py-16 text-white"><div className="max-w-7xl mx-auto px-5 md:px-8"><div className="flex justify-between items-end gap-4 mb-7"><div><p className="text-xs tracking-[.24em] uppercase font-bold text-[#cfe1bd]">Dari dapur kita</p><h2 className="font-serif text-4xl mt-2">Preview resep sorgum</h2><p className="mt-2 text-white/75">Temukan inspirasi, lalu gunakan Generate untuk membuat resep yang sesuai kebutuhan Anda.</p></div><button onClick={onStartGenerator} className="hidden sm:block rounded-md bg-[#fdc65c] px-4 py-2 text-sm font-bold text-[#26382c]"><Sparkles className="inline w-4 h-4 mr-1" /> Generate</button></div><div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{!ready ? [1,2,3,4].map(i => <div key={i} className="h-64 animate-pulse rounded-xl bg-white/10" />) : previews.map(r => <button key={r.id} onClick={() => onViewRecipe(r)} className="text-left bg-white text-[#26382c] rounded-xl overflow-hidden hover:-translate-y-1 transition-transform">{imagesEnabled && <img src={r.imageUrl || FALLBACK_FOOD_IMAGE} alt={r.title} className="h-36 w-full object-cover" />}<div className="p-4"><h3 className="font-bold line-clamp-1">{r.title}</h3><p className="text-xs text-[#59675a] mt-1 line-clamp-2">{r.subtitle}</p></div></button>)}</div></div></section>
         <section className="max-w-3xl mx-auto px-5 py-20 text-center"><BookOpen className="w-10 h-10 mx-auto text-[#687b4e]" /><h2 className="font-serif text-4xl mt-4">Satu bahan, banyak inspirasi.</h2><p className="mt-4 text-[#59675a]">Jelajahi pengetahuan, katalog, dan resep yang membantu sorgum hadir lebih dekat dalam keseharian.</p><button onClick={onStartGenerator} className="mt-7 rounded-md bg-[#315c45] px-6 py-3 text-sm font-bold text-white">Mulai Generate Resep</button></section>
       </main>

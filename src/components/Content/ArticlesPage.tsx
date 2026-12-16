@@ -1,22 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { getAdminConfigValue } from '../../lib/supabase';
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, Clock3, Search, Tag } from 'lucide-react';
-import { ARTICLE_SEEDS, getArticleBySlug, SorghumArticle } from '../../data/contentData';
+import { getArticleBySlug, SorghumArticle } from '../../data/contentData';
+import { useArticles } from '../../lib/useContentConfig';
 
 export function ArticlesPage({ slug, onBack }: { slug?: string; onBack: () => void }) {
-  const [articles, setArticles] = useState(ARTICLE_SEEDS);
+  const { articles, loading } = useArticles();
   const [selected, setSelected] = useState<SorghumArticle | null>(slug ? getArticleBySlug(slug) : null);
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [query, setQuery] = useState('');
 
   useEffect(() => {
-    getAdminConfigValue('sorghum_articles').then((value) => {
-      if (Array.isArray(value) && value.length) {
-        setArticles(value);
-        if (slug) setSelected(value.find((article) => article.slug === slug) || null);
-      }
-    });
-  }, [slug]);
+    if (loading) return;
+    if (slug) setSelected(articles.find((article) => article.slug === slug) || null);
+  }, [loading, articles, slug]);
 
   const published = articles.filter((article) => article.published);
   const categories = ['Semua', ...Array.from(new Set(published.map((article) => article.category)))];

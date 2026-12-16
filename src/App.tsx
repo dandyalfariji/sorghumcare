@@ -38,7 +38,6 @@ import { LearnPage } from './components/Learn/LearnPage';
 import { ArticlesPage } from './components/Content/ArticlesPage';
 import { CatalogPage } from './components/Content/CatalogPage';
 import { CatalogProductPage } from './components/Content/CatalogProductPage';
-import { PRODUCT_CATALOG } from './data/contentData';
 import { BottomNavBar, AppTab } from './components/Navigation/BottomNavBar';
 
 import { AdminGuard } from './components/Admin/AdminGuard';
@@ -52,6 +51,9 @@ import { AdminReviews } from './components/Admin/AdminReviews';
 import { AdminAuditLog } from './components/Admin/AdminAuditLog';
 import { AdminSettings } from './components/Admin/AdminSettings';
 import { AdminArticles } from './components/Admin/AdminArticles';
+import { AdminCatalog } from './components/Admin/AdminCatalog';
+import { AdminLanding } from './components/Admin/AdminLanding';
+import { useCatalog } from './lib/useContentConfig';
 
 import { WizardProgressBar } from './components/Wizard/WizardProgressBar';
 import { WizardStep1 } from './components/Wizard/WizardStep1';
@@ -100,6 +102,7 @@ export default function App() {
     recipesByCategory: dbRecipesByCategory,
     setImagesEnabled: setImagesEnabledCtx,
   } = useData();
+  const { catalog: contentCatalog } = useCatalog();
 
   // Google Auth state
   const {
@@ -1284,6 +1287,8 @@ export default function App() {
           )}
           {adminSection === 'pengaturan' && <AdminSettings />}
           {adminSection === 'artikel' && <AdminArticles />}
+          {adminSection === 'katalog' && <AdminCatalog />}
+          {adminSection === 'landing' && <AdminLanding />}
         </AdminLayout>
       </AdminGuard>
     );
@@ -1326,7 +1331,7 @@ export default function App() {
           )}
 
           {currentRoute.routeType === 'catalogProduct' && currentRoute.slug && (() => {
-            const product = PRODUCT_CATALOG.find((item) => item.id === currentRoute.slug);
+            const product = contentCatalog.find((item) => item.id === currentRoute.slug);
             return product ? <CatalogProductPage product={product} onBack={() => handleSelectTab('catalog')} /> : <CatalogPage onBack={() => handleSelectTab('home')} onOpenProduct={(id) => navigateToSlug(RouteSlugs.catalogProduct(id))} />;
           })()}
 
@@ -1349,6 +1354,7 @@ export default function App() {
               }}
               onOpenLearn={() => handleSelectTab('belajar')}
               onOpenArticles={() => navigateToSlug(RouteSlugs.articles())}
+              onOpenArticle={(slug) => navigateToSlug(RouteSlugs.articles(slug))}
               onOpenCatalog={() => navigateToSlug(RouteSlugs.catalog())}
               isGoogleUser={isGoogleUser}
               hasAccount={hasAccount}

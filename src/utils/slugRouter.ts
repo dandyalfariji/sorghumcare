@@ -49,6 +49,8 @@ export const ADMIN_SECTIONS = [
   'aktivitas',
   'pengaturan',
   'artikel',
+  'katalog',
+  'landing',
 ] as const;
 
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
