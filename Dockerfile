@@ -1,29 +1,45 @@
-# ============================================================
-# BIMA AI Frontend - Dockerfile for Dockploy (Vite Preview)
-# ============================================================
-
-FROM node:20-alpine
-
+FROM node:20-alpine AS build
 WORKDIR /app
 
-# Increase npm network timeout for slow server connections
-RUN npm config set fetch-timeout 600000 && \
-    npm config set fetch-retry-mintimeout 20000 && \
-    npm config set fetch-retry-maxtimeout 120000 && \
-    npm config set fetch-retries 5
-
-# Install dependencies first (cache-friendly layer)
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Copy the rest of the source code
 COPY . .
 
-# Build the Vite application
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
+ARG VITE_BIMA_API_URL
+ARG VITE_UNSPLASH_ACCESS_KEY
+ARG VITE_AI_NO_CONTENT_TIMEOUT_MS
+ARG VITE_AI_CLIENT_TIMEOUT_MS
+ARG VITE_AI_MAX_TOKENS
+ARG VITE_AVATAR_BASE_URL
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
+    VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY \
+    VITE_BIMA_API_URL=$VITE_BIMA_API_URL \
+    VITE_UNSPLASH_ACCESS_KEY=$VITE_UNSPLASH_ACCESS_KEY \
+    VITE_AI_NO_CONTENT_TIMEOUT_MS=$VITE_AI_NO_CONTENT_TIMEOUT_MS \
+    VITE_AI_CLIENT_TIMEOUT_MS=$VITE_AI_CLIENT_TIMEOUT_MS \
+    VITE_AI_MAX_TOKENS=$VITE_AI_MAX_TOKENS \
+    VITE_AVATAR_BASE_URL=$VITE_AVATAR_BASE_URL
+
 RUN npm run build
 
-# Expose the Node server port used by Kroombox.
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=4173 \
+    HOST=0.0.0.0
+
+COPY --from=build /app/dist ./dist
+COPY server.mjs ./server.mjs
+COPY server ./server
+COPY package.json ./package.json
+
+USER node
 EXPOSE 4173
 
-# server.mjs serves dist/ and keeps the AI proxy/key server-side.
-CMD ["npm", "start"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:4173/ >/dev/null 2>&1 || exit 1
+
+CMD ["node", "server.mjs"]
