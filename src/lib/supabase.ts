@@ -13,6 +13,7 @@ import type {
   AdminAuditEntry,
 } from '../types';
 import { getRecipeImageSync } from '../data/imageAssets';
+import { publicEnv } from './env';
 
 /**
  * SorghumCare — Supabase data layer.
@@ -23,8 +24,8 @@ import { getRecipeImageSync } from '../data/imageAssets';
  * Runtime config comes from Vite env vars: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY.
  */
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const supabaseUrl = publicEnv('VITE_SUPABASE_URL') as string;
+const supabaseAnonKey = publicEnv('VITE_SUPABASE_ANON_KEY') as string;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY env var.');

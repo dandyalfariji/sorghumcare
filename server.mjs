@@ -152,6 +152,23 @@ async function proxy(req, res, url) {
   }
 }
 
+function runtimeEnvScript() {
+  const out = {}
+  for (const [key, value] of Object.entries(process.env)) {
+    if (key.startsWith('VITE_') && value) out[key] = value
+  }
+  return '<script>window.__ENV__=' + JSON.stringify(out).replace(/</g, '\u003c') + '</script>'
+}
+
+function sendIndex(res, buf) {
+  const html = buf.toString('utf8').replace('<!--RUNTIME_ENV-->', () => runtimeEnvScript())
+  res.writeHead(200, {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-cache',
+  })
+  res.end(html)
+}
+
 /** Sajikan berkas dari dist/ dengan fallback SPA ke index.html. */
 function serveStatic(req, res, url) {
   let rel
@@ -181,11 +198,19 @@ function serveStatic(req, res, url) {
           res.end('Not found. Apakah `npm run build` sudah dijalankan?')
           return
         }
-        res.writeHead(200, {
-          'content-type': 'text/html; charset=utf-8',
-          'cache-control': 'no-cache',
-        })
-        res.end(buf)
+        sendIndex(res, buf)
+      })
+      return
+    }
+
+    if (full === path.join(DIST, 'index.html')) {
+      fs.readFile(full, (e3, buf) => {
+        if (e3) {
+          res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
+          res.end('Server error')
+          return
+        }
+        sendIndex(res, buf)
       })
       return
     }

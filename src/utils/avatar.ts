@@ -1,4 +1,5 @@
-const INITIALS_AVATAR_BASE = String(import.meta.env.VITE_AVATAR_BASE_URL || 'https://api.dicebear.com/7.x/initials/svg');
+import { publicEnv } from '../lib/env';
+const INITIALS_AVATAR_BASE = String(publicEnv('VITE_AVATAR_BASE_URL') || 'https://api.dicebear.com/7.x/initials/svg');
 
 export type AvatarTone = 'brand' | 'neutral';
 

@@ -10,6 +10,7 @@
  * Endpoint override tetap tersedia untuk deployment yang memerlukan path khusus.
  */
 import { generalChatPrompt } from './bimaPrompts';
+import { publicEnv } from '../lib/env';
 
 const BUILD_CHAT_PATH = '/bima-api/chat';
 
@@ -113,7 +114,7 @@ async function parseSSE(reader: ReadableStreamDefaultReader<Uint8Array>): Promis
   // ceiling is the backend's (~392s), not ours: aborting at 200s only replaces the user's
   // timeout with a bare error while the provider is still working. 250s bounds the wait
   // while giving the provider the room the earlier 230s production run already needed.
-  const NO_CONTENT_TIMEOUT_MS = envMs(import.meta.env.VITE_AI_NO_CONTENT_TIMEOUT_MS, 250_000);
+  const NO_CONTENT_TIMEOUT_MS = envMs(publicEnv('VITE_AI_NO_CONTENT_TIMEOUT_MS'), 250_000);
 
   // eslint-disable-next-line no-constant-condition
   while (true) {
@@ -214,7 +215,7 @@ export async function bimaChat(
         'Content-Type': 'application/json',
         'X-Use-RAG': String(opts.useRag ?? true),
         'X-Stream': stream ? 'true' : 'false',
-        'X-Max-Tokens': String(envMs(import.meta.env.VITE_AI_MAX_TOKENS, 8192)),
+        'X-Max-Tokens': String(envMs(publicEnv('VITE_AI_MAX_TOKENS'), 8192)),
       };
 
     // Endpoint ditentukan saat panggilan (bukan saat bundle dimuat) supaya
@@ -234,7 +235,7 @@ export async function bimaChat(
   // AND the frontend-host proxy window. Raised together with that guard (see the note
   // there): the live backend gave up on its own at 392s, so the previous 180s/200s pair
   // was aborting requests the provider was still working on.
-  const CLIENT_TIMEOUT_MS = envMs(import.meta.env.VITE_AI_CLIENT_TIMEOUT_MS, 260_000);
+  const CLIENT_TIMEOUT_MS = envMs(publicEnv('VITE_AI_CLIENT_TIMEOUT_MS'), 260_000);
 
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), CLIENT_TIMEOUT_MS);
