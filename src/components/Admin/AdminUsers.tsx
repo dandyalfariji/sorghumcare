@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { adminFetchUsers, adminSetUserRole, adminLogAction, isAdmin as isAdminAccount } from '../../lib/supabase'
 import type { AdminUserRow } from '../../types'
+import { initialsAvatarUrl } from '../../utils/avatar'
 
 /**
  * Kelola Pengguna — SEBELUMNYA TIDAK ADA SAMA SEKALI.
@@ -225,9 +226,7 @@ export const AdminUsers: React.FC = () => {
                           <img
                             src={
                               u.avatar_url ||
-                              `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
-                                u.full_name || 'Anonim',
-                              )}&backgroundColor=cbebc3&textColor=163422`
+                              initialsAvatarUrl(u.full_name || 'Anonim')
                             }
                             alt=""
                             referrerPolicy="no-referrer"

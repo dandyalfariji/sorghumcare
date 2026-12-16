@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
 import { isOpenAiCompatibleMode, readOpenAiConfig, handleBimaChat, readJsonBody } from './server/bimaAdapter.mjs';
+import { resolveBackendOrigin } from './server/config.mjs';
 
 function providerAdapterPlugin(runtimeEnv: Record<string, string>) {
   const merged = () => ({ ...process.env, ...runtimeEnv });
@@ -38,7 +39,7 @@ export default defineConfig(({mode}) => {
     server: {
       proxy: {
         '/bima-api': {
-          target: env.BIMA_BACKEND_ORIGIN || 'https://api.llmsorgum.online',
+          target: resolveBackendOrigin(env),
           changeOrigin: true,
           rewrite: (p: string) => p.replace(/^\/bima-api/, '/api'),
           configure: (proxy) => {

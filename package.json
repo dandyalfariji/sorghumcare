@@ -9,7 +9,8 @@
     "start": "node server.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "qa": "node qa/qa-bima-adapter.mjs && node qa/qa-bima-prompts.mjs && node qa/qa-recipe-completeness.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

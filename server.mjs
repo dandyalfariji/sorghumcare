@@ -27,6 +27,7 @@ import {
   handleBimaChat,
   readJsonBody,
 } from './server/bimaAdapter.mjs'
+import { resolveBackendOrigin } from './server/config.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(__dirname, 'dist')
@@ -58,7 +59,7 @@ loadDotEnv()
 
 const PORT = Number(process.env.PORT || 4173)
 const HOST = process.env.HOST || '0.0.0.0'
-const BACKEND = (process.env.BIMA_BACKEND_ORIGIN || 'https://api.llmsorgum.online').replace(/\/+$/, '')
+const BACKEND = resolveBackendOrigin()
 const API_KEY = (process.env.BIMA_API_KEY || '').trim()
 const FORWARD_REQ = new Set([
   'content-type', 'accept', 'x-use-rag', 'x-stream', 'x-max-tokens',

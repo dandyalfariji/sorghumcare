@@ -10,6 +10,7 @@ import {
   resolveRecipeId,
 } from '../../lib/supabase';
 import { ReportModal } from '../Modals/ReportModal';
+import { initialsAvatarUrl } from '../../utils/avatar';
 
 interface CommentSectionProps {
   recipeId: string;
@@ -59,7 +60,7 @@ function timeAgo(dateStr: string): string {
 
 function getAvatar(c: RecipeComment): string {
   if (c.avatar_url) return c.avatar_url;
-  return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(c.display_name)}&backgroundColor=cbebc3&textColor=163422`;
+  return initialsAvatarUrl(c.display_name);
 }
 
 /** True hanya untuk uuid asli — kolom recipe_comments.recipe_id bertipe uuid,
@@ -411,7 +412,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           {/* Input bar */}
           <div className="flex gap-2 items-end pt-2 border-t border-[#e2e3e1]">
             <img
-              src={hasAccount && avatarUrl ? avatarUrl : `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(hasAccount ? displayName : 'Guest')}&backgroundColor=e2e3e1&textColor=424843`}
+              src={hasAccount && avatarUrl ? avatarUrl : initialsAvatarUrl(hasAccount ? displayName : 'Guest', 'neutral')}
               alt="You"
               className="w-8 h-8 rounded-full flex-shrink-0 bg-[#e8eae6] border border-[#c2c8c0]/40"
               referrerPolicy="no-referrer"
