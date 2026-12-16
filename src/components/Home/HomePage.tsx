@@ -23,7 +23,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
-  onOpenProfile, onOpenSearch, onViewRecipe, onStartGenerator, onOpenArticles, onOpenArticle, onOpenCatalog,
+  onOpenProfile, onOpenSearch, onViewRecipe, onStartGenerator, onOpenArticles, onOpenArticle, onOpenCatalog, onOpenLearn,
   hasAccount = false, googleDisplayName,
 }) => {
   const { recipes, ready } = useData();
@@ -57,7 +57,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <p className="text-xs tracking-[.24em] uppercase font-bold text-[#687b4e] mb-5">Pangan lokal, inspirasi baru</p>
             <h1 className="font-sans text-5xl md:text-7xl font-extrabold leading-[.98] tracking-tight text-[#2d4b37]">{landing.heroTitle}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#424843]">{landing.heroSubtitle}</p>
-            <div className="mt-8 flex flex-wrap gap-3"><button onClick={onOpenArticles} className="rounded-md bg-[#2d4b37] px-5 py-3 text-sm font-bold text-white">{landing.primaryCtaLabel} <ArrowRight className="inline w-4 h-4 ml-1" /></button><button onClick={onStartGenerator} className="rounded-md border border-[#2d4b37] px-5 py-3 text-sm font-bold text-[#2d4b37]">Coba Generate Resep</button></div>
+            <div className="mt-8 flex flex-wrap gap-3"><button onClick={onOpenLearn} className="rounded-md bg-[#2d4b37] px-5 py-3 text-sm font-bold text-white">{landing.primaryCtaLabel} <ArrowRight className="inline w-4 h-4 ml-1" /></button><button onClick={onStartGenerator} className="rounded-md border border-[#2d4b37] px-5 py-3 text-sm font-bold text-[#2d4b37]">Coba Generate Resep</button></div>
           </div>
           <div className="relative h-[380px] md:h-[500px] overflow-hidden rounded-[140px_18px_18px_18px] bg-[#dce3cf]">
             <img src={landing.heroImageUrl} alt="Lahan tanaman sorghum" className="w-full h-full object-cover object-center" />
