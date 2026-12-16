@@ -102,7 +102,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
 
   return (
     <div className="min-h-screen bg-[#F9F9F7] text-[#1A1C1B] font-['Manrope',sans-serif] pb-28">
-      <header className="sticky top-0 z-30 bg-[#F9F9F7]/95 backdrop-blur-sm border-b border-[#c2c8c0]/40">
+      <header className="sticky top-16 z-30 bg-[#F9F9F7]/95 backdrop-blur-sm border-b border-[#c2c8c0]/40">
         <div className="max-w-7xl mx-auto px-4 md:px-8 pt-3 pb-2">
           <div className="flex items-center gap-3">
             {backTarget && (
@@ -171,7 +171,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         </div>
       </header>
 
-      <main className="px-4 md:px-8 max-w-7xl mx-auto mt-4">
+      <main className="px-4 md:px-8 max-w-7xl mx-auto mt-8">
         {active === 'pengolahan' && (
           <ProcessingView
             formId={itemId}
@@ -219,7 +219,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
 
         {!active && (
           <div className="space-y-8">
-            <section className="bg-gradient-to-r from-[#163422] to-[#2d4b37] text-white rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden">
+            <section className="relative z-10 overflow-visible rounded-2xl bg-[#163422] px-5 pb-7 pt-8 text-white shadow-sm sm:px-7 sm:pb-8 sm:pt-9">
               <div className="relative z-10 max-w-xl space-y-2">
                 <h2 className="text-xl sm:text-2xl font-extrabold leading-tight">Dari biji sorgum sampai jadi menu</h2>
                 <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
@@ -248,16 +248,17 @@ export const LearnPage: React.FC<LearnPageProps> = ({
                   <li key={stage.id}>
                     <button
                       onClick={() => onNavigate(stage.id === 'menu' ? 'katalog' : stage.id)}
-                      className="w-full h-full flex flex-col text-left bg-white rounded-2xl border border-[#c2c8c0]/60 p-4 shadow-xs hover:shadow-md transition-shadow cursor-pointer"
+                      className="group relative w-full h-full flex flex-col text-left bg-white rounded-2xl border border-[#c2c8c0]/60 p-4 shadow-xs hover:shadow-md transition-shadow cursor-pointer"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="w-9 h-9 rounded-xl bg-[#eef3ec] text-[#2d4b37] flex items-center justify-center">
-                          <span className="material-symbols-outlined text-[20px]">{stage.icon}</span>
-                        </span>
+                        <span className="w-14 h-14 rounded-2xl bg-[#eef3ec] text-[#2d4b37] flex items-center justify-center">
+                                                  <span className="material-symbols-outlined text-[34px]">{stage.icon}</span>
+                                                </span>
+                                                <span className="pointer-events-none absolute left-4 top-[4.5rem] z-20 w-[calc(100%-2rem)] rounded-xl bg-[#163422] px-3 py-2 text-[11px] leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100">{stage.description}</span>
                         <span className="text-xs font-extrabold text-[#727972]">Tahap {idx + 1}</span>
                       </div>
                       <h4 className="text-sm font-bold text-[#163422] mt-3">{stage.label}</h4>
-                      <p className="text-xs text-[#424843] leading-relaxed mt-1">{stage.description}</p>
+                                            <span className="mt-4 text-[11px] font-extrabold text-[#2d4b37]">Selengkapnya <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></span>
                     </button>
                   </li>
                 ))}
@@ -271,11 +272,12 @@ export const LearnPage: React.FC<LearnPageProps> = ({
                   <button
                     key={form.id}
                     onClick={() => onNavigate('pengolahan', form.id)}
-                    className="text-left bg-white rounded-2xl border border-[#c2c8c0]/60 p-4 shadow-xs hover:shadow-md transition-shadow cursor-pointer"
+                    className="group relative text-left bg-white rounded-2xl border border-[#c2c8c0]/60 p-4 shadow-xs hover:shadow-md transition-shadow cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[26px] text-[#7c5800]">{form.icon}</span>
-                    <h4 className="text-sm font-bold text-[#163422] mt-1.5">{form.name}</h4>
-                    <p className="text-[11px] text-[#424843] leading-relaxed mt-0.5">{form.tagline}</p>
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fbf2d7] text-[#7c5800]"><span className="material-symbols-outlined text-[34px]">{form.icon}</span></span>
+                                        <span className="pointer-events-none absolute left-4 top-[4.5rem] z-20 w-[calc(100%-2rem)] rounded-xl bg-[#163422] px-3 py-2 text-[11px] leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100">{form.tagline}</span>
+                                        <h4 className="text-sm font-bold text-[#163422] mt-3">{form.name}</h4>
+                    <span className="mt-4 text-[11px] font-extrabold text-[#7c5800]">Selengkapnya <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></span>
                   </button>
                 ))}
               </div>

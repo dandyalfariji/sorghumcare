@@ -22,7 +22,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onSelectTab,
 }) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#F9F9F7]/95 backdrop-blur-md border-t border-[#c2c8c0]/60 shadow-[0_-8px_24px_rgba(45,75,55,0.10)] flex justify-around items-center h-16 px-0.5 sm:px-2 pb-safe md:max-w-4xl md:mx-auto md:bottom-3 md:rounded-full md:border md:shadow-2xl">
+    <nav className="fixed top-0 left-0 right-0 z-50 min-h-16 overflow-x-auto bg-[#F9F9F7]/95 px-2 shadow-[0_8px_24px_rgba(45,75,55,0.10)] backdrop-blur-md border-b border-[#c2c8c0]/60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mx-auto flex min-h-16 w-max min-w-full items-center justify-start gap-1 sm:justify-center">
       {NAV_ITEMS.map(({ tab, label, ariaLabel, icon }) => {
         const isActive = currentTab === tab;
         return (
@@ -37,16 +38,11 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
             aria-label={ariaLabel}
             aria-current={isActive ? 'page' : undefined}
           >
-            <span
-              className="material-symbols-outlined text-2xl"
-              style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
-            >
-              {icon}
-            </span>
-            <span className="text-[10px] font-bold tracking-tight">{label}</span>
+            <span className="text-xs sm:text-sm font-bold tracking-tight">{label}</span>
           </button>
         );
       })}
+      </div>
     </nav>
   );
 };

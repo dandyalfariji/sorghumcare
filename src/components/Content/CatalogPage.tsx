@@ -15,17 +15,17 @@ export function CatalogPage({ onBack, onOpenProduct }: { onBack: () => void; onO
   const featured = catalog[0];
 
   return (
-    <div className="min-h-screen bg-[#F9F9F7] px-5 md:px-8 py-8 pb-28 text-[#1A1C1B]">
+    <div className="min-h-screen bg-[#F9F9F7] px-5 md:px-8 py-5 pb-28 text-[#1A1C1B]">
       <div className="max-w-6xl mx-auto">
         <button onClick={onBack} className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#2d4b37] hover:text-[#687b4e]">
           <ArrowLeft className="w-4 h-4" /> Kembali
         </button>
 
-        <section className="relative overflow-hidden rounded-3xl bg-[#2d4b37] px-6 py-10 md:px-12 md:py-14 text-white">
+        <section className="relative overflow-hidden rounded-2xl bg-[#163422] p-6 text-white shadow-sm sm:p-7">
           <div className="relative z-10 max-w-2xl">
             <div className="flex items-center gap-2 text-[#cfe1bd] text-xs font-bold uppercase tracking-[.22em]"><Package className="w-4 h-4" /> Ruang produk</div>
-            <h1 className="mt-4 text-4xl md:text-6xl font-extrabold tracking-tight">Katalog Produk Sorgum</h1>
-            <p className="mt-5 max-w-xl text-white/75 text-base md:text-lg leading-relaxed">Kenali berbagai bentuk sorgum dan inspirasi olahannya—dari biji pangan hingga produk siap dinikmati.</p>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">Katalog Produk Sorgum</h1>
+                        <p className="mt-2 max-w-xl text-xs sm:text-sm text-[#d4e2d7] leading-relaxed">Kenali berbagai bentuk sorgum dan inspirasi olahannya—dari biji pangan hingga produk siap dinikmati.</p>
           </div>
           <div className="absolute -right-16 -bottom-24 h-64 w-64 rounded-full bg-[#687b4e]/50" />
           <div className="absolute right-10 top-10 h-24 w-24 rounded-full border border-white/20" />

@@ -13,7 +13,6 @@ import {
   Bookmark,
   ArrowUpDown,
   Star,
-  User,
 } from 'lucide-react';
 import { Recipe } from '../../types';
 import {
@@ -317,20 +316,7 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
           sekali, jadi tidak ada jalan ke Profil maupun Cari dari sini. */}
       <header className="sticky top-0 z-40 bg-[#f9f9f7]/95 backdrop-blur-md border-b border-[#e2e3e1]/60">
         <div className="px-4 md:px-8 max-w-6xl mx-auto flex items-center justify-between py-3">
-          <button
-            onClick={onOpenProfile}
-            className="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition-opacity"
-            title="Buka Profil Pengguna"
-            aria-label="Buka Profil Pengguna"
-          >
-            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-[#163422]/20 shadow-xs bg-[#e2e3e1] flex items-center justify-center">
-              <User className="w-5 h-5 text-[#727972]" />
-            </div>
-            <div className="hidden sm:block text-left">
-              <span className="text-xs font-bold text-[#163422] block leading-none">{displayName || 'Guest'}</span>
-              <span className="text-[10px] text-[#727972]">Health Explorer</span>
-            </div>
-          </button>
+          <div className="w-10 h-10" aria-hidden="true" />
 
           <h1 className="text-xl sm:text-2xl font-bold text-[#163422] tracking-tight">SorghumCare</h1>
 
