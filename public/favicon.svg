@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SorghumCare">
+  <defs>
+    <linearGradient id="grain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd96a"/>
+      <stop offset="1" stop-color="#e89b2f"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2e7463"/>
+      <stop offset="1" stop-color="#82a875"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="#123a27"/>
+  <g fill="none" stroke="url(#grain)" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="3.3" d="M30 48c0-13 1-25 3-34"/>
+    <path stroke-width="3" d="M29 44c-6-8-8-17-7-26"/>
+    <path stroke-width="3" d="M31 34c7-6 11-13 12-21"/>
+    <path stroke-width="2.7" d="M26 24c-4-3-7-6-8-10M33 19c5-2 8-5 10-9M25 31c-4-2-7-4-9-8M32 27c5-2 9-5 11-9M24 38c-3-1-6-3-8-6M31 35c5-2 9-4 12-8"/>
+  </g>
+  <g fill="url(#leaf)">
+    <path d="M29 48C19 49 12 45 8 38c9-1 17 2 21 10Z"/>
+    <path d="M31 48c9 2 17-1 23-7-8-3-17-1-23 7Z"/>
+    <path d="M29 49c-1 4-1 7 0 10h4c-1-4-1-7-2-10Z"/>
+  </g>
+</svg>
