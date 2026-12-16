@@ -158,14 +158,6 @@ async function parseSSE(reader: ReadableStreamDefaultReader<Uint8Array>): Promis
     }
   }
 
-  // 🔧 If the backend RAG guard flagged the recipe as unfit/dangerous, DO NOT render the food!
-  // Force it into an 'unpayload' refusal so the frontend displays the warning instead.
-  if (validationData && validationData.verdict === 'tidak_valid') {
-    const issues = validationData.issues || [];
-    const reasons = issues.map((i: any) => `- **${i.aspect}**: ${i.problem}`).join('\n');
-    const msg = `**Resep Ditolak (Skor Kelayakan: ${validationData.score}/100)**\n\nResep ini dinilai belum layak dipraktikkan karena:\n${reasons}\n\n*Sistem AI BIMA telah memblokir resep ini demi keamanan dan kenyamanan.*`;
-    return msg;
-  }
   // perlu_perbaikan: recipe needs fixes — append warnings to the response
   if (validationData && validationData.verdict === 'perlu_perbaikan' && validationData.issues?.length) {
     const warnings = validationData.issues

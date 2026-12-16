@@ -42,7 +42,7 @@ try {
   check('retry terbatas, resep tanpa takaran tidak lolos', () => assert.equal(calls.length, 4));
   calls = [];
   globalThis.fetch = async () => { calls.push(1); return new Response(`data: ${JSON.stringify({ delta: JSON.stringify(fixture) })}\n\ndata: ${JSON.stringify({ validation: { verdict: 'tidak_valid', score: 0, issues: [{ aspect: 'Keamanan', problem: 'Fixture berbahaya' }] } })}\n\ndata: [DONE]\n\n`); };
-  await assert.rejects(generator.generateCustomRecipeQueryAsync('fixture reviewer'), /Resep Ditolak/);
-  check('penolakan reviewer SSE dipertahankan tanpa panggilan tambahan', () => assert.equal(calls.length, 1));
+  const reviewed = await generator.generateCustomRecipeQueryAsync('fixture reviewer');
+  check('verdict reviewer SSE tidak lagi memblokir resep', () => { assert.equal(calls.length, 1); assert.equal(reviewed.steps.length, 6); });
   console.log(`${checks} checks passed (offline fixtures; bukan hasil generasi AI nyata).`);
 } finally { await rm(temp, { recursive: true, force: true }); }
