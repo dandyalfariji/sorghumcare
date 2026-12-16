@@ -157,7 +157,7 @@ function runtimeEnvScript() {
   for (const [key, value] of Object.entries(process.env)) {
     if (key.startsWith('VITE_') && value) out[key] = value
   }
-  return '<script>window.__ENV__=' + JSON.stringify(out).replace(/</g, '\u003c') + '</script>'
+  return '<script>window.__ENV__=' + JSON.stringify(out).replace(/</g, '\\u003c') + '</script>'
 }
 
 function sendIndex(res, buf) {
