@@ -14,7 +14,8 @@ import {
   Wheat, 
   Play,
   Volume2,
-  Info
+  Info,
+  Pencil
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { scaleAmountText } from '../../utils/amount';
@@ -28,6 +29,8 @@ interface RecipeCardViewProps {
   onOpenCookMode: (recipe: Recipe) => void;
   /** true when this recipe is public (appears in Explore) */
   isPublished?: boolean;
+  /** Opens the review editor before saving or publishing. */
+  onEdit?: (recipe: Recipe) => void;
   /** called when the owner clicks "Unggah" to publish the recipe */
   onPublish?: (recipe: Recipe) => void | Promise<void>;
   /** uploading state shown on the button */
@@ -55,6 +58,7 @@ export const RecipeCardView: React.FC<RecipeCardViewProps> = ({
   isSaved,
   onToggleSave,
   onOpenCookMode,
+  onEdit,
   isPublished = false,
   onPublish,
   isPublishing = false,
@@ -391,6 +395,8 @@ export const RecipeCardView: React.FC<RecipeCardViewProps> = ({
                   <Play className="w-3.5 h-3.5 fill-current text-[#fdc65c]" />
                   <span>Panduan Masak Interaktif</span>
                 </button>
+
+                {onEdit && !isPublished && <button onClick={() => onEdit(recipe)} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#e9eddf] border border-[#cbd9c0] text-[#163422] hover:bg-[#cbebc3] transition-all shadow-xs"><Pencil className="w-4 h-4" /><span>Edit Resep</span></button>}
 
                 {/* Unggah (publish to Explore) button */}
                 <button

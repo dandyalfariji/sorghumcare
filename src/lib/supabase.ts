@@ -13,6 +13,7 @@ import type {
   AdminAuditEntry,
 } from '../types';
 import { publicEnv } from './env';
+import { getCuratedRecipeImage } from '../data/recipeImages';
 
 /**
  * SorghumCare — Supabase data layer.
@@ -320,7 +321,8 @@ export function mapRecipe(
     slug: r.slug,
     title: r.title,
     subtitle: r.subtitle || '',
-    targetAge: r.target_age_label || 'Semua Usia',
+    imageUrl: r.image_url || getCuratedRecipeImage(r.source_id, r.slug, r.title),
+    targetAge: r.target_age_label || '',
     dishCategory: categoryLabel,
     prepTimeMinutes: r.prep_time_minutes ?? 0,
     cookTimeMinutes: r.cook_time_minutes ?? 0,
@@ -486,6 +488,7 @@ export async function upsertRecipe(
     slug,
     title: recipe.title,
     subtitle: recipe.subtitle || '',
+    image_url: recipe.imageUrl || null,
     tags: recipe.tags || [],
     target_age_label: recipe.targetAge || null,
     dish_category: categoryKey,
@@ -617,6 +620,23 @@ export async function publishRecipe(recipeId: string): Promise<boolean> {
     .eq('created_by', userId);
   if (error) {
     console.error('publishRecipe error:', error.message);
+    return false;
+  }
+  return true;
+}
+
+/** Tarik resep milik user dari Explore tanpa menghapus data resepnya. */
+export async function unpublishRecipe(recipeId: string): Promise<boolean> {
+  const userId = await getUserIdAsync();
+  if (!userId) return false;
+  const { error } = await supabase
+    .from('recipes')
+    .update({ is_published: false })
+    .eq('id', recipeId)
+    .eq('created_by', userId)
+    .eq('is_system', false);
+  if (error) {
+    console.error('unpublishRecipe error:', error.message);
     return false;
   }
   return true;
@@ -863,14 +883,7 @@ export async function deleteOwnedRecipe(recipeId: string): Promise<boolean> {
   return true;
 }
 
-/**
- * Count recipes created by current user that the user actually POSTED
- * (is_published = true) — for the profile "Resep Diposting" badge.
- *
- * Sebelumnya menghitung SEMUA resep milik user, termasuk resep privat hasil
- * generate yang belum pernah ditekan tombol unggah. Akibatnya badge dan daftar
- * "Resep yang Diposting" menampilkan resep yang tidak pernah diposting.
- */
+/** Count all manageable recipes created by current user (draft + public). */
 export async function fetchUserRecipeCount(): Promise<number> {
   const userId = await getUserIdAsync();
   if (!userId) return 0;
@@ -878,16 +891,12 @@ export async function fetchUserRecipeCount(): Promise<number> {
     .from('recipes')
     .select('id', { count: 'exact', head: true })
     .eq('created_by', userId)
-    .eq('is_published', true);
+    .eq('is_system', false);
   if (error) return 0;
   return count || 0;
 }
 
-/**
- * Fetch full recipes created by current user that are actually POSTED
- * (is_published = true) — for the profile "Resep yang Diposting" list.
- * Resep privat hasil generate sengaja tidak ikut; lihat fetchUserRecipeCount.
- */
+/** Fetch all manageable recipes created by current user, including drafts. */
 export async function fetchUserRecipes(): Promise<Recipe[]> {
   const userId = await getUserIdAsync();
   if (!userId) return [];
@@ -895,7 +904,7 @@ export async function fetchUserRecipes(): Promise<Recipe[]> {
     .from('recipes')
     .select('*')
     .eq('created_by', userId)
-    .eq('is_published', true)
+    .eq('is_system', false)
     .order('created_at', { ascending: false });
   if (error || !rows) return [];
   const recipes = rows as DbRecipeRow[];

@@ -277,7 +277,8 @@ export const RecipeDetailPage: React.FC<RecipeDetailPageProps> = ({
 
         {/* Recipe Hero Section */}
         <section className="space-y-4">
-          {/* Varian tanpa gambar: badge nutrisi inline */}
+          {recipe.imageUrl && <figure className="overflow-hidden rounded-3xl border border-[#d8dfd3] bg-[#e9eddf] shadow-[0_16px_38px_rgba(45,75,55,0.12)]"><img src={recipe.imageUrl} alt={`Sajian ${recipe.title}`} className="h-64 w-full object-cover md:h-[28rem]" /><figcaption className="bg-white px-4 py-3 text-xs font-medium text-[#59675a]">Inspirasi penyajian · {recipe.dishCategory}</figcaption></figure>}
+          {/* Badge nutrisi utama */}
           <div className="flex flex-wrap gap-2">
             <div className="bg-[#2d4b37] text-[#99baa1] px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-xs">
               <span className="material-symbols-outlined text-[14px]">eco</span>

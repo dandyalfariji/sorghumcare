@@ -489,7 +489,7 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
                       >
                         {/* Media Card Top */}
                         <div>
-                          
+                          {recipe.imageUrl && <div className="relative h-40 overflow-hidden bg-[#e9eddf]"><img src={recipe.imageUrl} alt={recipe.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /><div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent" /></div>}
                           <div className="px-3.5 pt-3.5">
                             <div className="flex items-center justify-between gap-2">
                               <span
@@ -770,7 +770,7 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
                 >
                   {/* Card Media Header */}
                   <div>
-                    
+                    {recipe.imageUrl && <div className="relative h-32 overflow-hidden bg-[#e9eddf] sm:h-52"><img src={recipe.imageUrl} alt={recipe.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /><div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent" /></div>}
                     <div className="px-2.5 sm:px-4 pt-2.5 sm:pt-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="bg-[#163422]/90 text-[#fdc65c] text-[9px] sm:text-[10px] font-extrabold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider shadow-xs truncate max-w-[70%]">

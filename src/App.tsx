@@ -63,6 +63,7 @@ import { WizardStep4 } from './components/Wizard/WizardStep4';
 
 import { Sidebar } from './components/Sidebar/Sidebar';
 import { RecipeCardView } from './components/Chat/RecipeCardView';
+import { RecipeEditorForm } from './components/RecipeEditor/RecipeEditorForm';
 import { ChatInputBar } from './components/Chat/ChatInputBar';
 import { RecipeSuggestionButtons } from './components/Chat/RecipeSuggestionButtons';
 import MarkdownText from './components/Chat/MarkdownText';
@@ -96,7 +97,8 @@ export default function App() {
     generateAndSave, 
     publishRecipe: publishRecipeCtx,
     removeGeneratedRecipe: removeGeneratedRecipeCtx,
-    refetchSaved, 
+    refetchSaved,
+    refresh: refreshRecipeData,
     getRecipeBySlug: dbGetRecipeBySlug,
     getRecipeById: dbGetRecipeById,
     recipesByCategory: dbRecipesByCategory,
@@ -1043,6 +1045,35 @@ export default function App() {
 
   // Recipes currently being uploaded (publish-to-Explore) by their db/source id.
   const [publishingIds, setPublishingIds] = useState<Set<string>>(new Set());
+  const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
+
+  const replaceRecipeInChat = (recipe: Recipe) => {
+    setChatMessages((prev) => prev.map((message) => (
+      message.recipe && (message.recipe.id === recipe.id || message.recipe.slug === recipe.slug)
+        ? { ...message, recipe }
+        : message
+    )));
+    setDynamicRecipes((prev) => prev.map((item) => (
+      item.id === recipe.id || item.slug === recipe.slug ? recipe : item
+    )));
+  };
+
+  const handleSaveRecipeDraft = async (recipe: Recipe) => {
+    const stored = await generateAndSave({ ...recipe, isPublished: false }, { publish: false });
+    if (stored) {
+      replaceRecipeInChat(stored);
+      setEditingRecipe(null);
+    }
+  };
+
+  const handlePublishEditedRecipe = async (recipe: Recipe) => {
+    const stored = await generateAndSave({ ...recipe, isPublished: true }, { publish: true });
+    if (stored?.id) {
+      replaceRecipeInChat({ ...stored, isPublished: true });
+      setEditingRecipe(null);
+      await publishRecipeCtx(stored.id);
+    }
+  };
 
   const handlePublishRecipe = async (recipe: Recipe) => {
     // Ensure the recipe row exists in DB (it may still carry a client-side id).
@@ -1420,6 +1451,7 @@ export default function App() {
               onGoogleSignOut={googleSignOut}
               onOpenEmailAuth={(mode) => setEmailAuthMode(mode ?? 'signin')}
               dayStreak={userStats.dayStreak}
+              onRecipesChanged={refreshRecipeData}
             />
           )}
 
@@ -1690,6 +1722,9 @@ export default function App() {
                               }
 
                               if (msg.recipe) {
+                                if (editingRecipe && (editingRecipe.id === msg.recipe.id || editingRecipe.slug === msg.recipe.slug)) {
+                                  return <div key={msg.id} className="flex w-full justify-start"><RecipeEditorForm recipe={editingRecipe} onCancel={() => setEditingRecipe(null)} onSaveDraft={handleSaveRecipeDraft} onPublish={handlePublishEditedRecipe} /></div>;
+                                }
                                 return (
                                   <div key={msg.id} className="flex flex-col items-start w-full">
                                     <RecipeCardView
@@ -1699,6 +1734,7 @@ export default function App() {
                                       isSaved={isRecipeSaved(msg.recipe.id, msg.recipe.title)}
                                       onToggleSave={handleToggleSaveRecipe}
                                       onOpenCookMode={handleOpenCookMode}
+                                      onEdit={setEditingRecipe}
                                       isPublished={!!msg.recipe.isPublished || isRecipePublished(msg.recipe)}
                                       onPublish={handlePublishRecipe}
                                       isPublishing={publishingIds.has(msg.recipe.id) || publishingIds.has(msg.recipe.slug || '')}

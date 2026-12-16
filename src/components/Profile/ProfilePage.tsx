@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Recipe, SavedRecipe } from '../../types';
 import { RecipeInfoCard } from './RecipeInfoCard';
+import { RecipeEditorForm } from '../RecipeEditor/RecipeEditorForm';
 import { useLanguage } from '../../i18n/LanguageProvider';
 
 interface ProfilePageProps {
@@ -47,6 +48,7 @@ interface ProfilePageProps {
   onOpenEmailAuth?: (mode?: 'signin' | 'signup') => void;
   /** Dynamic stats */
   dayStreak?: number;
+  onRecipesChanged?: () => Promise<void> | void;
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
@@ -73,6 +75,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onGoogleSignOut,
   onOpenEmailAuth,
   dayStreak = 0,
+  onRecipesChanged,
 }) => {
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
 
@@ -97,6 +100,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   // Jumlah resep yang diposting user
   const [postedCount, setPostedCount] = useState(0);
   const [postedRecipes, setPostedRecipes] = useState<Recipe[]>([]);
+  const [managingRecipe, setManagingRecipe] = useState<Recipe | null>(null);
+  const [busyRecipeId, setBusyRecipeId] = useState<string | null>(null);
   // Count komentar & save (like) per resep milik user
   const [commentCountMap, setCommentCountMap] = useState<Record<string, number>>({});
   const [saveCountMap, setSaveCountMap] = useState<Record<string, number>>({});
@@ -113,13 +118,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     if (onListChange) onListChange(list);
     else setOpenList(list);
   };
-  useEffect(() => {
-    import('../../lib/supabase').then((m) => {
-      m.fetchUserRecipeCount().then(setPostedCount);
-      m.fetchUserRecipes().then(async (recipes) => {
+  const refreshOwnedRecipes = async () => {
+    const m = await import('../../lib/supabase');
+    const recipes = await m.fetchUserRecipes();
+    setPostedCount(recipes.length);
         setPostedRecipes(recipes);
         const ids = recipes.map((r) => r.id).filter(Boolean);
-        if (ids.length === 0) return;
+        if (ids.length === 0) {
+          setCommentCountMap({});
+          setSaveCountMap({});
+          return;
+        }
         try {
           const counts = await m.fetchRecipeEngagement(ids);
           setCommentCountMap(counts.comments);
@@ -127,9 +136,52 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         } catch {
           // abaikan — kartu tetap tampil tanpa angka
         }
-      });
-    });
+  };
+  useEffect(() => {
+    refreshOwnedRecipes();
   }, []);
+
+  const finishRecipeMutation = async (message: string) => {
+    await refreshOwnedRecipes();
+    await onRecipesChanged?.();
+    setBusyRecipeId(null);
+    triggerToast(message);
+  };
+
+  const handleSaveOwnedRecipe = async (recipe: Recipe) => {
+    setBusyRecipeId(recipe.id);
+    const m = await import('../../lib/supabase');
+    const stored = await m.upsertRecipe(recipe, { publish: !!recipe.isPublished });
+    if (!stored) { setBusyRecipeId(null); triggerToast('Resep gagal diperbarui.'); return; }
+    setManagingRecipe(null);
+    await finishRecipeMutation('Perubahan resep berhasil disimpan.');
+  };
+
+  const handlePublishOwnedRecipe = async (recipe: Recipe) => {
+    setBusyRecipeId(recipe.id);
+    const m = await import('../../lib/supabase');
+    const stored = await m.upsertRecipe(recipe, { publish: true });
+    if (!stored || !(await m.publishRecipe(stored.id))) { setBusyRecipeId(null); triggerToast('Resep gagal diunggah.'); return; }
+    setManagingRecipe(null);
+    await finishRecipeMutation('Resep berhasil diunggah ke Explore.');
+  };
+
+  const handleToggleOwnedPublish = async (recipe: Recipe) => {
+    setBusyRecipeId(recipe.id);
+    const m = await import('../../lib/supabase');
+    const ok = recipe.isPublished ? await m.unpublishRecipe(recipe.id) : await m.publishRecipe(recipe.id);
+    if (!ok) { setBusyRecipeId(null); triggerToast('Status resep gagal diubah.'); return; }
+    await finishRecipeMutation(recipe.isPublished ? 'Resep ditarik dari Explore dan tetap tersimpan sebagai draft.' : 'Resep berhasil diunggah ulang.');
+  };
+
+  const handleDeleteOwnedRecipe = async (recipe: Recipe) => {
+    if (!window.confirm(`Hapus resep “${recipe.title}” secara permanen?`)) return;
+    setBusyRecipeId(recipe.id);
+    const m = await import('../../lib/supabase');
+    const ok = await m.deleteOwnedRecipe(recipe.id);
+    if (!ok) { setBusyRecipeId(null); triggerToast('Resep gagal dihapus.'); return; }
+    await finishRecipeMutation('Resep berhasil dihapus.');
+  };
 
   // Count komentar & save untuk resep tersimpan
   const savedIds = savedRecipes.map((s) => s.recipe.id).filter(Boolean).join(',');
@@ -185,10 +237,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   // Render halaman daftar penuh saat badge diklik
   if (openList) {
     const isSaved = openList === 'saved';
-    const title = isSaved ? 'Resep Tersimpan' : 'Resep yang Diposting';
+    const title = isSaved ? 'Resep Tersimpan' : 'Kelola Resep Saya';
     const emptyText = isSaved
       ? 'Belum ada resep tersimpan. Ketuk "Simpan Resep" pada kartu resep untuk menyimpan favorit Anda.'
-      : 'Belum ada resep yang diposting. Buat resep lewat generator AI, lalu tekan tombol Unggah pada kartu resep untuk membagikannya.';
+      : 'Belum ada resep buatan Anda. Buat resep lewat generator AI, lalu simpan sebagai draft atau unggah ke Explore.';
     const q = listSearch.trim().toLowerCase();
     const matchQ = (t: string, tags: string[] = []) =>
       !q || t.toLowerCase().includes(q) || tags.some((tg) => tg.toLowerCase().includes(q));
@@ -206,12 +258,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <button
             type="button"
             onClick={() => goList(null)}
-            className="w-9 h-9 rounded-xl bg-white border border-[#c2c8c0] text-[#424843] hover:border-[#163422]/40 hover:text-[#163422] flex items-center justify-center transition-colors cursor-pointer"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#c2c8c0] bg-white px-3 text-xs font-bold text-[#424843] transition-colors hover:border-[#163422]/40 hover:bg-[#eef3e9] hover:text-[#163422] cursor-pointer"
             aria-label="Kembali ke profil"
           >
-            <ChevronRight className="w-5 h-5 rotate-180" />
+            <ChevronRight className="h-4 w-4 rotate-180" />
+            <span>Kembali ke Profil</span>
           </button>
-          <h1 className="text-base font-bold text-[#163422] tracking-tight">{title}</h1>
+          <h1 className="min-w-0 truncate text-base font-bold text-[#163422] tracking-tight">{title}</h1>
         </header>
         <main className="px-5 md:px-10 max-w-4xl mx-auto pt-5 space-y-4">
           {/* Filter: cari + urutan */}
@@ -288,11 +341,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   saveCount={saveCountMap[recipe.id]}
                   commentCount={commentCountMap[recipe.id]}
                   onClick={() => handleRecipeClick(recipe)}
+                  manageOwnerRecipe
+                  busy={busyRecipeId === recipe.id}
+                  onEdit={() => setManagingRecipe(recipe)}
+                  onTogglePublish={() => handleToggleOwnedPublish(recipe)}
+                  onDelete={() => handleDeleteOwnedRecipe(recipe)}
                 />
               ))}
             </div>
           )}
         </main>
+        {showToast && <div className="fixed left-1/2 top-20 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#163422] px-5 py-2.5 text-xs font-semibold text-white shadow-lg"><Sparkles className="h-4 w-4 text-[#fdc65c]" />{showToast}</div>}
+        {managingRecipe && <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#1a1c1b]/65 p-4 backdrop-blur-sm"><div className="mx-auto flex min-h-full max-w-5xl items-center justify-center py-8"><RecipeEditorForm recipe={managingRecipe} onCancel={() => setManagingRecipe(null)} onSaveDraft={handleSaveOwnedRecipe} onPublish={handlePublishOwnedRecipe} saveLabel="Simpan Perubahan" publishLabel={managingRecipe.isPublished ? 'Simpan & Tetap Publik' : 'Unggah ke Explore'} /></div></div>}
       </div>
     );
   }
@@ -487,18 +547,56 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             type="button"
             onClick={() => goList('posted')}
             className="flex flex-col items-center p-2 text-center border-l border-r border-[#c2c8c0]/30 cursor-pointer hover:bg-[#f4f4f2] rounded-xl transition-colors"
-            aria-label="Lihat resep yang diposting"
+            aria-label="Lihat resep buatan saya"
           >
             <span className="text-2xl font-bold text-[#163422] flex items-center gap-1">
               <ChefHat className="w-5 h-5 text-[#7c5800]" />
               {postedCount}
             </span>
-            <span className="text-xs text-[#424843] mt-1 font-medium">Resep Diposting</span>
+            <span className="text-xs text-[#424843] mt-1 font-medium">Resep Dibuat</span>
           </button>
           <div className="flex flex-col items-center p-2 text-center">
             <span className="text-2xl font-bold text-[#163422]">{dayStreak}</span>
             <span className="text-xs text-[#424843] mt-1 font-medium">Day Streak</span>
           </div>
+        </section>
+
+        {/* Self-service recipe management entry */}
+        <section>
+          <button
+            type="button"
+            onClick={() => goList('posted')}
+            className="group w-full overflow-hidden rounded-2xl border border-[#2d4b37]/10 bg-gradient-to-r from-[#163422] to-[#315c45] p-5 text-left shadow-[0_8px_24px_rgba(22,52,34,0.14)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(22,52,34,0.2)]"
+            aria-label="Buka Kelola Resep Mandiri"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fdc65c] text-[#163422] shadow-sm">
+                  <ChefHat className="h-6 w-6" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-extrabold text-white sm:text-lg">Kelola Resep Mandiri</h2>
+                    <span className="rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-bold text-[#f4f0cf]">
+                      {postedCount} resep
+                    </span>
+                  </div>
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#e0eadc] sm:text-sm">
+                    Lihat resep yang pernah Anda buat, lalu edit, hapus, tarik dari publik, atau unggah kembali ke Explore.
+                  </p>
+                  {postedRecipes.length > 0 && (
+                    <p className="mt-2 truncate text-[11px] font-semibold text-[#fdc65c]">
+                      Terbaru: {postedRecipes.slice(0, 2).map((recipe) => recipe.title).join(' • ')}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <span className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#163422] transition-transform group-hover:translate-x-1">
+                Buka Pengelolaan
+                <span className="material-symbols-outlined text-base">arrow_forward</span>
+              </span>
+            </div>
+          </button>
         </section>
 
         {/* Saved Recipes (preview) */}
@@ -580,6 +678,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         {/* Spacing for bottom nav */}
         <div className="h-8"></div>
       </main>
+
+      {managingRecipe && <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#1a1c1b]/65 p-4 backdrop-blur-sm"><div className="mx-auto flex min-h-full max-w-5xl items-center justify-center py-8"><RecipeEditorForm recipe={managingRecipe} onCancel={() => setManagingRecipe(null)} onSaveDraft={handleSaveOwnedRecipe} onPublish={handlePublishOwnedRecipe} saveLabel="Simpan Perubahan" publishLabel={managingRecipe.isPublished ? 'Simpan & Tetap Publik' : 'Unggah ke Explore'} /></div></div>}
 
       {/* Edit Personal Info Modal */}
       {isEditingInfo && (
