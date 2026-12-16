@@ -310,7 +310,7 @@ export const ExploreRecipesPage: React.FC<ExploreRecipesPageProps> = ({
   ]);
 
   return (
-    <div className="bg-[#f9f9f7] text-[#1a1c1b] font-['Manrope',sans-serif] min-h-screen pb-32">
+    <div className="page-surface bg-[#f9f9f7] text-[#1a1c1b] min-h-screen pb-32">
       {/* Header konsisten dengan tab lain (Home/Profil): avatar -> Profil,
           judul, tombol cari. Sebelumnya tab Explore tidak punya header sama
           sekali, jadi tidak ada jalan ke Profil maupun Cari dari sini. */}

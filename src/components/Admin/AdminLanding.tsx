@@ -46,6 +46,11 @@ export function AdminLanding() {
           <textarea value={draft.heroSubtitle} onChange={e => update({ heroSubtitle: e.target.value })} rows={3} className="mt-1 w-full border rounded-xl p-2 text-sm" />
         </label>
         <label className="block">
+          <span className="text-xs font-bold text-[#424843]">Gambar hero</span>
+          <input value={draft.heroImageUrl} onChange={e => update({ heroImageUrl: e.target.value })} placeholder="URL gambar atau /assets/..." className="mt-1 w-full border rounded-xl p-2 text-sm" />
+          {draft.heroImageUrl && <img src={draft.heroImageUrl} alt="Preview gambar hero" className="mt-2 h-40 w-full rounded-xl object-cover border border-[#e2e3e1]" />}
+        </label>
+        <label className="block">
           <span className="text-xs font-bold text-[#424843]">Label tombol utama</span>
           <input value={draft.primaryCtaLabel} onChange={e => update({ primaryCtaLabel: e.target.value })} className="mt-1 w-full border rounded-xl p-2 text-sm" />
         </label>

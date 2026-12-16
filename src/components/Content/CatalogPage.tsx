@@ -15,7 +15,7 @@ export function CatalogPage({ onBack, onOpenProduct }: { onBack: () => void; onO
   const featured = catalog[0];
 
   return (
-    <div className="min-h-screen bg-[#F9F9F7] px-5 md:px-8 py-5 pb-28 text-[#1A1C1B]">
+    <div className="page-surface min-h-screen bg-[#F9F9F7] px-5 md:px-8 py-5 pb-28 text-[#1A1C1B]">
       <div className="max-w-6xl mx-auto">
         <button onClick={onBack} className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#2d4b37] hover:text-[#687b4e]">
           <ArrowLeft className="w-4 h-4" /> Kembali
@@ -31,19 +31,7 @@ export function CatalogPage({ onBack, onOpenProduct }: { onBack: () => void; onO
           <div className="absolute right-10 top-10 h-24 w-24 rounded-full border border-white/20" />
         </section>
 
-        <section className="grid sm:grid-cols-3 gap-3 my-8">
-          {[
-            ['01', 'Bahan pangan lokal'],
-            ['02', 'Banyak kemungkinan olahan'],
-            ['03', 'Untuk inspirasi harian'],
-          ].map(([number, label]) => (
-            <div key={number} className="rounded-2xl border border-[#d5d9cb] bg-white px-5 py-4 flex items-center gap-3">
-              <span className="text-xl font-extrabold text-[#687b4e]">{number}</span><span className="text-sm font-bold text-[#2d4b37]">{label}</span>
-            </div>
-          ))}
-        </section>
-
-        <section className="rounded-2xl border border-[#d5d9cb] bg-white p-4 md:p-5 mb-10 flex flex-col md:flex-row gap-5 items-center">
+        <button type="button" onClick={() => onOpenProduct(featured.id)} className="group my-8 mb-10 flex w-full flex-col items-center gap-5 rounded-2xl border border-[#d5d9cb] bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#2d4b37]/40 hover:shadow-[0_12px_30px_rgba(45,75,55,0.10)] focus:outline-none focus:ring-2 focus:ring-[#2d4b37]/30 md:flex-row md:p-5" aria-label={`Lihat detail produk unggulan ${featured.name}`}>
           <img src={featured.imageUrl} alt={featured.name} className="w-full md:w-56 h-44 rounded-xl object-cover" />
           <div className="flex-1">
             <span className="text-[10px] uppercase tracking-[.2em] font-bold text-[#687b4e]">Produk unggulan</span>
@@ -51,8 +39,8 @@ export function CatalogPage({ onBack, onOpenProduct }: { onBack: () => void; onO
             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#59675a]">{featured.description}</p>
             <div className="mt-4 flex flex-wrap gap-2">{featured.highlights.slice(0, 3).map((item) => <span key={item} className="rounded-full bg-[#e9eddf] px-3 py-1 text-xs font-bold text-[#2d4b37]">{item}</span>)}</div>
           </div>
-          <ChevronRight className="hidden md:block w-6 h-6 text-[#9ca68d]" />
-        </section>
+          <ChevronRight className="hidden w-6 h-6 text-[#9ca68d] transition-transform group-hover:translate-x-1 md:block" />
+        </button>
 
         <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Filter kategori produk">
           {categories.map((category) => (

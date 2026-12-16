@@ -253,7 +253,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       .filter((r) => matchQ(r.title, r.tags))
       .sort((a, b) => sortFn(a.title, b.title));
     return (
-      <div className="bg-[#f9f9f7] text-[#1a1c1b] font-['Manrope',sans-serif] antialiased min-h-screen pb-28 pt-16">
+      <div className="page-surface bg-[#f9f9f7] text-[#1a1c1b] antialiased min-h-screen pb-28 pt-16">
         <header className="fixed top-0 w-full z-40 bg-[#f9f9f7]/95 backdrop-blur-md shadow-xs flex items-center gap-3 px-5 py-3 border-b border-[#e2e3e1]/70">
           <button
             type="button"
@@ -358,7 +358,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   }
 
   return (
-    <div className="bg-[#f9f9f7] text-[#1a1c1b] font-['Manrope',sans-serif] antialiased min-h-screen pb-28 pt-16">
+    <div className="page-surface bg-[#f9f9f7] text-[#1a1c1b] antialiased min-h-screen pb-28 pt-16">
       {/* Toast Notification */}
       {showToast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#163422] text-white px-5 py-2.5 rounded-full shadow-lg text-xs font-semibold flex items-center gap-2 animate-bounce">

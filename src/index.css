@@ -9,6 +9,20 @@
   }
 }
 
+/* Shared public-page visual language: one canvas, one type scale, and consistent gutters. */
+.page-surface {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+}
+
+.page-surface h1, .page-surface h2, .page-surface h3, .page-surface h4 {
+  letter-spacing: -0.025em;
+}
+
+.page-surface p {
+  max-width: 72ch;
+}
+
 .gemini-gradient-text {
   background: linear-gradient(74deg, #2d4b37 0%, #7c5800 100%);
   -webkit-background-clip: text;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Check, ChefHat, ChevronRight, Clock, Lightbulb, Sparkles, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Check, ChefHat, ChevronRight, Clock, ImageIcon, Lightbulb, Sparkles, TriangleAlert } from 'lucide-react';
 import { Recipe } from '../../types';
 import { detectSorghumForms } from '../../data/learnData';
 import { CookModeModal } from '../Modals/CookModeModal';
@@ -58,6 +58,14 @@ export const MenuDetailView: React.FC<MenuDetailViewProps> = ({
       </button>
 
       <section className="bg-white rounded-3xl border border-[#c2c8c0]/60 overflow-hidden shadow-earthy-glow">
+        {recipe.imageUrl ? (
+          <div className="flex h-36 w-full items-center justify-center bg-[#e9eddf] p-3 sm:h-44"><img src={recipe.imageUrl} alt={`Sajian ${recipe.title}`} className="h-full w-auto max-w-full object-contain" onError={(event) => { event.currentTarget.style.display = 'none'; }} /></div>
+        ) : (
+          <div role="img" aria-label={`Foto ${recipe.title} belum tersedia`} className="flex h-40 w-full flex-col items-center justify-center gap-2 bg-[#e9eddf] text-center text-[#687b4e]">
+            <ImageIcon className="h-8 w-8" />
+            <span className="px-4 text-xs font-bold">Foto untuk {recipe.title} belum tersedia</span>
+          </div>
+        )}
         <div className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-1.5">
             <span

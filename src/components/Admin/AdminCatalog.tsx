@@ -81,7 +81,7 @@ export function AdminCatalog() {
             </div>
             <textarea value={selected.description} onChange={e => update({ description: e.target.value })} placeholder="Deskripsi produk" rows={5} className="w-full border rounded-xl p-2 text-sm" />
             <div className="grid sm:grid-cols-2 gap-2">
-              <input value={selected.imageUrl} onChange={e => update({ imageUrl: e.target.value })} placeholder="/assets/catalog/produk.jpg" className="border rounded-xl p-2 text-sm" />
+              <label className="block"><span className="text-xs font-bold text-[#424843]">Gambar produk</span><input value={selected.imageUrl} onChange={e => update({ imageUrl: e.target.value })} placeholder="URL gambar atau /assets/catalog/..." className="mt-1 w-full border rounded-xl p-2 text-sm" />{selected.imageUrl && <img src={selected.imageUrl} alt="Preview gambar produk" className="mt-2 h-40 w-full rounded-xl object-cover border border-[#e2e3e1]" />}</label>
               <input value={selected.weight ?? ''} onChange={e => update({ weight: e.target.value })} placeholder="Berat (mis. 350 gr/Pouch)" className="border rounded-xl p-2 text-sm" />
             </div>
             <div className="space-y-2">

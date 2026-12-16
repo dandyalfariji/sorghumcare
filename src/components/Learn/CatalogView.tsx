@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Clock, Search, Sparkles, X } from 'lucide-react';
+import { Clock, ImageIcon, Search, Sparkles, X } from 'lucide-react';
 import { Recipe } from '../../types';
 import { DISH_CATEGORIES } from '../../data/mockData';
 import { SORGHUM_FORMS, detectSorghumForms } from '../../data/learnData';
@@ -30,6 +30,16 @@ export const MenuCard: React.FC<MenuCardProps> = ({ recipe, isGenerated, onOpen,
       onClick={() => onOpen(recipe)}
       className={`text-left bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col group cursor-pointer ${className}`}
     >
+      <div className="relative h-32 w-full overflow-hidden bg-[#e9eddf] sm:h-36">
+        {recipe.imageUrl ? (
+          <img src={recipe.imageUrl} alt={`Menu ${recipe.title}`} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-[#687b4e]">
+            <ImageIcon className="h-6 w-6" />
+            <span className="text-[10px] font-bold">Foto {recipe.title} belum tersedia</span>
+          </div>
+        )}
+      </div>
       <div className="p-3 flex-1 flex flex-col gap-1.5 w-full">
         <span
           className={`self-start inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${

@@ -62,6 +62,15 @@ export const LearnPage: React.FC<LearnPageProps> = ({
       if (seen.has(slug)) return false;
       seen.add(slug);
       return true;
+    }).map((recipe) => {
+      // Generated recipes may not include imageUrl. Reuse only the reviewed photo
+      // belonging to the same seed recipe, matched by stable slug/title.
+      if (recipe.imageUrl) return recipe;
+      const source = EXPLORE_RECIPES_DATABASE.find((candidate) =>
+        getRecipeSlug(candidate) === getRecipeSlug(recipe) ||
+        candidate.title.trim().toLowerCase() === recipe.title.trim().toLowerCase()
+      );
+      return source?.imageUrl ? { ...recipe, imageUrl: source.imageUrl } : recipe;
     });
   }, [generated]);
 
@@ -101,9 +110,9 @@ export const LearnPage: React.FC<LearnPageProps> = ({
           : { label: STEP_LABEL.katalog, go: () => onNavigate('katalog') };
 
   return (
-    <div className="min-h-screen bg-[#F9F9F7] text-[#1A1C1B] font-['Manrope',sans-serif] pb-28">
-      <header className="sticky top-16 z-30 bg-[#F9F9F7]/95 backdrop-blur-sm border-b border-[#c2c8c0]/40">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 pt-3 pb-2">
+    <div className="page-surface min-h-screen bg-[#F9F9F7] text-[#1A1C1B] pb-28">
+      <header className="sticky top-0 z-30 bg-[#F9F9F7]/95 backdrop-blur-sm border-b border-[#c2c8c0]/40">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 pt-3 pb-2">
           <div className="flex items-center gap-3">
             {backTarget && (
               <button
@@ -171,7 +180,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         </div>
       </header>
 
-      <main className="px-4 md:px-8 max-w-7xl mx-auto mt-8">
+      <main className="px-4 md:px-8 max-w-6xl mx-auto mt-8 w-full">
         {active === 'pengolahan' && (
           <ProcessingView
             formId={itemId}

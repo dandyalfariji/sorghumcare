@@ -1302,8 +1302,8 @@ export default function App() {
 
   return (
     <div
-      className={`bg-[#F9F9F7] text-[#1A1C1B] font-['Manrope',sans-serif] flex flex-col overflow-x-hidden ${
-        isGenerateWorkspace ? 'h-[100dvh] overflow-hidden' : 'min-h-screen justify-between pt-16'
+      className={`page-surface bg-[#F9F9F7] text-[#1A1C1B] flex flex-col overflow-x-hidden ${
+        isGenerateWorkspace ? 'h-[100dvh] overflow-hidden' : 'min-h-screen justify-between pt-0 md:pt-16'
       }`}
     >
       {/* 1. MAIN CONTENT (FULL PAGE RECIPE DETAIL OR TABS) */}

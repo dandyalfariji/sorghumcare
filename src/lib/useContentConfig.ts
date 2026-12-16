@@ -6,6 +6,7 @@ export interface LandingContent {
   heroTitle: string
   heroSubtitle: string
   primaryCtaLabel: string
+  heroImageUrl: string
 }
 
 export const CONTENT_KEYS = {
@@ -19,10 +20,25 @@ export const LANDING_DEFAULTS: LandingContent = {
   heroSubtitle:
     'SorghumCare adalah ruang belajar dan inspirasi untuk memahami sorgum dari lahan sampai meja makan—melalui pengetahuan, produk, dan resep yang relevan.',
   primaryCtaLabel: 'Mulai belajar',
+  heroImageUrl: '/assets/sorghum/Sorghum-Landscape-1024x683.jpg',
 }
 
 export function normalizeArticles(value: unknown): SorghumArticle[] {
-  return Array.isArray(value) && value.length ? (value as SorghumArticle[]) : ARTICLE_SEEDS
+  if (!Array.isArray(value) || !value.length) return ARTICLE_SEEDS
+
+  // Konten dari admin config tetap dipakai, tetapi artikel bawaan terbaru tidak
+  // hilang ketika config lama di Supabase masih menyimpan daftar sebelumnya.
+  const merged = new Map<string, SorghumArticle>()
+  for (const article of ARTICLE_SEEDS) merged.set(article.id, article)
+  for (const article of value as SorghumArticle[]) {
+    if (article && typeof article.id === 'string') {
+      const seed = ARTICLE_SEEDS.find((item) => item.id === article.id)
+      // Keep editable remote copy, but always use the reviewed local cover asset
+      // so stale admin config cannot reintroduce an unrelated/duplicate image.
+      merged.set(article.id, seed ? { ...article, imageUrl: seed.imageUrl } : article)
+    }
+  }
+  return Array.from(merged.values())
 }
 
 export function normalizeCatalog(value: unknown): CatalogProduct[] {
@@ -43,6 +59,10 @@ export function normalizeLanding(value: unknown): LandingContent {
       typeof raw.primaryCtaLabel === 'string' && raw.primaryCtaLabel.trim()
         ? raw.primaryCtaLabel
         : LANDING_DEFAULTS.primaryCtaLabel,
+    heroImageUrl:
+      typeof raw.heroImageUrl === 'string' && raw.heroImageUrl.trim()
+        ? raw.heroImageUrl
+        : LANDING_DEFAULTS.heroImageUrl,
   }
 }
 
