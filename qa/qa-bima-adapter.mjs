@@ -1,4 +1,4 @@
-import { handleBimaChat, toChatCompletionsPayload, readOpenAiConfig } from './server/bimaAdapter.mjs';
+import { handleBimaChat, toChatCompletionsPayload, readOpenAiConfig } from '../server/bimaAdapter.mjs';
 
 let pass = 0;
 let fail = 0;
