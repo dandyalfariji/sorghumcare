@@ -3,6 +3,8 @@
  * OpenAI-compatible yang dikonfigurasi server-side. Key tidak pernah ke browser.
  */
 
+import { envInt, readLimits } from './config.mjs';
+
 const DEFAULT_SYSTEM = [
   'Anda adalah BIMA / SorghumCare AI, asisten sorgum, pangan, gizi, dan pertanian.',
   'Jawab dalam Bahasa Indonesia. Jangan mengarang sumber, harga, atau angka gizi.',
@@ -21,10 +23,11 @@ export function isOpenAiCompatibleMode(env = process.env) {
 export function readOpenAiConfig(env = process.env) {
   const base = String(env.BIMA_OPENAI_BASE || '').trim().replace(/\/+$/, '');
   const key = String(env.BIMA_OPENAI_KEY || '').trim();
-  const model = String(env.BIMA_MODEL || '').trim() || 'deepseek-v4.1-flash:netra';
+  const model = String(env.BIMA_MODEL || '').trim();
   const systemPrompt = String(env.BIMA_SYSTEM_PROMPT || '').trim() || DEFAULT_SYSTEM;
-  const timeoutMs = Number(env.BIMA_OPENAI_TIMEOUT_MS || 240_000);
-  return { base, key, model, systemPrompt, timeoutMs, ready: Boolean(base && key && model) };
+  const timeoutMs = envInt(env.BIMA_OPENAI_TIMEOUT_MS, 240_000);
+  const { maxTokens, historyLimit } = readLimits(env);
+  return { base, key, model, systemPrompt, timeoutMs, maxTokens, historyLimit, ready: Boolean(base && key && model) };
 }
 
 /**
@@ -36,7 +39,7 @@ export function toChatCompletionsPayload(body, config, { stream = true } = {}) {
   const history = Array.isArray(body?.history) ? body.history : [];
   const messages = [{ role: 'system', content: config.systemPrompt }];
 
-  for (const item of history.slice(-20)) {
+  for (const item of history.slice(-(config.historyLimit || 20))) {
     if (!item || typeof item !== 'object') continue;
     const role = item.role;
     const content = typeof item.content === 'string' ? item.content : '';
@@ -48,7 +51,7 @@ export function toChatCompletionsPayload(body, config, { stream = true } = {}) {
   const message = typeof body?.message === 'string' ? body.message : '';
   messages.push({ role: 'user', content: message });
 
-  return { model: config.model, messages, stream, max_tokens: 8192 };
+  return { model: config.model, messages, stream, max_tokens: config.maxTokens || 8192 };
 }
 
 function sse(data) {
@@ -181,7 +184,7 @@ export async function handleBimaChat({ body, config, res, fetchImpl = fetch }) {
 }
 
 /** Baca body JSON permintaan (dipakai middleware Vite dan server produksi). */
-export async function readJsonBody(req, limitBytes = 2_000_000) {
+export async function readJsonBody(req, limitBytes = readLimits().maxBodyBytes) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {

@@ -27,7 +27,7 @@ import {
   handleBimaChat,
   readJsonBody,
 } from './server/bimaAdapter.mjs'
-import { resolveBackendOrigin } from './server/config.mjs'
+import { readLimits, resolveBackendOrigin } from './server/config.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(__dirname, 'dist')
@@ -60,6 +60,7 @@ loadDotEnv()
 const PORT = Number(process.env.PORT || 4173)
 const HOST = process.env.HOST || '0.0.0.0'
 const BACKEND = resolveBackendOrigin()
+const MAX_BODY_BYTES = readLimits().maxBodyBytes
 const API_KEY = (process.env.BIMA_API_KEY || '').trim()
 const FORWARD_REQ = new Set([
   'content-type', 'accept', 'x-use-rag', 'x-stream', 'x-max-tokens',
@@ -94,8 +95,6 @@ const MIME = {
 }
 
 
-const MAX_BODY_BYTES = 2_000_000
-
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = []
@@ -116,6 +115,11 @@ function readBody(req) {
 
 /** Proxy RAG BIMA: /bima-api/* -> /api/*, key disuntik server-side. */
 async function proxy(req, res, url) {
+  if (!BACKEND) {
+    res.writeHead(503, { 'content-type': 'application/json; charset=utf-8' })
+    res.end(JSON.stringify({ error: 'Konfigurasi AI belum lengkap.', missing: ['BIMA_BACKEND_ORIGIN'] }))
+    return
+  }
   const rest = url.pathname.slice('/bima-api'.length);
   const target = `${BACKEND}/api${rest}${url.search}`
   const headers = {}
@@ -242,7 +246,7 @@ server.listen(PORT, HOST, () => {
     console.log(`[server] model    : ${cfg.model}`)
     console.log(`[server] key      : ${cfg.key ? 'TERPASANG' : 'BELUM DIISI'}`)
   } else {
-    console.log(`[server] RAG BIMA : /bima-api/* -> ${BACKEND}/api/*`)
+    console.log(`[server] RAG BIMA : /bima-api/* -> ${BACKEND ? `${BACKEND}/api/*` : 'BELUM DIISI (BIMA_BACKEND_ORIGIN)'}`)
     console.log(`[server] X-Api-Key : ${API_KEY ? 'TERPASANG' : 'BELUM DIISI'}`)
   }
 })
