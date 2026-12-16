@@ -16,7 +16,7 @@ try {
   const guard = await load('recipeGuard');
   const client = await load('bimaClient');
   const generator = await load('recipeGenerator');
-  const fixture = { title: 'Bubur sorgum (fixture uji)', ingredients: [{ name: 'Biji sorgum', amount: '100 gram' }], steps: [{ stepNumber: 1, title: 'Masak', instruction: 'Instruksi fixture pengujian.' }], nutritionHighlight: { title: 'Klaim fixture', caloriesEstimate: 999 } };
+  const fixture = { title: 'Bubur sorgum (fixture uji)', ingredients: [{ name: 'Biji sorgum', amount: '100 gram' }], steps: Array.from({ length: 6 }, (_, i) => ({ stepNumber: i + 1, title: `Langkah ${i + 1}`, instruction: 'Instruksi fixture pengujian.' })), nutritionHighlight: { title: 'Klaim fixture', caloriesEstimate: 999 } };
   check('kontrak resep lengkap diterima', () => assert.equal(guard.recipeContractIssues(fixture).length, 0));
   for (const bad of ['', 'secukupnya', '0 gram', '-2 gram', '100', '1/0 sdt']) check(`takaran invalid ${JSON.stringify(bad)} ditolak`, () => assert.ok(guard.recipeContractIssues({ ...fixture, ingredients: [{ name: 'Sorgum', amount: bad }] }).length));
   for (const amount of ['0,5 gram', '1/2 sdt', '100ml']) check(`takaran ${amount} diterima`, () => assert.equal(guard.recipeContractIssues({ ...fixture, ingredients: [{ name: 'Sorgum', amount }] }).length, 0));
@@ -31,7 +31,7 @@ try {
   calls = [];
   globalThis.fetch = async (url, options) => { calls.push(JSON.parse(options.body)); return sse(calls.length === 1 ? { ...fixture, steps: [] } : fixture); };
   const result = await generator.generateCustomRecipeQueryAsync('Buat bubur sorgum');
-  check('alur nyata retry langkah kosong lalu hasil lengkap tanpa angka gizi palsu', () => { assert.equal(calls.length, 2); assert.equal(result.steps.length, 1); assert.equal(result.nutritionHighlight.caloriesEstimate, undefined); assert.ok(calls[0].message.includes(prompts.REVIEWER_SYSTEM_PROMPT)); });
+  check('alur nyata retry langkah kosong lalu hasil lengkap tanpa angka gizi palsu', () => { assert.equal(calls.length, 2); assert.equal(result.steps.length, 6); assert.equal(result.nutritionHighlight.caloriesEstimate, undefined); assert.ok(calls[0].message.includes(prompts.REVIEWER_SYSTEM_PROMPT)); });
   calls = [];
   globalThis.fetch = async (url, options) => { calls.push(JSON.parse(options.body)); return sse({ status: 'unpayload', message: 'Bahan berbahaya ditolak.', suggestions: [] }); };
   await assert.rejects(generator.generateCustomRecipeQueryAsync('fixture berbahaya'), /Bahan berbahaya/);
