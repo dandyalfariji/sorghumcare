@@ -1,6 +1,5 @@
 import { WizardFormData, Recipe, RecipeIngredient, RecipeStep, AiRefusalResponse, RecipeSuggestion } from '../types';
 import { INITIAL_FEATURED_RECIPE, TARGET_CONSUMERS, DEFAULT_INGREDIENTS } from '../data/mockData';
-import { FOOD_IMAGES, getRecipeImageSync } from '../data/imageAssets';
 import { slugify } from '../utils/slugify';
 import { bimaChat, extractJsonFromLlm } from './bimaClient';
 import { validateRecipe, recipeContractIssues } from './recipeGuard';
@@ -63,7 +62,6 @@ export function buildRecipeFromSuggestion(suggestion: RecipeSuggestion, formData
     ingredients,
     nutritionHighlight: nutrition,
     steps,
-    imageUrl: getRecipeImageSync(title, formData.dishCategory),
     tags: ['Bebas Gluten', 'Sorgum Sehat', dishCategory],
     createdAt: new Date().toISOString(),
   };
@@ -158,7 +156,6 @@ function recipeFromLlmJson(parsed: Record<string, any>, fallbackCategory: string
       description: 'Tidak ada data komposisi terverifikasi untuk menghitung nilai gizi resep ini.',
     },
     steps: Array.isArray(parsed.steps) ? parsed.steps : [],
-    imageUrl: getRecipeImageSync(title, parsed.dishCategory || fallbackCategory),
     tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : ['Sorgum'],
     createdAt: new Date().toISOString(),
   };
@@ -567,7 +564,6 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
       return {
         ...INITIAL_FEATURED_RECIPE,
         id: `recipe-${Date.now()}`,
-        imageUrl: FOOD_IMAGES.nasiGoreng,
       };
     }
 
@@ -619,7 +615,6 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
             timerMinutes: 1,
           },
         ],
-        imageUrl: FOOD_IMAGES.mpasiPorridge,
         tags: ['MPASI Sehat', 'Bebas Gluten', 'Mudah Dicerna', 'Zat Besi Alami'],
         createdAt: new Date().toISOString(),
       };
@@ -672,7 +667,6 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
             timerMinutes: 2,
           },
         ],
-        imageUrl: FOOD_IMAGES.buddhaBowl,
         tags: ['Ramah Diabetes', 'Rendah Natrium', 'Jantung Sehat'],
         createdAt: new Date().toISOString(),
       };
@@ -725,7 +719,6 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
           timerMinutes: 15,
         },
       ],
-      imageUrl: FOOD_IMAGES.cookies,
       tags: ['Bebas Terigu', 'Camilan Sehat', 'Rendah Gula'],
       createdAt: new Date().toISOString(),
     };
@@ -777,7 +770,6 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
           timerMinutes: 1,
         },
       ],
-      imageUrl: FOOD_IMAGES.milkshake,
       tags: ['Minuman Sehat', 'Plant-Based', 'Booster Energi'],
       createdAt: new Date().toISOString(),
     };
@@ -830,7 +822,6 @@ export function generateRecipeFromWizard(formData: WizardFormData): Recipe {
         timerMinutes: 20,
       },
     ],
-    imageUrl: FOOD_IMAGES.pudding,
     tags: ['Dessert Sehat', 'Low GI', 'Pewarna Alami', 'Gluten Free'],
     createdAt: new Date().toISOString(),
   };

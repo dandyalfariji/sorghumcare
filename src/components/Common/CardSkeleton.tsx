@@ -1,78 +1,4 @@
-import React, { useState } from 'react';
-import { useData } from '../../lib/dataContext';
-
-interface CardImageWithSkeletonProps {
-  src?: string;
-  alt: string;
-  fallbackSrc: string;
-  containerClassName?: string;
-  imageClassName?: string;
-  /**
-   * Native lazy-loading untuk gambar. Default `lazy` karena hampir semua
-   * pemakaian komponen ini ada di dalam grid/carousel katalog yang berada di
-   * bawah lipatan — dulu SEMUA gambar (37+ URL Unsplash berukuran w=800)
-   * diunduh di awal halaman, memboroskan kuota pengguna mobile.
-   * Set `eager` hanya untuk gambar hero/utama yang terlihat tanpa scroll.
-   */
-  loading?: 'lazy' | 'eager';
-  /** Hint prioritas fetch; pasangkan `high` hanya dengan `loading="eager"`. */
-  fetchPriority?: 'high' | 'low' | 'auto';
-}
-
-/**
- * An image component that displays an animated placeholder matching the exact
- * container dimensions until the image finishes loading.
- */
-export const CardImageWithSkeleton: React.FC<CardImageWithSkeletonProps> = ({
-  src,
-  alt,
-  fallbackSrc,
-  containerClassName = 'relative w-full h-full overflow-hidden bg-[#e8eae6]',
-  imageClassName = 'w-full h-full object-cover',
-  loading = 'lazy',
-  fetchPriority = 'auto',
-}) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  // Toggle admin global: saat gambar dimatikan, jangan render apa pun
-  // agar kartu tidak menyisakan kotak putih/blank.
-  const { imagesEnabled } = useData();
-  if (!imagesEnabled) return null;
-
-  return (
-    <div className={containerClassName}>
-      {/* Animated Shimmer Placeholder matching exact size */}
-      {!isLoaded && (
-        <div 
-          className="absolute inset-0 animate-shimmer bg-[#e8eae6] z-10 flex items-center justify-center pointer-events-none"
-          aria-hidden="true"
-        >
-          <div className="w-8 h-8 rounded-full bg-white/25 flex items-center justify-center text-white/40 animate-pulse text-xs">
-            🌾
-          </div>
-        </div>
-      )}
-
-      {/* Actual Image with smooth fade-in */}
-      <img
-        data-food
-        src={hasError ? fallbackSrc : src || fallbackSrc}
-        alt={alt}
-        referrerPolicy="no-referrer"
-        loading={loading}
-        fetchPriority={fetchPriority}
-        onLoad={() => setIsLoaded(true)}
-        onError={() => {
-          setHasError(true);
-          setIsLoaded(true);
-        }}
-        className={`${imageClassName} transition-opacity duration-300 ${
-          isLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
-    </div>
-  );
-};
+import React from 'react';
 
 /**
  * Placeholder Skeleton for Top Carousel Cards in Explore
@@ -83,37 +9,16 @@ export const CarouselCardSkeleton: React.FC<{ width?: number | string }> = ({ wi
       style={{ width: typeof width === 'number' ? `${width}px` : width }}
       className="shrink-0 bg-white rounded-3xl overflow-hidden border border-[#c2c8c0]/60 shadow-xs flex flex-col justify-between"
     >
-      {/* Image Media Placeholder (h-40) */}
-      <div>
-        <div className="relative h-40 w-full animate-shimmer bg-[#e8eae6]">
-          {/* Top badge placeholders */}
-          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-            <div className="w-16 h-5 rounded-full bg-white/40 animate-pulse" />
-            <div className="w-12 h-6 rounded-full bg-white/40 animate-pulse" />
-          </div>
-          {/* Bottom tag placeholder */}
-          <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
-            <div className="w-14 h-4 rounded-md bg-white/35 animate-pulse" />
-          </div>
+      <div className="p-3.5 space-y-3">
+        <div className="space-y-1.5">
+          <div className="h-4 bg-[#e8eae6] rounded-md w-3/4 animate-shimmer" />
+          <div className="h-3 bg-[#e8eae6] rounded-md w-1/2 animate-shimmer" />
         </div>
-
-        {/* Card Body */}
-        <div className="p-3.5 space-y-3">
-          {/* Title and subtitle */}
-          <div className="space-y-1.5">
-            <div className="h-4 bg-[#e8eae6] rounded-md w-3/4 animate-shimmer" />
-            <div className="h-3 bg-[#e8eae6] rounded-md w-1/2 animate-shimmer" />
-          </div>
-
-          {/* Tag pills */}
-          <div className="flex items-center gap-1.5">
-            <div className="h-4 w-16 bg-[#e8eae6] rounded-full animate-shimmer" />
-            <div className="h-4 w-12 bg-[#e8eae6] rounded-full animate-shimmer" />
-          </div>
+        <div className="flex items-center gap-1.5">
+          <div className="h-4 w-16 bg-[#e8eae6] rounded-full animate-shimmer" />
+          <div className="h-4 w-12 bg-[#e8eae6] rounded-full animate-shimmer" />
         </div>
       </div>
-
-      {/* Card Footer Button */}
       <div className="p-3.5 pt-0">
         <div className="h-9 w-full rounded-xl bg-[#e8eae6] animate-shimmer" />
       </div>
@@ -127,36 +32,14 @@ export const CarouselCardSkeleton: React.FC<{ width?: number | string }> = ({ wi
 export const GridRecipeCardSkeleton: React.FC = () => {
   return (
     <div className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#c2c8c0]/50 shadow-xs flex flex-col justify-between">
-      {/* Image Media Placeholder (h-32 xs:h-36 sm:h-48 md:h-52) */}
-      <div>
-        <div className="relative h-32 xs:h-36 sm:h-48 md:h-52 w-full animate-shimmer bg-[#e8eae6]">
-          {/* Top badges */}
-          <div className="absolute top-2 sm:top-3 left-2 sm:left-3 right-2 sm:right-3 flex items-center justify-between">
-            <div className="w-14 sm:w-20 h-4 sm:h-5 rounded-full bg-white/40 animate-pulse" />
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/40 animate-pulse" />
-          </div>
-          {/* Bottom overlay tags */}
-          <div className="absolute bottom-2 sm:bottom-2.5 left-2 sm:left-3 right-2 sm:right-3 flex items-center justify-between">
-            <div className="w-12 sm:w-16 h-4 sm:h-5 rounded-md bg-white/35 animate-pulse" />
-            <div className="w-14 sm:w-18 h-4 sm:h-5 rounded-md bg-white/35 animate-pulse" />
-          </div>
+      <div className="p-2.5 sm:p-4 space-y-2 sm:space-y-3">
+        <div className="space-y-1.5">
+          <div className="h-3.5 sm:h-4 bg-[#e8eae6] rounded-md w-4/5 animate-shimmer" />
+          <div className="h-2.5 sm:h-3 bg-[#e8eae6] rounded-md w-full animate-shimmer" />
+          <div className="h-2.5 sm:h-3 bg-[#e8eae6] rounded-md w-2/3 animate-shimmer" />
         </div>
-
-        {/* Card Body */}
-        <div className="p-2.5 sm:p-4 space-y-2 sm:space-y-3">
-          {/* Title & subtitle lines */}
-          <div className="space-y-1.5">
-            <div className="h-3.5 sm:h-4 bg-[#e8eae6] rounded-md w-4/5 animate-shimmer" />
-            <div className="h-2.5 sm:h-3 bg-[#e8eae6] rounded-md w-full animate-shimmer" />
-            <div className="h-2.5 sm:h-3 bg-[#e8eae6] rounded-md w-2/3 animate-shimmer" />
-          </div>
-
-          {/* Nutrition / Highlights tag */}
-          <div className="h-5 sm:h-6 bg-[#e8eae6] rounded-lg w-3/4 animate-shimmer" />
-        </div>
+        <div className="h-5 sm:h-6 bg-[#e8eae6] rounded-lg w-3/4 animate-shimmer" />
       </div>
-
-      {/* Button footer */}
       <div className="p-2.5 sm:p-4 pt-0">
         <div className="h-8 sm:h-9 bg-[#e8eae6] rounded-lg sm:rounded-xl w-full animate-shimmer" />
       </div>
@@ -322,13 +205,6 @@ export const HomeCarouselSectionSkeleton: React.FC<{
 export const RecipeDetailSkeleton: React.FC = () => {
   return (
     <div className="space-y-6 animate-pulse-subtle">
-      {/* Hero Media Placeholder */}
-      <div className="relative w-full h-64 md:h-96 rounded-2xl bg-[#e8eae6] animate-shimmer overflow-hidden">
-        <div className="absolute bottom-4 left-4 flex gap-2">
-          <div className="w-20 h-6 rounded-full bg-white/40 animate-shimmer" />
-          <div className="w-24 h-6 rounded-full bg-white/40 animate-shimmer" />
-        </div>
-      </div>
 
       {/* Title & Metadata */}
       <div className="space-y-3">
@@ -441,7 +317,6 @@ export const ProfilePageSkeleton: React.FC = () => {
 export const ChatRecipeCardSkeleton: React.FC<{ statusText?: string }> = ({
   statusText = 'AI Chef sedang meracik resep bernutrisi sorgum...',
 }) => {
-  const { imagesEnabled } = useData();
   return (
     <div className="max-w-[95%] md:max-w-[90%] bg-white rounded-3xl p-4 sm:p-5 border border-[#163422]/20 shadow-lg space-y-4 font-['Manrope',sans-serif]">
       {/* Pulsing Status Header */}
@@ -453,11 +328,6 @@ export const ChatRecipeCardSkeleton: React.FC<{ statusText?: string }> = ({
       </div>
 
       {/* Shimmer Hero */}
-      {imagesEnabled && (
-      <div className="relative h-44 sm:h-52 w-full rounded-2xl bg-[#e8eae6] animate-shimmer flex items-center justify-center">
-        <div className="text-2xl animate-bounce">🌾</div>
-      </div>
-      )}
 
       {/* Title lines */}
       <div className="space-y-2">

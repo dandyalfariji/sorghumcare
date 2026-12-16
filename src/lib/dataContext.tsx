@@ -39,9 +39,6 @@ interface DataContextValue {
   removeGeneratedRecipe: (recipeId: string) => Promise<boolean>;
   refetchSaved: () => Promise<void>;
   refresh: () => Promise<void>;
-  /** Global image toggle from admin_configs (false = hide all food images). */
-  imagesEnabled: boolean;
-  setImagesEnabled: (v: boolean) => void;
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -52,14 +49,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
-  // Samakan dengan App: dari localStorage agar varian tanpa gambar langsung dipakai.
-  const [imagesEnabled, setImagesEnabled] = useState(() => {
-    try {
-      return localStorage.getItem('bima_images_enabled') !== '0';
-    } catch {
-      return true;
-    }
-  });
 
   const loadCatalog = useCallback(async () => {
     const data = await fetchRecipes();
@@ -219,8 +208,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       removeGeneratedRecipe,
       refetchSaved,
       refresh,
-      imagesEnabled,
-      setImagesEnabled,
     }),
     [
       ready,
@@ -237,8 +224,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       removeGeneratedRecipe,
       refetchSaved,
       refresh,
-      imagesEnabled,
-      setImagesEnabled,
     ],
   );
 

@@ -100,7 +100,6 @@ export default function App() {
     getRecipeBySlug: dbGetRecipeBySlug,
     getRecipeById: dbGetRecipeById,
     recipesByCategory: dbRecipesByCategory,
-    setImagesEnabled: setImagesEnabledCtx,
   } = useData();
   const { catalog: contentCatalog } = useCatalog();
 
@@ -138,14 +137,13 @@ export default function App() {
     });
   }, [isGoogleUser, ready]); // refetch when auth state or data ready changes
 
-  // Load admin feature flags (main_feature_enabled, images_enabled) + setelan
-  // AI (ai_model, ai_endpoint_override) dari admin_configs.
+  // Load admin feature flags (main_feature_enabled) + setelan AI (ai_model,
+  // ai_endpoint_override) dari admin_configs.
   useEffect(() => {
     if (!ready) return;
     const loadAdminConfig = async () => {
-      const [mainFeature, images, endpointOverride] = await Promise.all([
+      const [mainFeature, endpointOverride] = await Promise.all([
         getAdminConfigValue('main_feature_enabled'),
-        getAdminConfigValue('images_enabled'),
         getAdminConfigValue('ai_endpoint_override'),
       ])
       // toBool inline: treat truthy-ish as enabled
@@ -166,27 +164,13 @@ export default function App() {
         return null;
       };
       setMainFeatureEnabled(toBool(mainFeature, true));
-      const imgOn = toBool(images, true);
-      setImagesEnabled(imgOn);
-      setImagesEnabledCtx(imgOn);
 
       // Terapkan setelan AI ke klien. Endpoint override di sini yang membuat
       // admin bisa memperbaiki proxy /bima-api yang mati TANPA build ulang.
       configureAiRuntime({ endpointOverride: toStr(endpointOverride) });
-
-      // Simpan untuk hard refresh berikutnya + sinkron atribut di <html>
-      // (dipasang inline di index.html sebelum bundle dimuat).
-      try {
-        localStorage.setItem('bima_images_enabled', imgOn ? '1' : '0');
-        if (imgOn) document.documentElement.removeAttribute('data-images-disabled');
-        else document.documentElement.setAttribute('data-images-disabled', 'true');
-      } catch {
-        /* abaikan */
-      }
     };
     loadAdminConfig();
   }, [ready, getAdminConfigValue]);
-
   // ---- Error OAuth di URL -----------------------------------------------
   // Supabase mengembalikan kegagalan login (mis. state kedaluwarsa, email sudah
   // dipakai provider lain) sebagai query/hash di alamat aplikasi:
@@ -213,15 +197,6 @@ export default function App() {
 
   // Admin feature flags (from admin_configs payload)
   const [mainFeatureEnabled, setMainFeatureEnabled] = useState<boolean>(true);
-  // Initial dari localStorage agar hard refresh dalam mode no-image
-  // langsung sembunyi (nilai final disinkron dari DB di bawah).
-  const [imagesEnabled, setImagesEnabled] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('bima_images_enabled') !== '0';
-    } catch {
-      return true;
-    }
-  });
   const [adminSection, setAdminSection] = useState<string>('dashboard');
   /**
    * Path rute saat ini sebagai STATE.
@@ -1299,7 +1274,6 @@ export default function App() {
       className={`bg-[#F9F9F7] text-[#1A1C1B] font-['Manrope',sans-serif] flex flex-col overflow-x-hidden ${
         isGenerateWorkspace ? 'h-[100dvh] overflow-hidden' : 'min-h-screen justify-between'
       }`}
-      data-images-disabled={imagesEnabled ? undefined : 'true'}
     >
       {/* 1. MAIN CONTENT (FULL PAGE RECIPE DETAIL OR TABS) */}
       {selectedRecipeDetail ? (

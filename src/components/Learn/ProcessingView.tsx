@@ -93,7 +93,7 @@ export const ProcessingView: React.FC<ProcessingViewProps> = ({ formId, onSelect
                     <span className="w-8 h-8 rounded-full bg-[#2d4b37] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
-                    {!isLast && <span data-keep className="w-px flex-1 bg-[#c2c8c0] my-1" />}
+                    {!isLast && <span className="w-px flex-1 bg-[#c2c8c0] my-1" />}
                   </div>
                   <div className={`flex-1 min-w-0 ${isLast ? '' : 'pb-5'}`}>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-h-8">

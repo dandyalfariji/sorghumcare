@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, Check, ChefHat, ChevronRight, Clock, Lightbulb, Sparkles, TriangleAlert } from 'lucide-react';
 import { Recipe } from '../../types';
 import { detectSorghumForms } from '../../data/learnData';
-import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
-import { CardImageWithSkeleton } from '../Common/CardSkeleton';
 import { CookModeModal } from '../Modals/CookModeModal';
-import { useData } from '../../lib/dataContext';
 import { categoryTitle } from './CatalogView';
 
 interface MenuDetailViewProps {
@@ -31,7 +28,6 @@ export const MenuDetailView: React.FC<MenuDetailViewProps> = ({
 }) => {
   const [checked, setChecked] = useState<number[]>([]);
   const [cooking, setCooking] = useState(false);
-  const { imagesEnabled } = useData();
 
   const forms = detectSorghumForms(recipe);
   const ingredients = recipe.ingredients || [];
@@ -61,19 +57,8 @@ export const MenuDetailView: React.FC<MenuDetailViewProps> = ({
         Kembali ke katalog
       </button>
 
-      <section className={`bg-white rounded-3xl border border-[#c2c8c0]/60 overflow-hidden shadow-earthy-glow ${imagesEnabled ? 'md:grid md:grid-cols-5' : ''}`}>
-        {imagesEnabled && (
-          <div className="md:col-span-2 h-48 md:h-auto bg-[#e8eae6]">
-            <CardImageWithSkeleton
-              src={recipe.imageUrl || FALLBACK_FOOD_IMAGE}
-              alt={recipe.title}
-              fallbackSrc={FALLBACK_FOOD_IMAGE}
-              containerClassName="w-full h-full relative"
-              imageClassName="w-full h-full object-cover"
-            />
-          </div>
-        )}
-        <div className="md:col-span-3 p-5 sm:p-6">
+      <section className="bg-white rounded-3xl border border-[#c2c8c0]/60 overflow-hidden shadow-earthy-glow">
+        <div className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${

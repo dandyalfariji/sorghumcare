@@ -1,7 +1,6 @@
 import React from 'react';
 import { Plus, MessageSquare, Settings, X, Sparkles, BookOpen, ArrowLeft, Trash2, User } from 'lucide-react';
 import { SavedRecipe } from '../../types';
-import { GLOBAL_FALLBACK_FOOD_IMAGE } from '../../data/imageAssets';
 import { BrandMark } from '../BrandMark';
 
 interface SidebarProps {
@@ -199,24 +198,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onSelectSavedRecipe(saved);
                     if (window.innerWidth < 768) onClose();
                   }}
-                  className="bg-[#e2e3e1] rounded-xl aspect-square overflow-hidden group cursor-pointer relative shadow-xs hover:shadow-md transition-all border border-[#e2e3e1]"
+                  className="bg-[#e8eae6] rounded-xl aspect-square overflow-hidden group cursor-pointer relative shadow-xs hover:shadow-md transition-all border border-[#e2e3e1] p-2 flex items-end"
                 >
-                  <img
-                    data-food
-                    alt={saved.recipe.title}
-                    src={saved.recipe.imageUrl || GLOBAL_FALLBACK_FOOD_IMAGE}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = GLOBAL_FALLBACK_FOOD_IMAGE;
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                    <span className="text-white text-[11px] font-medium leading-tight truncate">
-                      {saved.recipe.title.replace(' (SD Edition)', '').replace(' Bebas Gluten', '')}
-                    </span>
-                  </div>
+                  <span className="text-[#163422] text-[11px] font-semibold leading-tight line-clamp-3 group-hover:underline">
+                    {saved.recipe.title.replace(' (SD Edition)', '').replace(' Bebas Gluten', '')}
+                  </span>
                 </div>
               ))}
 

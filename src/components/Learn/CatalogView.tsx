@@ -4,9 +4,7 @@ import { Clock, Search, Sparkles, X } from 'lucide-react';
 import { Recipe } from '../../types';
 import { DISH_CATEGORIES } from '../../data/mockData';
 import { SORGHUM_FORMS, detectSorghumForms } from '../../data/learnData';
-import { FALLBACK_FOOD_IMAGE } from '../../data/homeData';
 import { categoryLabelToKey, useData } from '../../lib/dataContext';
-import { CardImageWithSkeleton } from '../Common/CardSkeleton';
 
 export function categoryTitle(label: string): string {
   const key = categoryLabelToKey(label || '');
@@ -21,7 +19,6 @@ interface MenuCardProps {
 }
 
 export const MenuCard: React.FC<MenuCardProps> = ({ recipe, isGenerated, onOpen, className = '' }) => {
-  const { imagesEnabled } = useData();
   const totalTime = (recipe.prepTimeMinutes || 0) + (recipe.cookTimeMinutes || 0);
   const forms = detectSorghumForms(recipe);
 
@@ -33,17 +30,6 @@ export const MenuCard: React.FC<MenuCardProps> = ({ recipe, isGenerated, onOpen,
       onClick={() => onOpen(recipe)}
       className={`text-left bg-white rounded-2xl border border-[#c2c8c0]/60 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col group cursor-pointer ${className}`}
     >
-      {imagesEnabled && (
-        <div className="relative h-32 w-full shrink-0 bg-[#e8eae6] overflow-hidden">
-          <CardImageWithSkeleton
-            src={recipe.imageUrl || FALLBACK_FOOD_IMAGE}
-            alt={recipe.title}
-            fallbackSrc={FALLBACK_FOOD_IMAGE}
-            containerClassName="w-full h-full relative"
-            imageClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        </div>
-      )}
       <div className="p-3 flex-1 flex flex-col gap-1.5 w-full">
         <span
           className={`self-start inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
@@ -154,7 +140,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           <button onClick={() => setOnlyGenerated((v) => !v)} aria-pressed={onlyGenerated} className={chipClass(onlyGenerated)}>
             Hasil generate saya ({generatedIds.size})
           </button>
-          <span data-keep className="w-px bg-[#c2c8c0] shrink-0 my-1" />
+          <span className="w-px bg-[#c2c8c0] shrink-0 my-1" />
           <button onClick={() => setCategory('all')} aria-pressed={category === 'all'} className={chipClass(category === 'all')}>
             Semua kategori
           </button>

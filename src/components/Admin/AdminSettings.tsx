@@ -8,8 +8,6 @@ import {
   ToggleLeft,
   ToggleRight,
   Loader2,
-  Image as ImageIcon,
-  ImageOff,
   ShieldAlert,
   Settings,
   RefreshCw,
@@ -27,12 +25,10 @@ import { useAuth } from '../../lib/AuthProvider'
 import type { AdminConfig } from '../../types'
 
 const MAIN_FEATURE_KEY = 'main_feature_enabled'
-const IMAGES_KEY = 'images_enabled'
 const ENDPOINT_KEY = 'ai_endpoint_override'
 
 const DEDICATED_LABELS: Record<string, string> = {
   [MAIN_FEATURE_KEY]: 'Fitur Utama',
-  [IMAGES_KEY]: 'Tampilan Gambar',
   [ENDPOINT_KEY]: 'Endpoint RAG BIMA',
 }
 
@@ -204,7 +200,6 @@ export const AdminSettings: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [mainFeatureEnabled, setMainFeatureEnabled] = useState(true)
-  const [imagesEnabled, setImagesEnabled] = useState(true)
   const [endpointValue, setEndpointValue] = useState('')
   const [newKey, setNewKey] = useState('')
   const [newValue, setNewValue] = useState('')
@@ -215,17 +210,15 @@ export const AdminSettings: React.FC = () => {
     else setLoading(true)
     setError(null)
 
-    const [rows, mainFeature, images, endpoint] = await Promise.all([
+    const [rows, mainFeature, endpoint] = await Promise.all([
       fetchAdminConfigs(),
       getAdminConfigValue(MAIN_FEATURE_KEY),
-      getAdminConfigValue(IMAGES_KEY),
       getAdminConfigValue(ENDPOINT_KEY),
     ])
 
     setConfigs(rows)
     setDrafts(buildDrafts(rows))
     setMainFeatureEnabled(toBool(mainFeature, true))
-    setImagesEnabled(toBool(images, true))
     setEndpointValue(typeof endpoint === 'string' ? endpoint : '')
 
     setLoading(false)
@@ -325,7 +318,7 @@ export const AdminSettings: React.FC = () => {
   }
 
   const handleToggleFeature = async (
-    key: typeof MAIN_FEATURE_KEY | typeof IMAGES_KEY,
+    key: typeof MAIN_FEATURE_KEY,
     next: boolean
   ) => {
     setTogglingKey(key)
@@ -342,11 +335,6 @@ export const AdminSettings: React.FC = () => {
       setMainFeatureEnabled(next)
       setNotice(
         `Generator AI ${next ? 'diaktifkan' : 'dinonaktifkan'} untuk seluruh pengguna.`
-      )
-    } else {
-      setImagesEnabled(next)
-      setNotice(
-        `Tampilan gambar ${next ? 'diaktifkan' : 'dinonaktifkan'} untuk seluruh pengguna.`
       )
     }
 
@@ -611,37 +599,6 @@ export const AdminSettings: React.FC = () => {
                   onChange={(next) => handleToggleFeature(MAIN_FEATURE_KEY, next)}
                   disabled={togglingKey === MAIN_FEATURE_KEY}
                   label="Aktifkan generator resep AI"
-                />
-              </div>
-            </SectionCard>
-
-            {/* BAGIAN C — Tampilan Gambar */}
-            <SectionCard
-              icon={<ImageIcon className="w-4 h-4" />}
-              title="C. Tampilan Gambar"
-              description="Menampilkan atau menyembunyikan seluruh gambar di aplikasi."
-            >
-              <div className="flex items-center justify-between gap-3 border border-[#e2e3e1] rounded-xl p-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#1a1c1b] flex items-center gap-1.5">
-                    {imagesEnabled ? (
-                      <ImageIcon className="w-3.5 h-3.5 text-[#163422]" />
-                    ) : (
-                      <ImageOff className="w-3.5 h-3.5 text-[#727972]" />
-                    )}
-                    Tampilkan Gambar
-                  </p>
-                  <p className="text-[11px] text-[#727972] mt-0.5">
-                    {imagesEnabled
-                      ? 'Aktif — gambar resep dan materi ditampilkan.'
-                      : 'Nonaktif — semua gambar disembunyikan dari pengguna.'}
-                  </p>
-                </div>
-                <ToggleSwitch
-                  checked={imagesEnabled}
-                  onChange={(next) => handleToggleFeature(IMAGES_KEY, next)}
-                  disabled={togglingKey === IMAGES_KEY}
-                  label="Aktifkan tampilan gambar"
                 />
               </div>
             </SectionCard>

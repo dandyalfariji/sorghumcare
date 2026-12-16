@@ -5,7 +5,6 @@ import {
   Recipe, 
   SavedRecipe 
 } from '../types';
-import { FOOD_IMAGES } from './imageAssets';
 
 export const TARGET_CONSUMERS: TargetConsumerOption[] = [
   {
@@ -220,7 +219,6 @@ export const INITIAL_FEATURED_RECIPE: Recipe = {
       tip: 'Tambahkan irisan mentimun segar sebagai garnish.',
     },
   ],
-  imageUrl: FOOD_IMAGES.nasiGoreng,
   tags: ['Bekal Sekolah', 'Bebas Gluten', 'Tinggi Serat'],
   createdAt: '2026-08-26T10:42:00Z',
 };
@@ -276,7 +274,6 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
           timerMinutes: 5,
         },
       ],
-      imageUrl: FOOD_IMAGES.pancake,
       tags: ['Gluten Free', 'Sarapan', 'Manis Alami'],
       createdAt: '2026-08-25T08:00:00Z',
     },
@@ -330,7 +327,6 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
           timerMinutes: 40,
         },
       ],
-      imageUrl: FOOD_IMAGES.bread,
       tags: ['Artisanal', 'Bebas Gluten', 'Low GI'],
       createdAt: '2026-08-24T14:30:00Z',
     },
@@ -384,7 +380,6 @@ export const INITIAL_SAVED_RECIPES: SavedRecipe[] = [
           timerMinutes: 1,
         },
       ],
-      imageUrl: FOOD_IMAGES.buddhaBowl,
       tags: ['Plant-Based', 'Superfood', 'Antioksidan'],
       createdAt: '2026-08-23T11:20:00Z',
     },

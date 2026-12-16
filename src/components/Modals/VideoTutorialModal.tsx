@@ -1,5 +1,5 @@
+import { VideoTutorialItem } from '../../data/homeData';
 import React, { useState, useEffect } from 'react';
-import { VideoTutorialItem, FALLBACK_FOOD_IMAGE } from '../../data/homeData';
 import { X, Play, Pause, RotateCcw, Volume2, CheckCircle2, BookOpen } from 'lucide-react';
 
 interface VideoTutorialModalProps {
@@ -53,18 +53,6 @@ export const VideoTutorialModal: React.FC<VideoTutorialModalProps> = ({
       <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         {/* Header & Video Player simulation */}
         <div className="relative h-56 bg-black flex items-center justify-center overflow-hidden">
-          <img
-            data-food
-            src={tutorial.imageUrl}
-            alt={tutorial.title}
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = FALLBACK_FOOD_IMAGE;
-            }}
-            className="w-full h-full object-cover opacity-60"
-          />
-
           <button
             onClick={onClose}
             className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center z-10 transition-colors"

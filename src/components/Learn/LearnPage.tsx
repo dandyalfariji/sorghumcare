@@ -150,7 +150,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({
                         className="w-full text-left cursor-pointer group"
                       >
                         <span
-                          data-keep
                           className={`block h-1 rounded-full transition-colors ${
                             isCurrent ? 'bg-[#2d4b37]' : isPast ? 'bg-[#2d4b37]/50' : 'bg-[#c2c8c0]/60 group-hover:bg-[#c2c8c0]'
                           }`}

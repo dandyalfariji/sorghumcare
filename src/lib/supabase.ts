@@ -12,7 +12,6 @@ import type {
   AdminReviewRow,
   AdminAuditEntry,
 } from '../types';
-import { getRecipeImageSync } from '../data/imageAssets';
 import { publicEnv } from './env';
 
 /**
@@ -329,7 +328,6 @@ export function mapRecipe(
     ingredients: ingList,
     nutritionHighlight: nh,
     steps: stepList,
-    imageUrl: r.image_url || getRecipeImageSync(r.title, r.dish_category || undefined),
     tags: r.tags || [],
     createdAt: r.created_at || new Date().toISOString(),
     isPublished: r.is_published,
@@ -488,7 +486,6 @@ export async function upsertRecipe(
     slug,
     title: recipe.title,
     subtitle: recipe.subtitle || '',
-    image_url: recipe.imageUrl || null,
     tags: recipe.tags || [],
     target_age_label: recipe.targetAge || null,
     dish_category: categoryKey,
@@ -1681,7 +1678,6 @@ export async function adminSetRecipePublished(
 export interface AdminRecipeEdit {
   title: string
   subtitle: string | null
-  image_url: string | null
   target_age_label: string | null
   prep_time_minutes: number | null
   cook_time_minutes: number | null
@@ -1709,7 +1705,6 @@ export async function adminUpdateRecipeDetails(
   const row: Partial<DbRecipeRow> = {
     title: edit.title,
     subtitle: edit.subtitle,
-    image_url: edit.image_url,
     target_age_label: edit.target_age_label,
     prep_time_minutes: edit.prep_time_minutes,
     cook_time_minutes: edit.cook_time_minutes,

@@ -1,12 +1,10 @@
 import { Recipe } from '../types';
-import { FOOD_IMAGES, GLOBAL_FALLBACK_FOOD_IMAGE } from './imageAssets';
 
 export interface HomeFavoriteItem {
   id: string;
   title: string;
   categoryTag: string;
   timeTag: string;
-  imageUrl: string;
   isFavorite: boolean;
   recipeId: string;
 }
@@ -16,7 +14,6 @@ export interface CategoryItem {
   name: string;
   nameId: string;
   categoryKey: 'makanan_berat' | 'camilan_sehat' | 'minuman_nutrisi' | 'dessert_rendah_gi';
-  imageUrl: string;
 }
 
 export interface VideoTutorialItem {
@@ -24,7 +21,6 @@ export interface VideoTutorialItem {
   title: string;
   subtitle: string;
   duration: string;
-  imageUrl: string;
   videoDurationSec: number;
   description: string;
   keySteps: string[];
@@ -37,7 +33,6 @@ export interface CommunityRecipeItem {
   tag: string;
   rating: number;
   time: string;
-  imageUrl: string;
   author?: string;
   cooksCount?: string;
   recipe?: Recipe;
@@ -50,7 +45,6 @@ export interface ShowcaseRecipeItem {
   tag: string;
   rating: number;
   time: string;
-  imageUrl: string;
   badge?: string;
   cooksCount?: string;
   difficulty?: string;
@@ -63,7 +57,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Sorgum Power Bowl',
     categoryTag: 'High Fiber',
     timeTag: '15 Min',
-    imageUrl: FOOD_IMAGES.buddhaBowl,
     isFavorite: true,
     recipeId: 'healthy-bowl-sorghum',
   },
@@ -72,7 +65,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Morning Energy Porridge',
     categoryTag: 'Low GI',
     timeTag: 'Breakfast',
-    imageUrl: FOOD_IMAGES.pancake,
     isFavorite: false,
     recipeId: 'pancakes-sorghum',
   },
@@ -81,7 +73,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Nasi Goreng Sorgum Ceria (SD Edition)',
     categoryTag: 'Tinggi Serat',
     timeTag: '15 Min',
-    imageUrl: FOOD_IMAGES.nasiGoreng,
     isFavorite: true,
     recipeId: 'nasi-goreng-sorghum-sd',
   },
@@ -90,7 +81,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Cookies Cokelat Biji Sorgum',
     categoryTag: 'Camilan Sehat',
     timeTag: '25 Min',
-    imageUrl: FOOD_IMAGES.cookies,
     isFavorite: false,
     recipeId: 'cookies-sorghum',
   },
@@ -99,7 +89,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Sup Jagung Krim Sorgum',
     categoryTag: 'Comfort Food',
     timeTag: '20 Min',
-    imageUrl: FOOD_IMAGES.cornSoup,
     isFavorite: true,
     recipeId: 'corn-soup-sorghum',
   },
@@ -108,7 +97,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Bolu Kukus Pelangi Sorgum',
     categoryTag: 'Kue Tradisional',
     timeTag: '30 Min',
-    imageUrl: FOOD_IMAGES.boluKukus,
     isFavorite: false,
     recipeId: 'bolu-kukus-sorghum',
   },
@@ -117,7 +105,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Salad Sorgum Mediterania',
     categoryTag: 'Tinggi Protein',
     timeTag: '15 Min',
-    imageUrl: FOOD_IMAGES.salad,
     isFavorite: true,
     recipeId: 'salad-sorghum',
   },
@@ -126,7 +113,6 @@ export const HOME_STUDENT_FAVORITES: HomeFavoriteItem[] = [
     title: 'Roti Panggang Sorgum Madu',
     categoryTag: 'Sarapan Sehat',
     timeTag: '20 Min',
-    imageUrl: FOOD_IMAGES.bread,
     isFavorite: false,
     recipeId: 'bread-sorghum',
   },
@@ -138,28 +124,24 @@ export const HOME_CATEGORIES: CategoryItem[] = [
     name: 'Breakfast',
     nameId: 'Sarapan Pagi',
     categoryKey: 'makanan_berat',
-    imageUrl: FOOD_IMAGES.boluKukus,
   },
   {
     id: 'cat-main',
     name: 'Main Course',
     nameId: 'Hidangan Utama',
     categoryKey: 'makanan_berat',
-    imageUrl: FOOD_IMAGES.nasiGoreng,
   },
   {
     id: 'cat-snacks',
     name: 'Snacks',
     nameId: 'Camilan Sehat',
     categoryKey: 'camilan_sehat',
-    imageUrl: FOOD_IMAGES.cookies,
   },
   {
     id: 'cat-desserts',
     name: 'Desserts',
     nameId: 'Dessert Rendah GI',
     categoryKey: 'dessert_rendah_gi',
-    imageUrl: FOOD_IMAGES.pudding,
   },
 ];
 
@@ -170,7 +152,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Cara merendam dan merebus sorgum sampai empuk.',
     duration: '3:45',
     videoDurationSec: 225,
-    imageUrl: FOOD_IMAGES.sorghumGrain,
     description: 'Biji sorgum yang direndam lebih cepat matang dan teksturnya lebih empuk. Sajikan sebagai pengganti nasi atau campuran bubur dan sup.',
     keySteps: [
       'Pilih biji sorgum utuh, buang kerikil atau kotoran yang terlihat.',
@@ -188,7 +169,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Takaran air agar sorgum matang merata dan tidak keras.',
     duration: '5:12',
     videoDurationSec: 312,
-    imageUrl: FOOD_IMAGES.nasiGoreng,
     description: 'Dengan perendaman dan takaran air yang sesuai, sorgum matang lebih merata, pulen, dan enak disantap bersama lauk keluarga.',
     keySteps: [
       'Cuci 1 gelas sorgum, lalu rendam 6–8 jam dan tiriskan.',
@@ -206,7 +186,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Campuran tepung agar kue tidak mudah padat atau rapuh.',
     duration: '4:20',
     videoDurationSec: 260,
-    imageUrl: FOOD_IMAGES.bread,
     description: 'Tepung sorgum dapat digunakan untuk membuat kue rumahan. Karena tidak mengandung gluten, campurkan dengan tepung pati dan bahan pengikat agar hasilnya lebih lembut.',
     keySteps: [
       'Ayak tepung sorgum agar tidak menggumpal.',
@@ -224,7 +203,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Camilan kecil renyah dari biji sorgum kering.',
     duration: '3:15',
     videoDurationSec: 195,
-    imageUrl: FOOD_IMAGES.cookies,
     description: 'Biji sorgum kering dapat mengembang menjadi camilan mungil yang renyah. Gunakan wajan bertutup dan masak dalam jumlah sedikit agar panas merata.',
     keySteps: [
       'Pastikan biji sorgum benar-benar kering; biji yang lembap sulit mengembang.',
@@ -242,7 +220,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Bubur hangat dengan labu, jagung, dan sayuran.',
     duration: '6:30',
     videoDurationSec: 390,
-    imageUrl: FOOD_IMAGES.buburManado,
     description: 'Bubur sorgum dengan labu, jagung, dan sayuran cocok disajikan hangat untuk sarapan atau makan malam keluarga.',
     keySteps: [
       'Rendam sorgum beberapa jam, bilas, lalu tiriskan.',
@@ -260,7 +237,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Minuman lembut dari sorgum matang dan rempah.',
     duration: '4:45',
     videoDurationSec: 285,
-    imageUrl: FOOD_IMAGES.milkshake,
     description: 'Minuman lembut berbahan sorgum matang yang diblender dan disaring. Atur kekentalan serta rasa manis sesuai kebutuhan keluarga.',
     keySteps: [
       'Cuci dan rendam sorgum, lalu tiriskan air rendamannya.',
@@ -278,7 +254,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Sorgum dimasak perlahan dengan jamur dan kaldu.',
     duration: '7:10',
     videoDurationSec: 430,
-    imageUrl: FOOD_IMAGES.risotto,
     description: 'Hidangan sorgum dan jamur yang dimasak perlahan dengan kaldu hingga lembut dan gurih. Aduk berkala agar tidak lengket di dasar panci.',
     keySteps: [
       'Rendam sorgum beberapa jam agar waktu memasaknya lebih singkat.',
@@ -296,7 +271,6 @@ export const HOME_VIDEO_TUTORIALS: VideoTutorialItem[] = [
     subtitle: 'Sarapan lembut dengan pisang dan tepung sorgum.',
     duration: '5:00',
     videoDurationSec: 300,
-    imageUrl: FOOD_IMAGES.pancake,
     description: 'Panekuk sederhana berbahan tepung sorgum dan pisang. Masak dengan api kecil agar matang sampai bagian tengah tanpa cepat gosong.',
     keySteps: [
       'Haluskan pisang matang menggunakan garpu.',
@@ -320,7 +294,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '25 Min',
     author: 'Chef Nadia',
     cooksCount: '840+ dimasak',
-    imageUrl: FOOD_IMAGES.salad,
   },
   {
     id: 'comm-2',
@@ -331,7 +304,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '45 Min',
     author: 'Dapur Sehat',
     cooksCount: '1.2k dimasak',
-    imageUrl: FOOD_IMAGES.risotto,
   },
   {
     id: 'comm-3',
@@ -342,7 +314,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '20 Min',
     author: 'Rina Cook',
     cooksCount: '950+ dimasak',
-    imageUrl: FOOD_IMAGES.pancake,
   },
   {
     id: 'comm-4',
@@ -353,7 +324,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '50 Min',
     author: 'Bakehouse ID',
     cooksCount: '620+ dimasak',
-    imageUrl: FOOD_IMAGES.bread,
   },
   {
     id: 'comm-5',
@@ -364,7 +334,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '35 Min',
     author: 'Oma Manado',
     cooksCount: '1.5k dimasak',
-    imageUrl: FOOD_IMAGES.buburManado,
   },
   {
     id: 'comm-6',
@@ -375,7 +344,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '25 Min',
     author: 'HealthyTreats',
     cooksCount: '1.8k dimasak',
-    imageUrl: FOOD_IMAGES.cookies,
   },
   {
     id: 'comm-7',
@@ -386,7 +354,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '15 Min',
     author: 'Segar Alami',
     cooksCount: '780+ dimasak',
-    imageUrl: FOOD_IMAGES.esCendol,
   },
   {
     id: 'comm-8',
@@ -397,7 +364,6 @@ export const HOME_COMMUNITY_RECIPES: CommunityRecipeItem[] = [
     time: '20 Min',
     author: 'FitKitchen',
     cooksCount: '1.1k dimasak',
-    imageUrl: FOOD_IMAGES.buddhaBowl,
   },
 ];
 
@@ -413,7 +379,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '2.4k dimasak',
     difficulty: 'Mudah',
     calories: '320 kkal',
-    imageUrl: FOOD_IMAGES.nasiGoreng,
   },
   {
     id: 'hot-2',
@@ -426,7 +391,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '1.9k dimasak',
     difficulty: 'Mudah',
     calories: '240 kkal',
-    imageUrl: FOOD_IMAGES.cornSoup,
   },
   {
     id: 'hot-3',
@@ -439,7 +403,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '3.1k dimasak',
     difficulty: 'Sedang',
     calories: '190 kkal',
-    imageUrl: FOOD_IMAGES.cookies,
   },
   {
     id: 'hot-4',
@@ -452,7 +415,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '1.6k dimasak',
     difficulty: 'Sedang',
     calories: '310 kkal',
-    imageUrl: FOOD_IMAGES.risotto,
   },
   {
     id: 'hot-5',
@@ -465,7 +427,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '1.4k dimasak',
     difficulty: 'Mudah',
     calories: '160 kkal',
-    imageUrl: FOOD_IMAGES.boluKukus,
   },
   {
     id: 'hot-6',
@@ -478,7 +439,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '890+ dimasak',
     difficulty: 'Sangat Mudah',
     calories: '220 kkal',
-    imageUrl: FOOD_IMAGES.milkshake,
   },
   {
     id: 'hot-7',
@@ -491,7 +451,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '2.1k dimasak',
     difficulty: 'Mudah',
     calories: '280 kkal',
-    imageUrl: FOOD_IMAGES.pancake,
   },
   {
     id: 'hot-8',
@@ -504,7 +463,6 @@ export const HOME_HOT_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '970+ dimasak',
     difficulty: 'Mudah',
     calories: '150 kkal',
-    imageUrl: FOOD_IMAGES.pudding,
   },
 ];
 
@@ -520,7 +478,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '430 dimasak',
     difficulty: 'Mudah',
     calories: '390 kkal',
-    imageUrl: FOOD_IMAGES.buddhaBowl,
   },
   {
     id: 'new-2',
@@ -533,7 +490,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '310 dimasak',
     difficulty: 'Sedang',
     calories: '260 kkal',
-    imageUrl: FOOD_IMAGES.pancake,
   },
   {
     id: 'new-3',
@@ -546,7 +502,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '290 dimasak',
     difficulty: 'Sedang',
     calories: '180 kkal/slice',
-    imageUrl: FOOD_IMAGES.bread,
   },
   {
     id: 'new-4',
@@ -559,7 +514,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '520 dimasak',
     difficulty: 'Sangat Mudah',
     calories: '195 kkal',
-    imageUrl: FOOD_IMAGES.milkshake,
   },
   {
     id: 'new-5',
@@ -572,7 +526,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '670 dimasak',
     difficulty: 'Sedang',
     calories: '210 kkal/buah',
-    imageUrl: FOOD_IMAGES.buburManado,
   },
   {
     id: 'new-6',
@@ -585,7 +538,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '380 dimasak',
     difficulty: 'Mudah',
     calories: '270 kkal',
-    imageUrl: FOOD_IMAGES.salad,
   },
   {
     id: 'new-7',
@@ -598,7 +550,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '460 dimasak',
     difficulty: 'Mudah',
     calories: '175 kkal',
-    imageUrl: FOOD_IMAGES.pudding,
   },
   {
     id: 'new-8',
@@ -611,7 +562,6 @@ export const HOME_NEW_RECIPES: ShowcaseRecipeItem[] = [
     cooksCount: '890 dimasak',
     difficulty: 'Sedang',
     calories: '340 kkal',
-    imageUrl: FOOD_IMAGES.nasiGoreng,
   },
 ];
 
@@ -621,5 +571,3 @@ export const DAILY_TIPS = [
   'Biji sorgum yang telah disangrai dapat diseduh menjadi teh herbal aromatik bebas kafein yang kaya antioksidan.',
   'Tepung sorgum memiliki indeks glikemik rendah (Low GI), membantu pelepasan energi stabil tanpa lonjakan gula darah.',
 ];
-
-export const FALLBACK_FOOD_IMAGE = GLOBAL_FALLBACK_FOOD_IMAGE;

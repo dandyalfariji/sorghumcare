@@ -167,15 +167,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   onClick={() => onSelectRecipe(rec)}
                   className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#f9f9f7] border border-[#e2e3e1] cursor-pointer transition-all"
                 >
-                  <div className="w-12 h-12 rounded-lg bg-[#f4f4f2] overflow-hidden flex-shrink-0">
-                    <img
-                      data-food
-                      src={rec.imageUrl}
-                      alt={rec.title}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="w-12 h-12 rounded-lg bg-[#e8eae6] flex items-center justify-center flex-shrink-0">
+                    <ChefHat className="w-5 h-5 text-[#727972]" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold text-xs sm:text-sm text-[#163422] truncate">

@@ -61,7 +61,6 @@ const GI_OPTIONS = ['', 'Sangat Rendah', 'Rendah (Low GI)', 'Sedang']
 interface EditForm {
   title: string
   subtitle: string
-  imageUrl: string
   targetAgeLabel: string
   prepTime: string
   cookTime: string
@@ -81,7 +80,6 @@ function buildForm(row: AdminRecipeRow): EditForm {
   return {
     title: row.title ?? '',
     subtitle: row.subtitle ?? '',
-    imageUrl: row.image_url ?? '',
     targetAgeLabel: row.target_age_label ?? '',
     prepTime: row.prep_time_minutes != null ? String(row.prep_time_minutes) : '',
     cookTime: row.cook_time_minutes != null ? String(row.cook_time_minutes) : '',
@@ -248,7 +246,6 @@ export const AdminRecipes: React.FC = () => {
     const edit: AdminRecipeEdit = {
       title: form.title.trim(),
       subtitle: form.subtitle.trim() || null,
-      image_url: form.imageUrl.trim() || null,
       target_age_label: form.targetAgeLabel.trim() || null,
       prep_time_minutes: num(form.prepTime),
       cook_time_minutes: num(form.cookTime),
