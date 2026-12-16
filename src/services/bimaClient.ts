@@ -112,7 +112,29 @@ async function parseSSE(reader: ReadableStreamDefaultReader<Uint8Array>): Promis
 
   // eslint-disable-next-line no-constant-condition
   while (true) {
-    const { done, value } = await reader.read();
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    const pending = reader.read();
+    const next = full
+      ? await pending
+      : await Promise.race([
+          pending,
+          new Promise<'idle'>((resolve) => {
+            idleTimer = setTimeout(
+              () => resolve('idle'),
+              Math.max(0, NO_CONTENT_TIMEOUT_MS - (Date.now() - lastContentTime)),
+            );
+          }),
+        ]);
+    clearTimeout(idleTimer);
+    if (next === 'idle') {
+      reader.cancel().catch(() => {});
+      throw new Error(
+        `Timeout AI: server AI belum mengirim isi resep setelah ${NO_CONTENT_TIMEOUT_MS / 1000} detik. ` +
+        'Ini biasanya karena model AI di sisi server sedang lambat atau antrean padat — bukan koneksi Anda. ' +
+        'Silakan coba lagi sebentar lagi, atau pilih salah satu alternatif resep di bawah ini (dibuat langsung tanpa AI).'
+      );
+    }
+    const { done, value } = next;
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split('\n');
@@ -127,18 +149,6 @@ async function parseSSE(reader: ReadableStreamDefaultReader<Uint8Array>): Promis
         if (obj.response) { full = obj.response; lastContentTime = Date.now(); }
         if (obj.validation) validationData = obj.validation;
       } catch { /* ignore malformed line */ }
-    }
-    // Backstop only: abort if the backend stays silent past NO_CONTENT_TIMEOUT_MS.
-    if (!full && Date.now() - lastContentTime > NO_CONTENT_TIMEOUT_MS) {
-      reader.cancel();
-      // Actionable message: the cause is LLM speed on the backend (not the user's
-      // connection), and there is a no-AI way out. Matched by isAiUnavailableError
-      // through the word "timeout".
-      throw new Error(
-        `Timeout AI: server AI belum mengirim isi resep setelah ${NO_CONTENT_TIMEOUT_MS / 1000} detik. ` +
-        'Ini biasanya karena model AI di sisi server sedang lambat atau antrean padat — bukan koneksi Anda. ' +
-        'Silakan coba lagi sebentar lagi, atau pilih salah satu alternatif resep di bawah ini (dibuat langsung tanpa AI).'
-      );
     }
   }
 
@@ -183,8 +193,8 @@ ${warnings}`;
       } else if (clean !== full) {
         full = clean;
       }
-    } catch (e) {
-      if (clean !== full) full = clean;
+    } catch {
+      // Bukan JSON valid (mis. kurung kurawal di prosa): biarkan teks utuh.
     }
   }
   return full;
@@ -261,13 +271,14 @@ export async function bimaChat(
         'akan aktif otomatis dan kunci tetap aman di server.'
       );
     }
-    let cleanMsg = errText;
+    let cleanMsg = errText.slice(0, 300);
     try {
       const parsed = JSON.parse(errText);
-      if (parsed.detail) cleanMsg = parsed.detail;
-    } catch (e) {
-      cleanMsg = errText.slice(0, 300);
-    }
+      const raw = parsed?.detail ?? parsed?.error ?? parsed?.message;
+      if (raw !== undefined && raw !== null) {
+        cleanMsg = typeof raw === 'string' ? raw : JSON.stringify(raw).slice(0, 300);
+      }
+    } catch { /* bukan JSON: pakai teks mentah */ }
     throw new Error(`BIMA AI error ${res.status}: ${cleanMsg}`);
   }
 
