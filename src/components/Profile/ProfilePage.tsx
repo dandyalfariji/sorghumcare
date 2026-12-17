@@ -253,20 +253,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       .filter((r) => matchQ(r.title, r.tags))
       .sort((a, b) => sortFn(a.title, b.title));
     return (
-      <div className="page-surface bg-[#f9f9f7] text-[#1a1c1b] antialiased min-h-screen pb-28 pt-16">
-        <header className="fixed top-0 w-full z-40 bg-[#f9f9f7]/95 backdrop-blur-md shadow-xs flex items-center gap-3 px-5 py-3 border-b border-[#e2e3e1]/70">
+      <div className="page-surface bg-[#f9f9f7] text-[#1a1c1b] antialiased min-h-screen pb-28">
+        <main className="mx-auto max-w-4xl space-y-4 px-5 pt-5 md:px-10">
           <button
             type="button"
             onClick={() => goList(null)}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#c2c8c0] bg-white px-3 text-xs font-bold text-[#424843] transition-colors hover:border-[#163422]/40 hover:bg-[#eef3e9] hover:text-[#163422] cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#2d4b37] transition-colors hover:text-[#687b4e] cursor-pointer"
             aria-label="Kembali ke profil"
           >
             <ChevronRight className="h-4 w-4 rotate-180" />
-            <span>Kembali ke Profil</span>
+            <span>Kembali</span>
           </button>
-          <h1 className="min-w-0 truncate text-base font-bold text-[#163422] tracking-tight">{title}</h1>
-        </header>
-        <main className="px-5 md:px-10 max-w-4xl mx-auto pt-5 space-y-4">
           {/* Filter: cari + urutan */}
           <div className="flex gap-2">
             <div className="relative flex-1">

@@ -228,7 +228,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
 
         {!active && (
           <div className="space-y-8">
-            <section className="relative z-10 overflow-visible rounded-2xl bg-[#163422] px-5 pb-7 pt-8 text-white shadow-sm sm:px-7 sm:pb-8 sm:pt-9">
+            <section className="relative z-10 overflow-hidden rounded-2xl bg-[#163422] px-5 pb-7 pt-8 text-white shadow-sm sm:px-7 sm:pb-8 sm:pt-9">
               <div className="relative z-10 max-w-xl space-y-2">
                 <h2 className="text-xl sm:text-2xl font-extrabold leading-tight">Dari biji sorgum sampai jadi menu</h2>
                 <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
@@ -245,7 +245,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
                   <ArrowRight className="w-4 h-4" />
                 </motion.button>
               </div>
-              <div className="absolute right-2 -bottom-8 opacity-10 text-9xl select-none pointer-events-none" aria-hidden="true">
+              <div className="absolute right-4 bottom-2 opacity-10 text-7xl leading-none select-none pointer-events-none" aria-hidden="true">
                 🌾
               </div>
             </section>

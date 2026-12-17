@@ -14,6 +14,10 @@ export function ArticlesPage({ slug, onBack }: { slug?: string; onBack: () => vo
     if (slug) setSelected(articles.find((article) => article.slug === slug) || null);
   }, [loading, articles, slug]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [slug, selected?.slug]);
+
   const published = articles.filter((article) => article.published);
   const categories = ['Semua', ...Array.from(new Set(published.map((article) => article.category)))];
   const visibleArticles = useMemo(() => published.filter((article) => {

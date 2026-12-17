@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, Leaf, Package } from 'lucide-react';
 import { useCatalog } from '../../lib/useContentConfig';
 
@@ -13,6 +13,10 @@ export function CatalogPage({ onBack, onOpenProduct }: { onBack: () => void; onO
     [catalog, activeCategory],
   );
   const featured = catalog[0];
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   return (
     <div className="page-surface min-h-screen bg-[#F9F9F7] px-5 md:px-8 py-5 pb-28 text-[#1A1C1B]">
