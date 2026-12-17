@@ -1,10 +1,10 @@
 -- ============================================================================
---  SorghumCare (BimaSorgum) — SETUP DATABASE LENGKAP (SATU FILE)
+--  SorghumCare (BimaSorgum) — SNAPSHOT LAMA SAMPAI MIGRASI 013. Gunakan supabase/README-setup.md untuk instalasi atau upgrade.
 -- ============================================================================
 --  File ini adalah gabungan 15 file migrasi dari supabase/migrations/,
 --  disusun dalam URUTAN EKSEKUSI YANG BENAR.
 --
---  CARA PAKAI (paling mudah):
+--  CATATAN ARSIP (jangan ikuti langkah lama ini):
 --    1. Buka project Supabase Anda -> menu "SQL Editor" -> "New query"
 --    2. Tempel SELURUH isi file ini
 --    3. Klik RUN, tunggu sampai selesai (mungkin perlu 10-30 detik)
@@ -21,7 +21,7 @@
 --      kolom harga yang dihapus 012).
 --
 --  Semua pernyataan memakai "if not exists" / "drop ... if exists",
---  sehingga AMAN DIULANG kalau ada bagian yang gagal.
+--  tetapi snapshot lama ini TIDAK boleh dijalankan ulang pada database yang sudah dipakai.
 -- ============================================================================
 
 -- ============================================================================

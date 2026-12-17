@@ -79,10 +79,17 @@ export async function handleBimaChat({ body, config, res, fetchImpl = fetch }) {
 
   const payload = toChatCompletionsPayload(body, config, { stream: true });
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), config.timeoutMs);
+  const cancel = () => ctl.abort();
+  const timer = setTimeout(cancel, config.timeoutMs);
+  const cleanup = () => {
+    clearTimeout(timer);
+    res.removeListener?.('close', cancel);
+  };
+  res.once?.('close', cancel);
 
   let upstream;
   try {
+    if (res.destroyed) { cleanup(); return; }
     upstream = await fetchImpl(`${config.base}/chat/completions`, {
       method: 'POST',
       headers: {
@@ -93,7 +100,8 @@ export async function handleBimaChat({ body, config, res, fetchImpl = fetch }) {
       signal: ctl.signal,
     });
   } catch (err) {
-    clearTimeout(timer);
+    cleanup();
+    if (res.destroyed || res.writableEnded) return;
     const msg = String(err?.message || err);
     res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({
@@ -106,8 +114,9 @@ export async function handleBimaChat({ body, config, res, fetchImpl = fetch }) {
   }
 
   if (!upstream.ok) {
-    clearTimeout(timer);
     const detail = await upstream.text().catch(() => '');
+    cleanup();
+    if (res.destroyed || res.writableEnded) return;
     let message = `Layanan AI menolak permintaan (HTTP ${upstream.status}).`;
     try {
       const parsed = JSON.parse(detail);
@@ -129,7 +138,7 @@ export async function handleBimaChat({ body, config, res, fetchImpl = fetch }) {
     'x-accel-buffering': 'no',
   });
 
-  const send = (text) => { if (!res.writableEnded) res.write(text); };
+  const send = (text) => { if (!res.destroyed && !res.writableEnded) res.write(text); };
 
   try {
     if (!upstream.body) {
@@ -178,8 +187,8 @@ export async function handleBimaChat({ body, config, res, fetchImpl = fetch }) {
     send(sse({ delta: `\n\nKoneksi ke AI terputus: ${msg}` }));
     send(sse('[DONE]'));
   } finally {
-    clearTimeout(timer);
-    if (!res.writableEnded) res.end();
+    cleanup();
+    if (!res.destroyed && !res.writableEnded) res.end();
   }
 }
 

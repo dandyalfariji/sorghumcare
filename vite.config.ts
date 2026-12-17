@@ -3,56 +3,54 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
 import { isOpenAiCompatibleMode, readOpenAiConfig, handleBimaChat, readJsonBody } from './server/bimaAdapter.mjs';
-import { resolveBackendOrigin } from './server/config.mjs';
+import { readLimits } from './server/config.mjs';
+import { proxyBimaRag } from './server/bimaRagProxy.mjs';
+import { createAiAccess } from './server/aiAccess.mjs';
 
 function providerAdapterPlugin(runtimeEnv: Record<string, string>) {
-  const merged = () => ({ ...process.env, ...runtimeEnv });
+  const merged = { ...runtimeEnv, ...process.env };
+  const authorize = createAiAccess({ env: merged });
+  const { maxBodyBytes } = readLimits(merged);
   return {
     name: 'server-side-ai-provider-adapter',
     configureServer(server: any) {
-      server.middlewares.use('/bima-api/chat', (req: any, res: any, next: any) => {
-        if (req.method !== 'POST' || !isOpenAiCompatibleMode(merged())) return next();
-        readJsonBody(req)
-          .then((body: unknown) => handleBimaChat({ body, config: readOpenAiConfig(merged()), res }))
-          .catch((err: unknown) => {
-            if (res.writableEnded) return;
-            res.statusCode = 400;
-            res.setHeader('content-type', 'application/json; charset=utf-8');
-            res.end(JSON.stringify({ error: 'Request body invalid.', detail: String((err as Error)?.message || err) }));
-          });
+      server.middlewares.use(async (req: any, res: any, next: any) => {
+        try {
+          const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+          if (pathname !== '/bima-api' && !pathname.startsWith('/bima-api/')) return next();
+          if (!/^\/bima-api\/chat\/?$/.test(pathname)) {
+            res.writeHead(404).end();
+            return;
+          }
+          if (!(await authorize(req, res))) return;
+          if ((req.headers['content-type'] || '').split(';')[0].trim().toLowerCase() !== 'application/json') {
+            res.writeHead(415, { 'content-type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'Content-Type harus application/json.' }));
+            return;
+          }
+          const body = await readJsonBody(req, maxBodyBytes);
+          if (res.destroyed) return;
+          if (!isOpenAiCompatibleMode(merged)) return await proxyBimaRag(req, res, body, merged);
+          await handleBimaChat({ body, config: readOpenAiConfig(merged), res });
+        } catch {
+          if (res.destroyed || res.writableEnded) return;
+          if (res.headersSent) return res.destroy();
+          res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'Request body invalid.' }));
+        }
       });
     },
   };
 }
 
 export default defineConfig(({mode}) => {
-  // RAG BIMA consumer key is injected by the proxy and never bundled.
   const env = loadEnv(mode, process.cwd(), '');
-  const bimaApiKey = env.BIMA_API_KEY || '';
   return {
     plugins: [react(), tailwindcss(), providerAdapterPlugin(env as Record<string, string>)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
-    },
-    server: {
-      proxy: {
-        '/bima-api': {
-          target: resolveBackendOrigin(env),
-          changeOrigin: true,
-          rewrite: (p: string) => p.replace(/^\/bima-api/, '/api'),
-          configure: (proxy) => {
-            proxy.on('proxyReq', (proxyReq) => {
-              proxyReq.setHeader('X-Use-RAG', 'true');
-              if (bimaApiKey) proxyReq.setHeader('X-Api-Key', bimaApiKey);
-            });
-          },
-        },
-      },
-    },
-    preview: {
-      allowedHosts: true as any,
     },
     build: {
       // Bundle sebelumnya satu chunk 1.106 kB (309 kB gzip) — Vite sendiri

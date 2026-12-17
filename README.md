@@ -1,59 +1,63 @@
-# SorghumCare (BimaSorgum) — Web
+# SorghumCare (BimaSorgum)
 
-AI recipe generator berbasis sorgum. SPA React 19 + Vite + Tailwind v4, database
-Supabase, AI dari backend RAG `https://api.llmsorgum.online`.
+Aplikasi resep sorgum berbasis React, Vite, Tailwind, Supabase, dan AI BIMA.
+Panduan: [setup lokal](docs/SETUP-LOKAL.md) · [setup atau upgrade database](supabase/README-setup.md).
 
-Catatan fitur, alur, tabel database, dan temuan pengujian: lihat [`memory.md`](memory.md).
+## Menjalankan secara lokal
 
-## Menjalankan
+Gunakan Node.js 24 LTS. Salin `.env.example` menjadi `.env`, lalu isi variabel yang
+diperlukan. Jangan commit `.env`.
 
-```bash
+```sh
 npm ci
-npm run dev        # http://localhost:3000
-npm run build      # hasil ke dist/
-npm run preview    # menyajikan dist/ di port 4173 (sama seperti produksi)
-npm run lint       # cek tipe TypeScript
+npm run dev       # http://localhost:3000
+npm run lint      # pemeriksaan tipe
+npm run qa        # QA offline
+npm run build     # hasil ke dist/
+npm start         # server produksi Node, untuk uji lokal
 ```
 
-## Env (`.env`)
+`npm run preview` hanya untuk pratinjau lokal hasil build. Jangan membuka
+server dev atau preview ke internet.
 
-| Variabel | Dipakai di | Fungsi |
-|---|---|---|
-| `VITE_SUPABASE_URL` | browser | URL project Supabase |
-| `VITE_SUPABASE_ANON_KEY` | browser | Anon key Supabase (aman publik, dilindungi RLS) |
-| `VITE_UNSPLASH_ACCESS_KEY` | browser | Opsional — gambar resep dari Unsplash |
-| `BIMA_API_KEY` | server (proxy) | Consumer key backend (`bima_live_…`), **tanpa** prefix `VITE_` agar tidak ter-bundle |
-| `BIMA_BACKEND_ORIGIN` | server (proxy) | Opsional — default `https://api.llmsorgum.online` |
-| `VITE_BIMA_API_URL` | browser | Opsional — URL chat penuh, hanya untuk host TANPA proses Node (lihat di bawah) |
+## Konfigurasi
 
-Browser memanggil `/bima-api/*`; proxy di `vite.config.ts` meneruskannya ke
-`{BIMA_BACKEND_ORIGIN}/api/*` sambil menambahkan `X-Api-Key`, jadi key backend
-tidak pernah sampai ke browser.
+| Variabel | Fungsi |
+|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | URL dan key publishable/anon Supabase dari project yang sama. Set di runtime Node juga untuk verifikasi sesi. |
+| `BIMA_PROVIDER` | Memilih penyedia AI. Ikuti opsi dan placeholder di `.env.example`. |
+| `BIMA_OPENAI_BASE`, `BIMA_OPENAI_KEY`, `BIMA_MODEL` | Konfigurasi penyedia OpenAI-compatible. |
+| `BIMA_BACKEND_ORIGIN`, `BIMA_API_KEY` | Konfigurasi jika menggunakan backend RAG BIMA. |
+| `VITE_BIMA_API_URL` | Biarkan kosong untuk memakai endpoint AI di domain aplikasi sendiri. Hosting statis saja tidak menyediakan endpoint tersebut. |
 
-### Kenapa fitur AI jalan di localhost tapi 405 di web hasil deploy
+Semua variabel `VITE_*` dapat terlihat di browser. Jangan gunakan prefix tersebut
+untuk key penyedia AI, key `service_role`, atau secret key Supabase.
 
-`/bima-api/*` **bukan** route milik aplikasi ini — ia hanya hidup selama proses
-Vite yang punya `server.proxy` berjalan:
+### Akses AI
 
-- `npm run dev` → proxy hidup (inilah "jalan di localhost").
-- `npm run preview` → Vite memakai ulang `server.proxy` sebagai `preview.proxy`,
-  jadi proxy juga hidup. Dockerfile di repo ini memakai jalur ini.
-- Hosting statis (nginx/panel hosting yang hanya menyajikan `dist/`) → tidak ada
-  proses Node di belakang domain, jadi `POST /bima-api/chat` dijawab
-  `405 Not Allowed` (text/html) oleh nginx. Tampilan aplikasi normal, katalog dan
-  Supabase aman, hanya AI yang mati.
+`POST /bima-api/chat` meminta sesi Supabase yang valid. Untuk mendukung tamu,
+aktifkan anonymous sign-ins di Supabase. Server menerapkan batas per pengguna
+dan per proses dengan nilai bawaan berikut:
 
-Jadi pilih salah satu: deploy sebagai **aplikasi Node** (`npm run preview`),
-atau set `VITE_BIMA_API_URL` ke URL backend penuh saat build.
+| Variabel server | Default |
+|---|---:|
+| `BIMA_AI_REQUESTS_PER_MINUTE` | 12 per akun terdaftar |
+| `BIMA_AI_GUEST_REQUESTS_PER_MINUTE` | 4 per sesi tamu |
+| `BIMA_AI_GLOBAL_REQUESTS_PER_MINUTE` | 120 per proses |
+| `BIMA_AI_GLOBAL_GUEST_REQUESTS_PER_MINUTE` | 40 permintaan tamu per proses |
+| `BIMA_AI_MAX_CONCURRENT_PER_USER` | 2 permintaan aktif per pengguna |
+| `BIMA_AI_MAX_CONCURRENT` | 16 permintaan aktif per proses |
 
-## Deploy
+Batas ini tersimpan di memori proses. Jika ada beberapa replika, terapkan juga
+batas terpusat di gateway dan kuota di akun penyedia AI.
 
-Dokploy membangun `Dockerfile`: `npm ci` → `npm run build` → `npm run preview`
-(port 4173). Env di atas diisi di pengaturan Dokploy. `package-lock.json` harus
-sinkron dengan `package.json`, kalau tidak `npm ci` gagal.
+## Deploy dengan Dokploy
 
-## Database
+`Dockerfile` menjalankan `node server.mjs` pada port **8000**. Arahkan domain ke
+port itu, bukan ke Vite. Isi URL dan key publik Supabase di env runtime Dokploy
+dan simpan key penyedia AI hanya di env runtime server. Buat build baru dan
+gunakan `package-lock.json` yang sinkron dengan `package.json`.
 
-Migrasi SQL ada di `supabase/migrations/` (urut nomor); panduan setup di
-`supabase/README-setup.md`.
-# bimasorgum
+Sebelum deploy produksi, cadangkan database, uji migrasi yang belum terpasang
+dan build baru di staging, lalu cek alur tamu/login, chat AI, resep privat, dan
+fitur admin. Lihat [langkah upgrade](supabase/README-setup.md#upgrade-database-yang-sudah-dipakai).

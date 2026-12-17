@@ -213,6 +213,17 @@ export async function bimaChat(
     // Endpoint ditentukan saat panggilan (bukan saat bundle dimuat) supaya
     // `ai_endpoint_override` dari panel admin bisa langsung berlaku.
     const chatPath = getActiveChatPath();
+    const endpoint = new URL(chatPath, window.location.href);
+    const isLocalProxy = endpoint.origin === window.location.origin &&
+      /^\/bima-api\/chat\/?$/.test(endpoint.pathname);
+    if (isLocalProxy) {
+      // Never send our Supabase access token to any external endpoint override.
+      const { ensureAnonymousSession, supabase } = await import('../lib/supabase');
+      await ensureAnonymousSession();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error('Sesi BIMA AI belum tersedia. Silakan masuk atau coba lagi.');
+      headers.Authorization = `Bearer ${session.access_token}`;
+    }
 
 
     // We intentionally do NOT send X-Server-Url, X-LLM-API-Key, or X-Api-Key from
@@ -239,6 +250,7 @@ export async function bimaChat(
       headers,
       body: JSON.stringify(payload),
       signal: ctl.signal,
+      ...(isLocalProxy ? { redirect: 'error' as const } : {}),
     });
   } finally {
     clearTimeout(timer);

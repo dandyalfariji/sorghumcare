@@ -20,14 +20,15 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Readable } from 'node:stream'
 import {
   isOpenAiCompatibleMode,
   readOpenAiConfig,
   handleBimaChat,
   readJsonBody,
 } from './server/bimaAdapter.mjs'
-import { readLimits, resolveBackendOrigin } from './server/config.mjs'
+import { resolveBackendOrigin } from './server/config.mjs'
+import { proxyBimaRag } from './server/bimaRagProxy.mjs'
+import { createAiAccess } from './server/aiAccess.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(__dirname, 'dist')
@@ -60,17 +61,13 @@ loadDotEnv()
 const PORT = Number(process.env.PORT || 4173)
 const HOST = process.env.HOST || '0.0.0.0'
 const BACKEND = resolveBackendOrigin()
-const MAX_BODY_BYTES = readLimits().maxBodyBytes
+const authorizeAi = createAiAccess()
 const API_KEY = (process.env.BIMA_API_KEY || '').trim()
-const FORWARD_REQ = new Set([
-  'content-type', 'accept', 'x-use-rag', 'x-stream', 'x-max-tokens',
-  'x-model', 'x-target-doc', 'x-llm-api-key', 'x-server-url',
-])
-const STRIP_RES = new Set([
-  'connection', 'keep-alive', 'transfer-encoding', 'upgrade',
-  'proxy-authenticate', 'proxy-authorization', 'te', 'trailer',
-  'content-encoding', 'content-length',
-])
+const PUBLIC_ENV_KEYS = [
+  'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY',
+  'VITE_AI_NO_CONTENT_TIMEOUT_MS',
+  'VITE_AI_CLIENT_TIMEOUT_MS', 'VITE_AI_MAX_TOKENS', 'VITE_AVATAR_BASE_URL',
+]
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -95,67 +92,10 @@ const MIME = {
 }
 
 
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = []
-    let size = 0
-    req.on('data', (c) => {
-      size += c.length
-      if (size > MAX_BODY_BYTES) {
-        reject(new Error('Body terlalu besar'))
-        req.destroy()
-        return
-      }
-      chunks.push(c)
-    })
-    req.on('end', () => resolve(Buffer.concat(chunks)))
-    req.on('error', reject)
-  })
-}
-
-/** Proxy RAG BIMA: /bima-api/* -> /api/*, key disuntik server-side. */
-async function proxy(req, res, url) {
-  if (!BACKEND) {
-    res.writeHead(503, { 'content-type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ error: 'Konfigurasi AI belum lengkap.', missing: ['BIMA_BACKEND_ORIGIN'] }))
-    return
-  }
-  const rest = url.pathname.slice('/bima-api'.length);
-  const target = `${BACKEND}/api${rest}${url.search}`
-  const headers = {}
-  for (const [k, v] of Object.entries(req.headers)) {
-    if (FORWARD_REQ.has(k.toLowerCase())) headers[k] = v
-  }
-  headers['x-use-rag'] = req.headers['x-use-rag'] || 'true'
-  if (API_KEY) headers['X-Api-Key'] = API_KEY
-  let body
-  try {
-    body = req.method !== 'GET' && req.method !== 'HEAD' ? await readBody(req) : undefined
-  } catch (err) {
-    res.writeHead(413, { 'content-type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ error: 'Request body tidak valid atau terlalu besar.', detail: String(err?.message || err) }))
-    return
-  }
-  try {
-    const upstream = await fetch(target, { method: req.method, headers, body: body?.length ? body : undefined, redirect: 'manual' })
-    const out = {}
-    upstream.headers.forEach((v, k) => { if (!STRIP_RES.has(k.toLowerCase())) out[k] = v })
-    res.writeHead(upstream.status, out)
-    if (!upstream.body) return res.end()
-    const stream = Readable.fromWeb(upstream.body)
-    stream.on('error', () => res.destroy())
-    res.on('close', () => stream.destroy())
-    stream.pipe(res)
-  } catch (err) {
-    res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ error: 'Tidak bisa menghubungi backend AI.', detail: String(err?.message || err) }))
-  }
-}
-
 function runtimeEnvScript() {
   const out = {}
-  for (const [key, value] of Object.entries(process.env)) {
-    if (key.startsWith('VITE_') && value) out[key] = value
+  for (const key of PUBLIC_ENV_KEYS) {
+    if (process.env[key]) out[key] = process.env[key]
   }
   return '<script>window.__ENV__=' + JSON.stringify(out).replace(/</g, '\\u003c') + '</script>'
 }
@@ -233,21 +173,32 @@ function serveStatic(req, res, url) {
   })
 }
 
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
+async function route(req, res) {
+  const url = new URL(req.url || '/', 'http://localhost')
 
   if (url.pathname === '/bima-api' || url.pathname.startsWith('/bima-api/')) {
-    if (/\/bima-api\/chat\/?$/.test(url.pathname) && isOpenAiCompatibleMode()) {
-      readJsonBody(req)
-        .then((body) => handleBimaChat({ body, config: readOpenAiConfig(), res }))
-        .catch((err) => {
-          if (res.writableEnded) return
-          res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' })
-          res.end(JSON.stringify({ error: 'Request body invalid.', detail: String(err?.message || err) }))
-        })
+    if (!/^\/bima-api\/chat\/?$/.test(url.pathname)) {
+      res.writeHead(404).end()
       return
     }
-    proxy(req, res, url)
+    if (!(await authorizeAi(req, res))) return
+    if ((req.headers['content-type'] || '').split(';')[0].trim().toLowerCase() !== 'application/json') {
+      res.writeHead(415, { 'content-type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify({ error: 'Content-Type harus application/json.' }))
+      return
+    }
+    let body
+    try {
+      body = await readJsonBody(req)
+    } catch {
+      if (res.destroyed) return
+      res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify({ error: 'Request body invalid.' }))
+      return
+    }
+    if (res.destroyed) return
+    if (!isOpenAiCompatibleMode()) return proxyBimaRag(req, res, body)
+    await handleBimaChat({ body, config: readOpenAiConfig(), res })
     return
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -256,11 +207,15 @@ const server = http.createServer((req, res) => {
     return
   }
   serveStatic(req, res, url)
-})
+}
 
-// Streaming AI bisa lama; jangan biarkan Node memutus permintaan di tengah jalan.
-server.requestTimeout = 0
-server.headersTimeout = 0
+const server = http.createServer({ requestTimeout: 60_000, headersTimeout: 15_000 }, (req, res) => {
+  route(req, res).catch(() => {
+    if (res.destroyed || res.writableEnded) return
+    if (res.headersSent) return res.destroy()
+    res.writeHead(500).end()
+  })
+})
 
 server.listen(PORT, HOST, () => {
   console.log(`[server] SorghumCare siap di http://${HOST}:${PORT}`)
@@ -271,7 +226,7 @@ server.listen(PORT, HOST, () => {
     console.log(`[server] model    : ${cfg.model}`)
     console.log(`[server] key      : ${cfg.key ? 'TERPASANG' : 'BELUM DIISI'}`)
   } else {
-    console.log(`[server] RAG BIMA : /bima-api/* -> ${BACKEND ? `${BACKEND}/api/*` : 'BELUM DIISI (BIMA_BACKEND_ORIGIN)'}`)
+    console.log(`[server] RAG BIMA : /bima-api/chat -> ${BACKEND ? `${BACKEND}/api/chat` : 'BELUM DIISI (BIMA_BACKEND_ORIGIN)'}`)
     console.log(`[server] X-Api-Key : ${API_KEY ? 'TERPASANG' : 'BELUM DIISI'}`)
   }
 })

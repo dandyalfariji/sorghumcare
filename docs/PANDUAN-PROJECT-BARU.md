@@ -19,8 +19,9 @@ VITE_SUPABASE_URL=https://<ref-project>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon key dari project itu>
 ```
 
-Sudah saya pastikan lewat kode: aplikasi **tidak** memakai Edge Function, Storage,
-Realtime, RPC, maupun panggilan `auth/v1` langsung. Karena itu:
+Gunakan URL dan key publik dari project yang sama. Berikan kedua nilai ini
+juga sebagai env runtime server Node agar server bisa memeriksa sesi Supabase.
+Jangan memasukkan key rahasia Supabase ke browser.
 
 - Key `service_role` **tidak diperlukan** — jangan dipakai, jangan ditempel di `.env`.
 - Key `anon` **aman** ada di browser, karena keamanannya dijaga oleh policy RLS di database.
@@ -41,22 +42,11 @@ Realtime, RPC, maupun panggilan `auth/v1` langsung. Karena itu:
 
 ---
 
-## Bagian 2 — Isi database (SATU kali tempel)
+## Bagian 2 — Isi database
 
-Jangan menjalankan 15 file migrasi satu per satu — **urutan abjad akan gagal**
-(`recipe_comments.sql` & `comment_likes.sql` tidak berangka sehingga terurut paling
-akhir, padahal migrasi `008` membuat policy pada tabel yang dibuat file itu).
-
-Pakai berkas gabungan yang sudah saya uji jalan:
-
-1. Sidebar kiri → **SQL Editor** → **New query**
-2. Buka `D:\PKM 2026\bimasorgum\supabase\ALL-IN-ONE-setup.sql` dengan Notepad,
-   tekan **Ctrl+A** lalu **Ctrl+C** (seluruh isinya, **termasuk** baris komentar di atas)
-3. Tempel ke SQL Editor → klik **Run** → tunggu ±10–30 detik
-4. Harus muncul **"Success. No rows returned"** (atau sukses tanpa error merah)
-
-Berkas itu idempoten (`if not exists` / `drop ... if exists`), jadi aman diulang
-kalau ada bagian yang gagal.
+Ikuti [urutan instalasi database](../supabase/README-setup.md#database-baru-kosong)
+di SQL Editor. Untuk database yang sudah dipakai, ikuti [langkah upgrade](../supabase/README-setup.md#upgrade-database-yang-sudah-dipakai)
+dan jangan menjalankan ulang file seed.
 
 ---
 
@@ -101,7 +91,7 @@ curl "https://<ref>.supabase.co/rest/v1/recipes?select=title&limit=3" \
 ```
 
 - keluar daftar judul resep → **berhasil**
-- keluar `[]` → tabel ada tapi kosong → ulangi Bagian 2
+- keluar `[]` → tabel ada tapi kosong → periksa project, hasil migrasi seed, dan status publik resep; jangan otomatis mengulang semua migrasi
 - error `relation "public.recipes" does not exist` → Bagian 2 belum jalan
 
 Atau lewat dashboard: **Table Editor** → tabel `recipes` → harus ada **10 baris**,
@@ -242,7 +232,7 @@ Artinya pilihan Anda:
 
 ```
 [ ] 1. Buat project Supabase (region Singapore) — simpan password DB
-[ ] 2. SQL Editor -> tempel ALL-IN-ONE-setup.sql -> Run
+[ ] 2. SQL Editor -> jalankan semua migrasi sesuai urutan di panduan Supabase
 [ ] 3. Settings -> API -> ambil Project URL + anon key -> taruh di .env (2 baris)
 [ ] 4. Verifikasi: recipes = 10 baris, ingredients = 12 baris
 [ ] 5. npm run dev -> katalog terisi (Console bersih)

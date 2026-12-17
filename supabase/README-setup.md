@@ -1,82 +1,72 @@
-# SorghumCare (BimaSorgum) — Supabase Setup Guide
+# Setup Supabase untuk SorghumCare
 
-Aplikasi: AI Recipe Generator berbasis sorgum (React/Vite SPA).
-Status: frontend sudah live di Vercel; DB belum dibuat.
+## Database baru (kosong)
 
-## 1. Prasyarat (sekali saja)
+Buat project Supabase dan pastikan dashboard yang terbuka menunjuk ke project yang benar. Di **SQL Editor → New query**, buka dan jalankan setiap file berikut, **satu file per Run**, dalam urutan ini. Berhenti jika ada error dan periksa langkah tersebut sebelum lanjut.
 
-Login Supabase CLI (token Personal Access, format `sbp_...`):
+```text
+supabase/migrations/001_schema_core.sql
+supabase/migrations/recipe_comments.sql
+supabase/migrations/comment_likes.sql
+supabase/migrations/002_seed_catalog.sql
+supabase/migrations/003_recipe_source_fields.sql
+supabase/migrations/004_seed_full_catalog.sql
+supabase/migrations/005_user_recipes_rls.sql
+supabase/migrations/006_private_recipes_rls.sql
+supabase/migrations/007_admin_configs.sql
+supabase/migrations/008_reports_and_admin_rls.sql
+supabase/migrations/009_revoke_testing_policies.sql
+supabase/migrations/010_cleanup_tmp_helpers.sql
+supabase/migrations/011_admin_configs_public_read.sql
+supabase/migrations/012_drop_price_columns.sql
+supabase/migrations/013_recipe_likes_and_reviews.sql
+supabase/migrations/014_profiles_bio.sql
+supabase/migrations/015_admin_panel_completion.sql
+supabase/migrations/016_fix_profiles_rls_recursion.sql
+supabase/migrations/017_security_profile_roles.sql
+supabase/migrations/018_security_recipe_visibility.sql
+supabase/migrations/019_security_private_reports.sql
+```
 
-    supabase login
+Jangan jalankan file dalam urutan abjad atau mengandalkan `supabase db push` tanpa
+menata ulang riwayat migrasi: dua file tanpa nomor harus jalan setelah `001`,
+sebelum dipakai oleh migrasi berikutnya. `ALL-IN-ONE-setup.sql` adalah snapshot
+lama yang berakhir di `013` dan bukan installer lengkap.
 
-Buat token di: https://supabase.com/dashboard/account/tokens
-(tombol "Generate new token", pilih scope, copy).
+## Upgrade database yang sudah dipakai
 
-## 2. Buat project baru
+Jangan menjalankan ulang file seed atau snapshot lama. Periksa migrasi yang
+sudah diterapkan (untuk setup manual lihat catatan SQL Editor atau catatan tim),
+buat cadangan, lalu coba di staging dahulu. Jika database sudah di `016`,
+jalankan hanya `017`, `018`, lalu `019`. Jika sebelumnya hanya memakai snapshot lama,
+mulai dari `014` setelah memastikan tidak ada migrasi yang sudah diterapkan.
 
-    supabase projects create bimasorgum \
-      --org-id <ORG_ID> \
-      --region ap-southeast-1 \
-      --db-password "<PASSWORD_KUAT>"
+Sebelum upgrade, pemilik project perlu memeriksa daftar akun admin di dashboard
+dan meninjau peran yang tidak dikenal. Pembatasan akses baru tidak otomatis
+membatalkan peran yang telanjur ada.
 
-- `ORG_ID` bisa dilihat dengan: `supabase orgs list`
-- Region Singapore (ap-southeast-1) = latensi terbaik utk Indonesia.
-- Catat Project Ref (id) dari output: `Created project at .../project/<ref>`
+## Sambungkan aplikasi
 
-## 3. Terapkan schema + seed
+- Gunakan Project URL dan key **publishable** (atau anon legacy) dari project yang
+  sama untuk `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+- Jangan masukkan key `service_role`, secret key Supabase, atau key penyedia AI
+  ke variabel `VITE_*`. Key tersebut tidak boleh dikirim ke browser.
+- Aktifkan **Authentication → Sign In / Providers → Anonymous Sign-Ins** bila
+  aplikasi akan mendukung tamu. Untuk Google OAuth, lihat
+  [panduan project baru](../docs/PANDUAN-PROJECT-BARU.md#bagian-6--menyalakan-login-google).
 
-    supabase db push   # (jika sudah `supabase link --project-ref <ref>`)
-    # ATAU lewat dashboard:
-    #   SQL Editor -> buka supabase/migrations/001_schema_core.sql -> RUN
-    #   SQL Editor -> buka supabase/migrations/002_seed_catalog.sql -> RUN
+## Verifikasi awal
 
-Verifikasi cepat di SQL Editor:
+Di SQL Editor, periksa bahwa katalog terisi dan fitur profil terbaru tersedia:
 
-    select count(*) from public.recipes;      -- expect >= 1
-    select count(*) from public.ingredients;  -- expect 12
+```sql
+select count(*) as jumlah_resep from public.recipes;
+select count(*) as jumlah_bahan from public.ingredients;
+select column_name
+from information_schema.columns
+where table_schema = 'public' and table_name = 'profiles' and column_name = 'bio';
+select to_regprocedure('public.admin_set_user_role(uuid,text)') as admin_rpc;
+```
 
-## 4. Ambil kredensial API
-
-Dashboard -> Project Settings -> API:
-- Project URL: `https://<ref>.supabase.co`
-- anon / publishable key: utk klien (VITE_SUPABASE_ANON_KEY)
-- service_role: utk server/backend (JANGAN bocor ke frontend)
-
-Catatan penting dari pengalaman proyek lain:
-- Pakai PUBLISHABLE key (`sb_publishable_...`) bila tersedia, bukan legacy anon.
-- service_role key MENEMBUS RLS — hanya untuk kode server/trusted.
-
-## 5. Set env di Vercel
-
-    vercel env add VITE_SUPABASE_URL production
-    vercel env add VITE_SUPABASE_ANON_KEY production
-
-lalu redeploy:
-
-    vercel deploy --prod --yes
-
-## 6. Struktur tabel (ringkas)
-
-| Tabel               | Isi                                   | RLS        |
-|---------------------|---------------------------------------|------------|
-| profiles            | Profil pengguna (1:1 auth.users)      | pemilik    |
-| ingredients         | Master bahan + harga (wizard)         | publik baca|
-| recipes             | Master resep (sistem + AI)            | publik baca|
-| recipe_ingredients  | Bahan per resep (berurut)             | publik baca|
-| recipe_steps        | Langkah masak per resep (berurut)     | publik baca|
-| recipe_targets      | Target konsumen per resep (M:N)       | publik baca|
-| saved_recipes       | Simpan/favorit pengguna               | pemilik    |
-| chat_sessions       | Sesi chat AI                          | pemilik    |
-| chat_messages       | Pesan chat (user/ai, lampiran resep)  | pemilik    |
-
-Auth: Supabase Auth (email/password, Google OAuth). Trigger `handle_new_user`
-otomatis membuat baris `profiles` saat signup.
-
-## 7. Selanjutnya (opsional, integrasi kode)
-
-Repo saat ini masih SPA statis (data mock client-side, belum ada @supabase/supabase-js).
-Untuk benar-benar memakai DB, tambahkan:
-- `@supabase/supabase-js`
-- `lib/supabase.ts` (createClient URL + anon key)
-- Ganti mock data di `src/data/*` dengan fetch dari Supabase (RLS sudah siap).
-- Backend AI (Gemini) via API route / fungsi serverless kalau mau simpan resep hasil generate.
+Untuk staging, cek juga alur mengedit profil, pengelolaan peran lewat panel admin,
+akses resep publik dan akses pemilik ke resep privat, serta antrean laporan admin.

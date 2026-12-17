@@ -22,9 +22,9 @@ Kirim pesan ini ke teman Anda:
 > dibutuhkan aplikasi ini.
 >
 > Dua hal lagi, tolong dicek ya:
-> 3. Apakah di database sudah ada tabelnya? (Dashboard → Table Editor → harus ada
->    tabel `recipes` dan isinya tidak kosong). Kalau kosong, jalankan dulu file
->    `supabase/ALL-IN-ONE-setup.sql` di SQL Editor.
+> 3. Apakah tabel `recipes` sudah ada dan terisi? Jika database benar-benar
+>    baru, ikuti urutan di panduan Supabase. Jika sudah digunakan, cek
+>    riwayat setup dan jalankan hanya migrasi yang belum terpasang.
 > 4. Apakah login Google sudah pernah diaktifkan?
 >    (Dashboard → Authentication → Sign In / Providers → Google)
 >    Kalau belum, lihat Bagian C di bawah dan kirim hasilnya ke aku.
@@ -56,9 +56,9 @@ Simpan file. Dev server akan restart sendiri. Setelah itu cek:
   Console: tidak ada "Anonymous sign-in failed"
 ```
 
-Kalau masih kosong padahal URL & key benar: tabel di database belum dibuat.
-Jalankan `supabase/ALL-IN-ONE-setup.sql` di Supabase SQL Editor (satu kali paste,
-~10 detik). File itu gabungan 15 migrasi dalam urutan yang benar.
+Kalau katalog masih kosong padahal URL dan key benar, minta pemilik project
+memeriksa status migrasi dan isi katalog. Ikuti [panduan Supabase](../supabase/README-setup.md);
+jangan mengulang seed pada database yang sudah digunakan.
 
 **Cara cepat memastikan database terisi** (ganti `<ref>` dan `<anon>`):
 
@@ -67,8 +67,8 @@ curl "https://<ref>.supabase.co/rest/v1/recipes?select=title&limit=3" \
   -H "apikey: <anon>" -H "Authorization: Bearer <anon>"
 ```
 
-Kalau keluar `[]` → tabel ada tapi kosong. Kalau error `relation ... does not
-exist` → tabelnya belum dibuat, jalankan file ALL-IN-ONE tadi.
+Kalau keluar `[]`, periksa isi katalog dan status publik resep. Jika tabel
+tidak ada, minta pemilik project memeriksa langkah setup yang belum selesai.
 
 ---
 
@@ -129,10 +129,8 @@ select tablename, policyname, cmd from pg_policies where schemaname='public';
 Table Editor → tabel `profiles` → cari baris dengan `id` = akun Anda →
 ubah kolom `role` dari `user` menjadi `admin` → simpan. Buka `/admin`.
 
-**Kalau teman Anda justru ingin membuat project baru** (bukan yang ada):
-pilih region Singapore, lalu jalankan `supabase/ALL-IN-ONE-setup.sql`.
-Urutannya sudah benar di dalam file itu — jangan menjalankan 15 file migrasi
-menurut urutan abjad, karena akan gagal (alasannya ada di header file tersebut).
+**Kalau teman Anda ingin membuat project baru**, ikuti
+[panduan instalasi database baru](../supabase/README-setup.md#database-baru-kosong).
 
 ---
 
@@ -140,8 +138,8 @@ menurut urutan abjad, karena akan gagal (alasannya ada di header file tersebut).
 
 - Gejala 1 & 2 **belum benar-benar beres** sampai kunci dari teman Anda masuk.
   Yang sudah siap: aplikasi, skema database (sudah saya uji jalan di PostgreSQL
-  lokal terpisah: 15 tabel, 38 policy RLS, seed 10 resep + 12 bahan), dan file
-  setup satu-paste.
+  lokal terpisah pada versi sebelumnya). Gunakan panduan migrasi di atas
+  untuk repo saat ini.
 - Gejala 3 (generate selalu timeout) sesuai konfirmasi teman Anda: kuota AI
   sedang habis. Bukan bug di aplikasi. Pesan timeout + alternatif resep lokal
   sudah berfungsi (terbukti: 3 saran muncul otomatis).

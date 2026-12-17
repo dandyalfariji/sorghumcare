@@ -21,15 +21,7 @@ npm run dev               # buka http://localhost:3000
 
 Kalau belum punya kunci, lanjut ke bagian 1.
 
-Kebutuhan **Node.js 20.19+ atau 22.12+**. Ini bukan angka karangan:
-`@vitejs/plugin-react@5.2.0` memasang `engines.node = "^20.19.0 || >=22.12.0"`,
-jadi Node 18 **tidak** didukung. `Dockerfile` proyek memakai `node:20-alpine`
-yang sudah memenuhi syarat.
-
-> Di mesin ini terpasang Node v22.11.0 dengan npm 10.9.0 — sedikit di bawah
-> batas (22.12), sehingga `npm ci` memunculkan `npm warn EBADENGINE`, tapi
-> `npm run lint` dan `npm run build` tetap **sukses** (sudah saya buktikan,
-> lihat bagian 6). Kalau ingin peringatan itu hilang, naikkan Node ke 22.12+.
+Gunakan **Node.js 24 LTS** agar versi lokal sama dengan Docker.
 
 ---
 
@@ -160,70 +152,10 @@ terpisah.
 
 ## 3. Menerapkan skema database — URUTAN INI PENTING
 
-Buka **SQL Editor** di dashboard Supabase. Tempel isi tiap file di bawah ini
-secara berurutan, **satu file per sekali RUN**, sesuai urutan persis di tabel ini.
-
-```
- 1.  supabase/migrations/001_schema_core.sql
- 2.  supabase/migrations/recipe_comments.sql      <-- BUKAN urut abjad
- 3.  supabase/migrations/comment_likes.sql        <-- BUKAN urut abjad
- 4.  supabase/migrations/002_seed_catalog.sql
- 5.  supabase/migrations/003_recipe_source_fields.sql   <-- wajib sebelum 004
- 6.  supabase/migrations/004_seed_full_catalog.sql
- 7.  supabase/migrations/005_user_recipes_rls.sql
- 8.  supabase/migrations/006_private_recipes_rls.sql
- 9.  supabase/migrations/007_admin_configs.sql
-10.  supabase/migrations/008_reports_and_admin_rls.sql
-11.  supabase/migrations/009_revoke_testing_policies.sql
-12.  supabase/migrations/010_cleanup_tmp_helpers.sql
-13.  supabase/migrations/011_admin_configs_public_read.sql
-14.  supabase/migrations/012_drop_price_columns.sql
-15.  supabase/migrations/013_recipe_likes_and_reviews.sql
-```
-
-### Kenapa urutannya tidak boleh sekadar “001 → 013 berurutan”
-
-Kalau file dijalankan urut abjad menaik, akan **gagal** di dua tempat:
-
-| Masalah | Penyebab | Akibat kalau salah |
-|---|---|---|
-| `recipe_comments.sql` dan `comment_likes.sql` selalu terurut paling akhir (tanpa prefix angka) | namanya tidak berangka, jadi jatuh setelah `013` | Migrasi `008` membuat policy pada tabel `recipe_comments` yang belum ada → `ERROR: relation "recipe_comments" does not exist` |
-| `003` harus jalan **sebelum** `004` | `004_seed_full_catalog.sql` meng-INSERT ke kolom `source_id` dan `target_budget` yang justru **dibuat** oleh `003` | `ERROR: column "source_id" of relation "recipes" does not exist` |
-| `012_drop_price_columns.sql` harus **setelah** `002` dan `004` | `012` menghapus kolom `estimated_cost`, `target_budget`, `estimated_price`, `default_price` yang di-INSERT oleh `002` dan `004` | Kalau dijalankan sebelum seed, seed-nya kemudian gagal karena kolomnya sudah hilang |
-
-Semua file memakai `if not exists` / `drop policy if exists` sehingga
-**aman diulang** kalau ada langkah yang gagal dan Anda perlu mengulang dari file
-yang sama.
-
-### Verifikasi setelah semua selesai
-
-Jalankan di SQL Editor:
-
-```sql
--- jumlah tabel yang diharapkan
-select table_name from information_schema.tables
-where table_schema = 'public' order by table_name;
-
--- katalog terisi?
-select count(*) as jumlah_resep from public.recipes;              -- harap > 0
-select count(*) as jumlah_bahan from public.ingredients;          -- harap = 12
-
--- kolom harga sudah bersih?
-select column_name from information_schema.columns
-where table_name = 'recipes' and column_name in ('estimated_cost','target_budget');
--- harap: 0 baris
-```
-
-Tabel yang harus ada di `public`:
-`admin_configs, chat_messages, chat_sessions, comment_likes, ingredients,
-profiles, recipe_comments, recipe_ingredients, recipe_likes, recipe_reviews,
-recipe_steps, recipe_targets, recipes, reports, saved_recipes`
-+ view `v_recipe_stats`.
-
-> Catatan: kalau memakai Supabase CLI (`supabase db push`), ke-15 file itu akan
-> dijalankan **menurut urutan nama file** — CLI tidak tahu soal urutan khusus di
-> atas. Karena itu cara paling aman adalah SQL Editor + urutan manual di tabel.
-> (Di mesin ini CLI `supabase` tidak terpasang.)
+Ikuti [panduan setup Supabase](../supabase/README-setup.md). Panduan itu
+memisahkan instalasi database kosong dari upgrade database yang sudah dipakai
+dan mencantumkan urutan yang benar, termasuk file migrasi komentar yang tidak
+memakai nomor.
 
 ---
 
@@ -314,7 +246,8 @@ Perintah lain:
 |---|---|
 | `npm run dev` | dev server, port 3000, host 0.0.0.0 |
 | `npm run build` | build produksi ke `dist/` |
-| `npm run preview` | menyajikan `dist/` di port 4173 (sama seperti di server) |
+| `npm run preview` | pratinjau lokal hasil build di port 4173; bukan server produksi |
+| `npm start` | menjalankan server Node produksi (`server.mjs`); Docker memakai port 8000 |
 | `npm run lint` | `tsc --noEmit` — hanya cek tipe, bukan linter gaya kode |
 | `npm run clean` | hapus `dist/` |
 
@@ -392,10 +325,7 @@ lihat bagian “Temuan” di laporan analisis. Ringkas:
    Jalur yang benar-benar dipakai: `generateRecipeFromWizardAsync()`.
 2. `memory.md` menunjuk `git show 6c0b99d:docs/FITUR_DAN_FLOW.md`, tetapi commit
    itu tidak ada di repo (hanya ada 2 commit). Dokumentasi lama benar-benar hilang.
-3. `supabase/README-setup.md` sudah usang: menyuruh apply 001+002 saja dan
-   deploy ke Vercel. Kenyataannya perlu 15 file (bagian 3) dan deploy-nya Dokploy.
-4. Proyek sama sekali belum punya test (tidak ada vitest/jest, tidak ada script
-   `test`). `npm run lint` hanya memeriksa tipe.
+3. Jalankan `npm run qa` untuk pemeriksaan offline. `npm run lint` memeriksa tipe TypeScript.
 
 ---
 
